@@ -1,0 +1,6 @@
+{
+  "name": "kd-test-broker",
+  "private": true,
+  "description": "Local MQTT-over-WebSocket broker for Kale Duellosu sync tests",
+  "dependencies": { "aedes": "^0.51.3", "ws": "^8.23.0" }
+}

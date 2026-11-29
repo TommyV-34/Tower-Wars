@@ -1,0 +1,35 @@
+import asyncio
+from playwright.async_api import async_playwright
+URL="http://127.0.0.1:8765/game.html"
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--disable-features=WebRtcHideLocalIpsWithMdns"])
+        ctx=await b.new_context(viewport={"width":844,"height":390})
+        await ctx.add_init_script("window.KD_MQTT_URLS=['ws://127.0.0.1:8883/mqtt','ws://127.0.0.1:8899/mqtt'];")
+        A=await ctx.new_page();B=await ctx.new_page();errs=[]
+        for n,pg in (("A",A),("B",B)): pg.on("pageerror",lambda e,n=n:errs.append(n+str(e)))
+        await A.goto(URL);await A.wait_for_timeout(800);await A.fill("#nm","Faik");await A.click("#host");await A.wait_for_timeout(1200)
+        code=await A.inner_text(".code")
+        async def join():
+            await B.goto(URL+"#"+code);await B.wait_for_timeout(900);await B.fill("#nm","Berra");await B.click("#go");await B.wait_for_timeout(2500)
+        await join()
+        S=lambda pg: pg.evaluate("__kd.S&&({ph:__kd.S.phase,picker:__kd.S.picker,turn:__kd.S.turn,seq:__kd.NET.log.length})")
+        s=await S(A); pg={0:A,1:B}[s['picker']]; await pg.click('[data-e="fire"]'); await pg.wait_for_timeout(800)
+        s=await S(A); pg={0:A,1:B}[s['picker']]; await pg.click('[data-e="water"]'); await pg.wait_for_timeout(1200)
+        for i in range(4):
+            s=await S(A); pg={0:A,1:B}[s['turn']]
+            box=await pg.eval_on_selector("#cv","e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")
+            x0=box[0]+box[2]*.5;y0=box[1]+box[3]*.45;d=-1 if s['turn']==0 else 1
+            await pg.wait_for_selector('#fire.on',timeout=15000);await pg.evaluate("document.getElementById('intro').classList.remove('on')");await pg.mouse.move(x0,y0);await pg.mouse.down();await pg.mouse.move(x0+d*65,y0+65,steps=5);await pg.mouse.up();await pg.wait_for_timeout(150);print('DBG',s,await pg.evaluate("({fire:document.getElementById('fire').className,turn:__kd.S.turn,role:__kd.NET.role,fl:!!__kd.flying,aq:__kd.animQ.length,pend:__kd.NET.pend.size,ph:__kd.S.phase})"));await pg.click('#fire')
+            for _ in range(40):
+                if not await A.evaluate("!!(__kd.flying||__kd.animQ.length)") and not await B.evaluate("!!(__kd.flying||__kd.animQ.length||__kd.NET.pend.size)"): break
+                await A.wait_for_timeout(250)
+            await A.wait_for_timeout(500)
+        print("before reload A",await S(A),"B",await S(B))
+        await B.reload();await B.wait_for_timeout(900);await B.fill("#nm","Berra");await B.click("#go");await B.wait_for_timeout(2500)
+        await A.wait_for_timeout(3000)
+        print("after rejoin A",await S(A),"B",await S(B))
+        sa=await A.evaluate("JSON.stringify(__kd.S)");sb=await B.evaluate("JSON.stringify(__kd.S)")
+        print("EQUAL",sa==sb); await B.screenshot(path="r4_rejoin.png"); print(errs)
+        await b.close()
+asyncio.run(main())

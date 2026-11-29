@@ -1,0 +1,96 @@
+import asyncio, json, sys
+from playwright.async_api import async_playwright
+
+URL = "http://127.0.0.1:8765/game.html"
+DROP = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox","--disable-features=WebRtcHideLocalIpsWithMdns"])
+        ctx = await b.new_context(viewport={"width": 844, "height": 390})
+        await ctx.add_init_script("window.KD_MQTT_URLS=['ws://127.0.0.1:8883/mqtt','ws://127.0.0.1:8884/mqtt'];")
+        A = await ctx.new_page(); B = await ctx.new_page()
+        errs = []
+        for n, pg in (("A", A), ("B", B)):
+            pg.on("pageerror", lambda e, n=n: errs.append(n + " PAGEERR " + str(e)))
+            pg.on("console", lambda m, n=n: errs.append(n + " " + m.text) if m.type == "error" else None)
+            await pg.goto(URL)
+        await A.wait_for_timeout(600)
+        await A.fill("#nm", "Faik"); await A.click("#host")
+        await A.wait_for_timeout(300)
+        code = await A.inner_text(".code")
+        await A.screenshot(path="r0_waitA.png")
+        await A.screenshot(path="r0_wait.png")
+        await B.goto(URL+"#"+code); await B.wait_for_timeout(800); await B.screenshot(path="r0_invite.png")
+        await B.fill("#nm", "Berra"); await B.click("#go")
+        await B.wait_for_timeout(1500)
+        pages = {0: A, 1: B}
+        async def st(pg):
+            return await pg.evaluate("__kd.S&&({ph:__kd.S.phase,turn:__kd.S.turn,picker:__kd.S.picker,loser:__kd.S.loser,el:__kd.S.el,hp:__kd.S.P&&__kd.S.P.map(x=>x.castle),round:__kd.S.round,wins:__kd.S.wins,seq:__kd.NET.log.length,ready:__kd.S.ready})")
+        print("A", await st(A)); print("B", await st(B))
+        await B.screenshot(path="r1_draft_B.png")
+        turns = 0
+        for step in range(900):
+            s = await st(A)
+            if not s: await A.wait_for_timeout(300); continue
+            ph = s["ph"]
+            if ph == "over": print("GAME OVER", s); break
+            if ph == "draft":
+                pg = pages[s["picker"]]
+                el = [e for e in ["earth", "water", "fire", "air"] if e not in s["el"]][0]
+                try: await pg.click(f'[data-e="{el}"]', timeout=3000)
+                except Exception as e: print("draft click fail", e)
+                await pg.wait_for_timeout(700); continue
+            if ph == "mapchoice":
+                pg = pages[s["loser"]]
+                try: await pg.click("#cm", timeout=3000)
+                except Exception as e: print("mc fail", e)
+                await pg.wait_for_timeout(700); continue
+            if ph == "mappick":
+                pg = pages[s["loser"]]
+                try: await pg.click('[data-m="kanyon"]', timeout=3000)
+                except Exception as e: print("mp fail", e)
+                await pg.wait_for_timeout(700); continue
+            if ph == "shop":
+                await A.wait_for_timeout(2200)
+                for i, pg in pages.items():
+                    if not s["ready"][i]:
+                        try:
+                            ups = await pg.query_selector_all("[data-u]:not([disabled])")
+                            if ups: await ups[0].click(); await pg.wait_for_timeout(500)
+                            await pg.click(f'[data-r="{i}"]', timeout=3000)
+                        except Exception as e: print("shop fail", i, e)
+                        await pg.wait_for_timeout(800)
+                continue
+            if ph == "play":
+                pg = pages[s["turn"]]
+                busy = await pg.evaluate("!!(__kd.flying||__kd.animQ.length||__kd.NET.pend.size)")
+                obusy = await pages[1 - s["turn"]].evaluate("!!(__kd.animQ.length)")
+                if busy or obusy: await pg.wait_for_timeout(250); continue
+                box = await pg.eval_on_selector("#cv", "e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")
+                x0 = box[0] + box[2] * .5; y0 = box[1] + box[3] * .45
+                dirx = -1 if s["turn"] == 0 else 1
+                if turns % 4 == 1:
+                    btns = await pg.query_selector_all('#row [data-w]:not([disabled])')
+                    if len(btns) > 1: await btns[1].click()
+                if turns % 5 == 2:
+                    pw = await pg.query_selector_all('#row [data-pw]:not([disabled])')
+                    if pw: await pw[-1].click(); await pg.wait_for_timeout(600)
+                pull = 62 + (turns % 3) * 4
+                await pg.evaluate("document.getElementById('intro').classList.remove('on')");await pg.mouse.move(x0, y0); await pg.mouse.down()
+                await pg.mouse.move(x0 + dirx * pull, y0 + pull, steps=5)
+                await pg.mouse.up(); await pg.wait_for_timeout(150); await pg.click('#fire')
+                turns += 1
+                if turns == 3:
+                    await pg.wait_for_timeout(900); await A.screenshot(path="r2_A.png"); await B.screenshot(path="r2_B.png")
+                await pg.wait_for_timeout(600)
+                continue
+        await A.wait_for_timeout(3000)
+        sa = await A.evaluate("JSON.stringify(__kd.S)"); sb = await B.evaluate("JSON.stringify(__kd.S)")
+        print("turns", turns, "STATES EQUAL:", sa == sb)
+        print("A", await st(A)); print("B", await st(B))
+        await A.screenshot(path="r3_end_A.png"); await B.screenshot(path="r3_end_B.png")
+        print("\n".join(errs[:20]))
+        await b.close()
+
+asyncio.run(main())

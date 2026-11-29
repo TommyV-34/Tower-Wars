@@ -1,0 +1,53 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+        pg=await b.new_page(viewport={"width":844,"height":390},device_scale_factor=2)
+        errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("console",lambda m:m.type=="error" and errs.append(m.text))
+        await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
+        await pg.fill("#nm","Faik");await pg.click("#hot");await pg.wait_for_timeout(300)
+        await pg.screenshot(path="v_draft0.png")
+        await pg.click('[data-e="fire"]');await pg.wait_for_timeout(200);await pg.click('[data-e="water"]');await pg.wait_for_timeout(700)
+        await pg.screenshot(path="v_intro.png")
+        await pg.click("#ingo");await pg.wait_for_timeout(600)
+        await pg.screenshot(path="v_game.png")
+        info=await pg.evaluate("({map:__kd.S.map,turn:__kd.S.turn,el:__kd.S.el,cores:__kd.S.cores,wind:__kd.S.wind,en:__kd.S.P.map(x=>x.energy)})");print(info)
+        box=await pg.eval_on_selector("#cv","e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")
+        W=lambda x,y:(box[0]+x/1600*box[2],box[1]+y/900*box[3])
+        # each player's turn: try a targeting power and screenshot
+        for step in range(4):
+            S=await pg.evaluate("({t:__kd.S.turn,el:__kd.S.el[__kd.S.turn],cores:__kd.S.cores.filter(c=>c.on),en:__kd.S.P[__kd.S.turn].energy})")
+            el=S['el'];pid={'fire':['devour','crimson','curtain'],'water':['current','frost','rain']}[el][step//2%3]
+            btn=await pg.query_selector(f'[data-pw="{pid}"]')
+            cls=await btn.get_attribute('class') if btn else None
+            print('step',step,el,pid,S['en'],cls)
+            if btn and await btn.is_enabled():
+                await btn.click();await pg.wait_for_timeout(250)
+                await pg.screenshot(path=f"v_mode_{pid}.png")
+                if pid in('devour','current') and S['cores']:
+                    c=S['cores'][0];await pg.mouse.click(*W(c['x'],c['y']));await pg.wait_for_timeout(250)
+                    if pid=='current':await pg.mouse.click(*W(800,300));await pg.wait_for_timeout(250)
+                    await pg.screenshot(path=f"v_mode_{pid}2.png")
+                if pid=='crimson':
+                    zb=await pg.query_selector('[data-z="core"]')
+                    if zb: await zb.click();await pg.wait_for_timeout(200)
+                    await pg.screenshot(path=f"v_mode_{pid}2.png")
+                if await pg.evaluate("!!__kd.pmode()") if False else await pg.query_selector('#fire.on:not([disabled])'):
+                    await pg.click('#fire');await pg.wait_for_timeout(500)
+                await pg.screenshot(path=f"v_after_{pid}.png")
+            # aim & shoot
+            await pg.wait_for_function('!__kd.flying&&!__kd.animQ.length',timeout=15000);await pg.wait_for_timeout(300)
+            print('cores',await pg.evaluate('__kd.S.cores.map(c=>[c.id,c.x,c.y,c.on])'))
+            x0,y0=box[0]+box[2]*.5,box[1]+box[3]*.45;d=-1 if S['t']==0 else 1
+            await pg.mouse.move(x0,y0);await pg.mouse.down();await pg.mouse.move(x0+d*70,y0+55,steps=6);await pg.wait_for_timeout(100)
+            await pg.screenshot(path=f"v_aim{step}.png");await pg.mouse.up();await pg.wait_for_timeout(200)
+            t0=await pg.evaluate('__kd.S.turnNo')
+            await pg.click('#fire');await pg.wait_for_timeout(700);await pg.screenshot(path=f"v_fly{step}.png")
+            await pg.wait_for_function(f'__kd.S.turnNo>{t0}&&!__kd.flying&&!__kd.animQ.length',timeout=25000);await pg.wait_for_timeout(500)
+        # force a reaction banner via a crafted shot
+        await pg.screenshot(path="v_end.png")
+        print(await pg.evaluate("__kd.S.feed.slice(-8).map(f=>f.t)"))
+        print("ERR",errs)
+        await b.close()
+asyncio.run(main())
