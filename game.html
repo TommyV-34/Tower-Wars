@@ -316,6 +316,9 @@ input.tx{border-radius:4px;border:1px solid var(--trim);background:linear-gradie
 @media (max-height:500px){.card{padding:14px 16px}.card h1{font-size:30px}.card h2{font-size:21px}.crow{height:58px;margin:0 0 4px}.card.menu .sub{margin:0 0 .4em}.btn{min-height:38px;padding:7px 14px;font-size:14px}.btns{margin-top:8px;gap:7px}input.tx{min-height:38px;padding:7px 12px;font-size:15px}.lnk{margin-top:4px;padding:2px}.ugrid{gap:6px}.ut{padding:6px 4px;gap:2px}.uic .ic{width:22px;height:22px}.ut b{font-size:11.5px}.ut small{font-size:10.5px;min-height:0}.ub{min-height:30px;padding:3px 6px;font-size:12px}.hgrid{gap:6px;margin:8px 0}.ht{padding:7px}.ht .pic{width:32px;height:32px}.ht span{font-size:11.5px}.mapc{min-height:0;padding:10px}.mapc h3{margin-top:40px;font-size:17px}.mapc p{font-size:11px;margin:4px 0 6px}}
 .card .grid:has(.mapc){grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-height:500px){.mapc h3{margin-top:28px;font-size:15px}.mel{font-size:9.5px}.mel .ic{width:11px;height:11px}.mapc p{display:none}.rxs .rx{font-size:9.5px;padding:1px 5px}.rxs .rx .ic{width:10px;height:10px}.card.how2 .legend{display:none}.ht span{line-height:1.25}.ht b{font-size:13px}}
+.back{position:absolute;z-index:2;top:12px;left:14px;appearance:none;background:none;border:none;padding:6px 8px;color:#a99e8e;font:700 13px/1 Cinzel,serif;letter-spacing:.06em;cursor:pointer;border-radius:3px}
+.back:hover{color:#f1dfb8;background:rgba(255,255,255,.05)}
+.card:has(>.back)>h1:first-of-type,.card:has(>.back)>h2:first-of-type{margin-top:18px}
 </style>
 </head>
 <body>
@@ -1388,6 +1391,9 @@ let INV=(location.hash.match(/^#([A-Za-z]{4})$/)||[])[1];let menuView=INV?'invit
 addEventListener('hashchange',()=>{const c=(location.hash.match(/^#([A-Za-z]{4})$/)||[])[1];if(c&&!S&&NET.mode!=='online'){INV=c;menuView='invite';lastOvKey='';screens()}});
 const reactLine=(el,mk)=>{const R=REACT[reactKey(el,MAPS[mk].el)];return`<span style="color:${R.c};font-weight:800">${ico(R.i)} ${esc(R.n)}</span> <span style="opacity:.75">· ${esc(R.d)}</span>`};
 function mapCard(mk,extra=''){const M=MAPS[mk],E=EL[M.el];return`<div class="mapc" style="--s1:${M.s1};--s2:${M.s2};--img:url(img/map_${mk}.jpg)" ${extra}><h3 style="color:${M.rim}">${M.n}</h3><div class="mel" style="color:${E.c}">${ico('el_'+M.el)} ${E.n} çekirdekleri</div><p>${esc(M.sp)}</p><div class="rxs">${ELS.map(e=>{const R=REACT[reactKey(e,M.el)];return`<span class="rx" style="--rc:${R.c}" data-n="${esc(EL[e].n+': '+R.n)}" data-d="${esc(R.d)}">${ico('el_'+e)}<span>${esc(R.n.split(':')[0])}</span></span>`}).join('')}</div></div>`}
+function goMenu(){const wasBot=NET.bot;if(NET.mode==='online'){if(!confirm('Odadan çıkılsın mı? Maç sona erer.'))return;location.href=location.href.split('#')[0];return}
+ if(S&&S.phase!=='over'&&(S.round>1||S.wins.some(w=>w>0))&&!confirm('Seriden çıkılsın mı? İlerleme kaybolur.'))return;
+ clearAim();S=null;NET.log=[];NET.bot=0;BOT.busy=false;BOT.aiming=false;NET.mode='local';animQ.length=0;flying=null;menuView=wasBot?'bot':'main';lastOvKey='';ui()}
 function screens(){
  const d=S;
  if(!d){ // menus
@@ -1398,12 +1404,12 @@ function screens(){
    $('#cancel').onclick=()=>{location.href=location.href.split('#')[0]};return}
   if(NET.mode==='online')return;const key='menu'+menuView+(NET.room?'r':'n');if(lastOvKey===key)return;lastOvKey=key;
   let nm='';try{nm=localStorage.getItem('kd-name')||''}catch(e){}
-  if(menuView==='invite'){ov(`<div class="card" style="max-width:560px"><h1>Kale Düellosu</h1><p class="sub">Bir düelloya davet edildin. Oda kodu: <b style="color:var(--gold);letter-spacing:.15em">${esc(INV.toUpperCase())}</b></p><label style="font-weight:800;font-size:14px">Adın</label><br><input class="tx" id="nm" maxlength="16" value="${esc(nm)}" placeholder="Adını yaz"><div class="btns"><button class="btn pri" id="go" ${NET.room?'':'disabled'}>Düelloya katıl</button><button class="btn" id="back">Ana menü</button></div>${NET.room?'':'<p class="sub" style="margin-top:8px;font-size:13px">Bağlantı hazırlanıyor…</p>'}<p class="sub" style="margin-top:10px;font-size:13px">İpucu: telefonu yan çevir, tam ekran (⤢) daha rahat.</p></div>`);
+  if(menuView==='invite'){ov(`<div class="card" style="max-width:560px"><button class="back" id="back">‹ Ana menü</button><h1>Kale Düellosu</h1><p class="sub">Bir düelloya davet edildin. Oda kodu: <b style="color:var(--gold);letter-spacing:.15em">${esc(INV.toUpperCase())}</b></p><label style="font-weight:800;font-size:14px">Adın</label><br><input class="tx" id="nm" maxlength="16" value="${esc(nm)}" placeholder="Adını yaz"><div class="btns"><button class="btn pri" id="go" ${NET.room?'':'disabled'}>Düelloya katıl</button></div>${NET.room?'':'<p class="sub" style="margin-top:8px;font-size:13px">Bağlantı hazırlanıyor…</p>'}<p class="sub" style="margin-top:10px;font-size:13px">İpucu: telefonu yan çevir, tam ekran (⤢) daha rahat.</p></div>`);
    $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};$('#go').onclick=()=>{audio();const v=($('#nm').value||'').trim().slice(0,16);if(!v)return toast('Önce adını yaz');NET.me=v;try{localStorage.setItem('kd-name',v)}catch(e){}goOnline(1,INV.toUpperCase())};return}
-  if(menuView==='bot'){ov(`<div class="card" style="max-width:560px"><h2>Bota karşı</h2><p class="sub">Tek başına denemek için. Bot da aynı kurallarla oynar: element seçer, güç kullanır, çekirdeklerden geçirmeye çalışır.</p><div class="btns">${Object.entries(BOTL).map(([k,v])=>`<button class="btn ${k==='orta'?'pri':''}" data-lv="${k}">${v.n}</button>`).join('')}<button class="btn" id="back">Geri</button></div><p class="sub" style="margin-top:8px;font-size:13px">Kolay: sık ıskalar. Orta: rahat bir rakip. Zor: rüzgârı iyi okur, az hata yapar.</p></div>`);
+  if(menuView==='bot'){ov(`<div class="card" style="max-width:560px"><button class="back" id="back">‹ Geri</button><h2>Bota karşı</h2><p class="sub">Tek başına denemek için. Bot da aynı kurallarla oynar: element seçer, güç kullanır, çekirdeklerden geçirmeye çalışır.</p><div class="btns">${Object.entries(BOTL).map(([k,v])=>`<button class="btn ${k==='orta'?'pri':''}" data-lv="${k}">${v.n}</button>`).join('')}</div><p class="sub" style="margin-top:8px;font-size:13px">Kolay: sık ıskalar. Orta: rahat bir rakip. Zor: rüzgârı iyi okur, az hata yapar.</p></div>`);
    $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};
    document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{audio();BOT.lvl=b.dataset.lv;const v=NET.me||'Oyuncu 1';NET.mode='local';NET.bot=1;commit({t:'init',seed:(Math.random()*4294967295)>>>0,names:[v,'Bot ('+BOTL[BOT.lvl].n+')']})});return}
-  if(menuView==='join'){ov(`<div class="card" style="max-width:520px"><h2>Koda katıl</h2><p class="sub">Rakibinin ekranındaki 4 harfli kodu yaz.</p><input class="tx" id="code" maxlength="4" autocomplete="off" placeholder="KODU YAZ" style="text-transform:uppercase;letter-spacing:.2em"><div class="btns"><button class="btn pri" id="go">Bağlan</button><button class="btn" id="back">Geri</button></div></div>`);
+  if(menuView==='join'){ov(`<div class="card" style="max-width:520px"><button class="back" id="back">‹ Geri</button><h2>Koda katıl</h2><p class="sub">Rakibinin ekranındaki 4 harfli kodu yaz.</p><input class="tx" id="code" maxlength="4" autocomplete="off" placeholder="KODU YAZ" style="text-transform:uppercase;letter-spacing:.2em"><div class="btns"><button class="btn pri" id="go">Bağlan</button></div></div>`);
    $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};$('#go').onclick=()=>{const c=($('#code').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4)return toast('Kod 4 harf olmalı');goOnline(1,c)};return}
   if(menuView==='how'){const T=(i,h,t)=>`<div class="ht">${i}<div><b>${h}</b><span>${t}</span></div></div>`;
    ov(`<div class="card how2"><h2>Nasıl oynanır?</h2><div class="hgrid">
@@ -1442,9 +1448,9 @@ function screens(){
   tipBind($('#ov .grid'));if(mine)document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>send({t:'map',p:act,map:b.dataset.m}));return}
  if(ph==='draft'){const M=MAPS[d.map];
   const mi=(x,nm,ds,badge)=>`<span class="mi" data-n="${esc(nm)}" data-d="${esc(ds)}">${pic(x)}${badge?`<i>${badge}</i>`:''}</span>`;
-  ov(`<div class="card draft"><h2>${mine?(NET.mode==='local'&&!NET.bot?who+', elementini seç':'Elementini seç'):who+' element seçiyor…'}</h2><p class="sub">Raund ${d.round} · <b style="color:${M.rim}">${M.n}</b> · <b style="color:${EL[M.el].c}">${EL[M.el].n}</b> çekirdekleri</p>
+  ov(`<div class="card draft"><button class="back" id="dback">‹ ${NET.mode==='online'?'Odadan çık':'Geri'}</button><h2>${mine?(NET.mode==='local'&&!NET.bot?who+', elementini seç':'Elementini seç'):who+' element seçiyor…'}</h2><p class="sub">Raund ${d.round} · <b style="color:${M.rim}">${M.n}</b> · <b style="color:${EL[M.el].c}">${EL[M.el].n}</b> çekirdekleri</p>
   <div class="grid4">${ELS.map(e=>{const E=EL[e],taken=d.el.indexOf(e),R=REACT[reactKey(e,M.el)];return`<button class="ec" data-e="${e}" style="--c:${E.c}" ${!mine||taken>=0?'disabled':''}>${taken>=0?`<span class="tag">${esc(d.names[taken])}</span>`:''}<img class="ecc" src="img/castle_${e}.png" alt=""><h3>${E.n}</h3><div class="ds">${esc(E.d.split('·')[0].trim())}</div><div class="rx" style="--rc:${R.c}" data-n="${esc(R.n)}" data-d="${esc(R.d)}">${ico(R.i)}<span>${esc(R.n)}</span></div><div class="erow"><span class="ml">Güç</span>${E.pw.map(x=>mi(x,PW[x].n,PW[x].d)).join('')}</div><div class="erow"><span class="ml">Mermi</span>${E.wp.map((x,i)=>mi(x,WP[x].n,WP[x].d,'×'+E.am[i])).join('')}</div></button>`}).join('')}</div><p class="sub hint2">Ne işe yaradığını görmek için simgelere uzun bas.</p></div>`);
-  tipBind($('#ov .grid4'));
+  tipBind($('#ov .grid4'));$('#dback').onclick=()=>{audio();goMenu()};
   if(mine)document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{if(!b.disabled)send({t:'el',p:act,el:b.dataset.e})});return}
  if(ph==='shop'){
   const mineP=NET.mode==='local'?(d.ready[0]?1:0):NET.role;
@@ -1456,8 +1462,8 @@ function screens(){
   document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>send({t:'up',p:+b.dataset.p,k:b.dataset.u}));
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>send({t:'ready',p:+b.dataset.r}));return}
  if(ph==='over'){const w=d.wins[0]>d.wins[1]?0:1;const host=NET.mode==='local'||NET.role===0;
-  ov(`<div class="card" style="max-width:560px;text-align:center"><img class="wcastle" src="img/castle_${d.el[w]||'fire'}.png" alt="" style="--c:${EL[d.el[w]||'fire'].c}"><h1 style="color:${EL[d.el[w]||'fire'].c}">${esc(d.names[w])} kazandı!</h1>${score}<div class="btns" style="justify-content:center">${host?'<button class="btn pri" id="rm">Rövanş</button>':'<p class="sub">Rövanşı oda sahibi başlatır.</p>'}</div></div>`);
-  if(host)$('#rm').onclick=()=>send({t:'rematch',seed:(Math.random()*4294967295)>>>0,p:0});return}}
+  ov(`<div class="card" style="max-width:560px;text-align:center"><img class="wcastle" src="img/castle_${d.el[w]||'fire'}.png" alt="" style="--c:${EL[d.el[w]||'fire'].c}"><h1 style="color:${EL[d.el[w]||'fire'].c}">${esc(d.names[w])} kazandı!</h1>${score}<div class="btns" style="justify-content:center">${host?'<button class="btn pri" id="rm">Rövanş</button>':'<p class="sub">Rövanşı oda sahibi başlatır.</p>'}<button class="btn" id="mm">Ana menü</button></div></div>`);
+  $('#mm').onclick=()=>{audio();goMenu()};if(host)$('#rm').onclick=()=>send({t:'rematch',seed:(Math.random()*4294967295)>>>0,p:0});return}}
 let introKey='';
 function intro(d){const el=$('#intro');if(!d||d.phase!=='play'||!d.el[0]){el.classList.remove('on');return}
  const key=d.round+'|'+d.map+'|'+d.el.join();if(introKey===key)return;introKey=key;
@@ -1512,7 +1518,7 @@ function botAimAnim(A,done){const from=oppAim?{ang:oppAim[0],pow:oppAim[1]}:{ang
  const step=()=>{if(!NET.bot||!S||S.phase!=='play'||S.turn!==1){oppAim=null;done(false);return}
   const k=Math.min(1,(performance.now()-t0)/T),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
   oppAim=[from.ang+(A.ang-from.ang)*e,from.pow+(A.pow-from.pow)*e,A.w];if(k<1)requestAnimationFrame(step);else setTimeout(()=>done(true),250)};step()}
-function botAct(){const d=S,ph=d.phase;
+function botAct(){if(!S||!NET.bot)return;const d=S,ph=d.phase;
  if(ph==='draft'){send({t:'el',p:1,el:pickR(ELS.filter(e=>!d.el.includes(e)))});return}
  if(ph==='mapchoice'){send({t:'mapchoice',p:1,c:Math.random()<.5?'map':'el'});return}
  if(ph==='mappick'){send({t:'map',p:1,map:pickR(MAPK)});return}
