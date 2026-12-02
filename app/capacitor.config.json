@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.tommyv34.kaleduellosu",
+  "appName": "Kale Düellosu",
+  "webDir": "www",
+  "backgroundColor": "#07070a",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#07070a"
+  }
+}

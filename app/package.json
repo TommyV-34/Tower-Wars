@@ -1,0 +1,17 @@
+{
+  "name": "kale-duellosu-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Kale Düellosu iPhone app shell (Capacitor). The game itself is ../game.html.",
+  "scripts": {
+    "web": "node scripts/build-web.mjs",
+    "sync": "node scripts/build-web.mjs && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0"
+  }
+}

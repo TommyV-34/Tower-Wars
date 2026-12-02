@@ -1,0 +1,69 @@
+name: iOS app
+
+# Builds the iPhone app on a cloud Mac. For now: simulator build + a screenshot of the app running.
+# Later (with an Apple Developer account): signed build uploaded to TestFlight.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['game.html', 'img/**', 'app/**', '.github/workflows/ios.yml']
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tools
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes | tail -5
+
+      - name: Prepare web files and iOS project
+        run: |
+          npm ci
+          npm run sync
+
+      - name: Build for the iPhone simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+
+      - name: Run in the simulator and take screenshots
+        run: |
+          set -e
+          DEV=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          ids=[x['udid'] for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('iPhone')]
+          print(ids[-1])")
+          echo "device: $DEV"
+          xcrun simctl boot "$DEV"
+          xcrun simctl bootstatus "$DEV" -b
+          APP=$(find build/Build/Products -name 'App.app' -maxdepth 3 | head -1)
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" io.github.tommyv34.kaleduellosu
+          sleep 20
+          mkdir -p shots
+          xcrun simctl io "$DEV" screenshot shots/menu.png
+          xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE "error|exception|⚡️" | tail -40 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-simulator-screens
+          path: app/shots/
