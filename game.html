@@ -762,7 +762,7 @@ function drawDome(c,s,dm,t){const C=domeC(s),R=DOME_R,fr=clamp(dm.hp/dm.max,0,1)
  c.restore();
  c.save();const bx=C.x-55,by=C.y-R-26;c.fillStyle='rgba(6,8,14,.8)';c.fillRect(bx-2,by-2,114,12);c.fillStyle=col;c.fillRect(bx,by,110*fr,8);
  c.font='800 15px "Nunito Sans",sans-serif';c.textAlign='center';c.fillStyle='#fff';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText('Kalkan '+dm.hp,C.x,by-6);c.fillText('Kalkan '+dm.hp,C.x,by-6);c.restore()}
-function drawZones(c,s,Ps,el,t){const r=structRect(s),x=r.x+r.w/2,col=EL[el].c;if(Ps.castle<=0)return;
+function drawZones(c,s,Ps,el,t){const r=structRect(s),x=s?r.x-14:r.x+r.w+14,col=EL[el].c;if(Ps.castle<=0)return;
  for(const z of ZONES){const y=zoneY(z),hp=Ps.z[z],fr=hp/ZMAX,br=hp<=0;c.save();
   c.fillStyle='rgba(6,6,10,.78)';c.beginPath();c.arc(x,y,17,0,7);c.fill();
   c.lineWidth=3.5;c.strokeStyle='rgba(255,255,255,.12)';c.beginPath();c.arc(x,y,17,0,7);c.stroke();
@@ -782,7 +782,7 @@ function drawCore(c,co,mel,t,d,sel){const E=EL[mel],R=24,a=t*1.4+co.id;c.save();
 function drawCurtain(c,s,t){const x=XS(s,520);c.save();c.globalCompositeOperation='lighter';
  const g=c.createLinearGradient(x-40,0,x+40,0);g.addColorStop(0,'rgba(255,90,30,0)');g.addColorStop(.5,'rgba(255,110,40,.22)');g.addColorStop(1,'rgba(255,90,30,0)');c.fillStyle=g;c.fillRect(x-40,240,80,532);
  for(let i=0;i<3;i++)P(x+(Math.random()-.5)*36,772-Math.random()*40,(Math.random()-.5)*20,-120-Math.random()*160,1.6,4+Math.random()*4,Math.random()<.5?'#ff6a2b':'#ffb347',true,-30);c.restore()}
-function flag(c,s,w,t){const x=XS(s,137),y=440;c.save();c.strokeStyle='#cfc6b8';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-46);c.stroke();
+function flag(c,s,w,t,el,cy){const im=CIMG[el],x=XS(s,137),y=Math.max(im&&im.complete&&im.naturalWidth?777-CIMG_H[el]:440,cy??0);c.save();c.strokeStyle='#cfc6b8';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-46);c.stroke();
  const len=16+Math.min(1,Math.abs(w))*26,dir=w>=0?1:-1,wav=Math.sin(t*(4+Math.abs(w)*8))*4;c.fillStyle='rgba(230,240,255,.85)';c.beginPath();c.moveTo(x,y-46);c.quadraticCurveTo(x+dir*len*.5,y-46+wav,x+dir*len,y-40);c.lineTo(x,y-32);c.closePath();c.fill();c.restore()}
 function drawWall(c,s,t){const x=XS(s,480);c.save();c.globalCompositeOperation='lighter';
  for(let i=0;i<14;i++){const ph=(t*1.6+i*.37)%1,y=770-ph*520,a=Math.sin(ph*Math.PI);c.strokeStyle=`rgba(210,250,255,${.35*a})`;c.lineWidth=2;c.beginPath();
@@ -827,8 +827,13 @@ function drawStruct(c,s,part,el,hp,max,t){
  if(m>.15&&Math.random()<m*.55){const h=nh?H[Math.floor(Math.random()*nh)]:null,x=h?h.x:r.x+Math.random()*r.w,y=h?h.y:(collapseY(s,part,m)??r.y+20);
   P(x,y,(s?14:-14)+(Math.random()-.5)*16,-26-Math.random()*20,2.2+Math.random(),7+Math.random()*12*m,'rgba(28,26,30,.55)',false,-10);
   if(m>.5&&Math.random()<.5)P(x,y,(Math.random()-.5)*60,-60-Math.random()*60,.8,2+Math.random()*2,Math.random()<.5?col:'#ffb35a',true,120)}}
+const CIMG={};for(const k of ['fire','water','earth','air']){const im=new Image();im.src='img/castle_'+k+'.png';CIMG[k]=im}
+const CIMG_H={fire:315,water:315,earth:300,air:345};
 function drawCastle(c,el,s,frac,t){
  c.save();if(s){c.translate(W,0);c.scale(-1,1)}c.translate(50,0);
+ const im=CIMG[el];if(im&&im.complete&&im.naturalWidth){const h=CIMG_H[el],w=im.naturalWidth*h/im.naturalHeight;c.drawImage(im,87.5-w/2,773-h,w,h);
+  if(frac<.9){const col=EL[el].c;c.save();c.strokeStyle=col;c.shadowColor=col;c.shadowBlur=6;c.globalAlpha=.75;c.lineWidth=2;const cr=Math.min(9,1+Math.floor((1-frac)*11));for(let i=0;i<cr;i++){let x=20+hrand(i+5)*135,y=560+hrand(i+8)*180;c.beginPath();c.moveTo(x,y);for(let k=0;k<4;k++){x+=(hrand(i*7+k)-.5)*30;y+=12+hrand(i+k*3)*14;c.lineTo(x,y)}c.stroke()}c.restore()}
+  c.restore();return}
  const col=EL[el].c,dark='#0a0a0e',edge=col;const W2=175,base=770;
  c.fillStyle=dark;c.strokeStyle=edge;c.lineWidth=2;c.shadowColor=col;c.shadowBlur=14;
  const dm=1-frac,lit=(x,y)=>hrand(x*3.1+y*.7+s*13)>=dm*.95,flick=()=>dm>.45?.45+.55*Math.random():1;
@@ -985,7 +990,7 @@ function render(d,t,dt){
    if(Ps.curtain>0)drawCurtain(c,s,t);
    if(Ps.heals.length&&Math.random()<.4)P(cr.x+Math.random()*175,770,0,-60,1.4,3,EL[el].c2,true);
    if(Ps.windWall)drawWall(c,s,t);
-   flag(c,s,d.wind,t);
+   flag(c,s,d.wind,t,el,collapseY(s,'castle',clamp(1-Ps.castle/Ps.cmax,0,1)));
    const st=statuses(Ps);if(st.length){const n=st.length,x0=XS(s,137)-(n-1)*16;st.forEach((q,i)=>{const x=x0+i*32,y=398+Math.sin(t*2+i)*2;c.save();c.fillStyle='rgba(6,6,10,.75)';c.beginPath();c.arc(x,y,14,0,7);c.fill();c.strokeStyle=SCOL[q.i];c.globalAlpha=.6;c.lineWidth=1.5;c.stroke();c.globalAlpha=1;c.shadowColor=SCOL[q.i];c.shadowBlur=8;drawIcon(c,q.i,x,y,17,SCOL[q.i]);c.restore()})}
   }
   for(const s of[0,1])if(d.P[s].dome)drawDome(c,s,d.P[s].dome,t);
