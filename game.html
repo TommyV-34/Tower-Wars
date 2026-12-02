@@ -213,6 +213,109 @@ input.tx:focus,.btn:focus-visible,.ch:focus-visible{outline:2px solid var(--gold
 #lp.on{opacity:1}
 #lp b{font-family:Cinzel,serif;color:#f3dfb2}
 @media (pointer:coarse),(max-width:1000px){.slot b{display:none}}
+/* ---- Menus restyle ---- */
+#ov{background:radial-gradient(ellipse at 50% 40%,rgba(10,8,6,.55),rgba(3,3,4,.9) 75%);backdrop-filter:blur(4px)}
+#intro{background:radial-gradient(ellipse at 50% 50%,rgba(6,5,4,.35),rgba(3,3,4,.8))}
+.card{position:relative;background:linear-gradient(180deg,rgba(30,25,20,.97),rgba(11,10,9,.97));border:1px solid var(--trim);border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,235,200,.08),inset 0 0 0 1px rgba(0,0,0,.7),inset 0 -30px 60px rgba(0,0,0,.35),0 30px 80px #000}
+.card::before{content:"";position:absolute;left:10%;right:10%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.8}
+.card::after{content:"";position:absolute;inset:6px;border:1px solid rgba(214,178,110,.12);border-radius:3px;pointer-events:none}
+.card h1,.card h2{color:#f1dfb8;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.card h1{letter-spacing:.06em}
+.card.menu{text-align:center}
+.card.menu .btns{justify-content:center}
+.card.menu input.tx{margin:0 auto}
+.card.menu .how{text-align:left}
+.card.menu .legend{justify-content:center}
+.crow{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,2vw,26px);height:clamp(70px,16vh,150px);margin:-4px 0 10px}
+.crow img{height:100%;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.9))}
+.crow img:nth-child(4){height:108%}
+.sub{color:#a99e8e}
+.btn{position:relative;border-radius:4px;border:1px solid var(--trim);background:linear-gradient(180deg,#2b241d,#14110d);color:#eadfca;box-shadow:inset 0 1px 0 rgba(255,235,200,.08),inset 0 -3px 8px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.6);font-family:Cinzel,serif;font-weight:800;letter-spacing:.03em;transition:transform .1s,box-shadow .15s,border-color .15s}
+.btn:not(:disabled):hover{border-color:var(--trim2);box-shadow:inset 0 1px 0 rgba(255,235,200,.12),inset 0 -3px 8px rgba(0,0,0,.5),0 0 14px -4px var(--gold)}
+.btn:not(:disabled):active{transform:translateY(1px)}
+.btn.pri{background:linear-gradient(180deg,#a8541f,#6a250b 55%,#3d1406);border-color:#e0a050;color:#fff1d8;text-shadow:0 1px 2px #000,0 0 10px rgba(255,140,60,.6);box-shadow:inset 0 1px 0 rgba(255,220,170,.35),inset 0 -4px 10px rgba(0,0,0,.45),0 0 18px -4px #ff7a2a,0 3px 8px rgba(0,0,0,.6)}
+.btn.pri:not(:disabled):hover{box-shadow:inset 0 1px 0 rgba(255,220,170,.45),inset 0 -4px 10px rgba(0,0,0,.4),0 0 26px -4px #ff8a3a,0 3px 8px rgba(0,0,0,.6)}
+input.tx{border-radius:4px;border:1px solid var(--trim);background:linear-gradient(180deg,#0b0908,#151210);box-shadow:inset 0 2px 6px rgba(0,0,0,.8);color:#f1e6d2}
+.code{text-shadow:0 0 18px rgba(255,210,87,.5)}
+.how{color:#cfc4b2}
+.how b{color:#e9cf98}
+/* element cards */
+.ec{border-radius:5px;border:1px solid var(--trim);background:linear-gradient(180deg,rgba(32,27,22,.9),rgba(12,10,9,.95));box-shadow:inset 0 1px 0 rgba(255,235,200,.06),0 6px 16px rgba(0,0,0,.5);transition:transform .15s,box-shadow .2s,border-color .2s;padding:14px 14px 12px}
+.ec:not(:disabled):hover{border-color:var(--c);box-shadow:0 0 26px -6px var(--c),inset 0 0 30px -14px var(--c);transform:translateY(-2px)}
+.ec::after{opacity:.22}
+.ec>*{position:relative;z-index:1}
+.ec .ecimg{position:absolute;z-index:0;right:-6px;top:6px;height:min(150px,62%);width:auto;opacity:.32;filter:drop-shadow(0 4px 8px #000);pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 45%);mask:linear-gradient(90deg,transparent,#000 45%)}
+.ec:not(:disabled):hover .ecimg{opacity:.5}
+.ec h3{font-size:22px;text-shadow:0 0 14px var(--c)}
+.ec li .pic{width:1.7em;height:1.7em;vertical-align:-.5em;margin-right:6px;border-radius:50%;object-fit:cover;-webkit-mask:radial-gradient(circle,#000 60%,transparent 72%);mask:radial-gradient(circle,#000 60%,transparent 72%)}
+.ec .tag{background:rgba(0,0,0,.7);border:1px solid var(--trim2);border-radius:3px;color:#f1dfb8}
+/* map cards */
+.mapc{position:relative;overflow:hidden;border-radius:5px;border:1px solid var(--trim);background:linear-gradient(180deg,rgba(6,5,4,.25),rgba(6,5,4,.72) 45%,rgba(6,5,4,.92)),var(--img,none) center 30%/cover no-repeat,linear-gradient(180deg,var(--s1),var(--s2));box-shadow:0 6px 16px rgba(0,0,0,.55);padding:14px;min-height:200px;transition:transform .15s,box-shadow .2s,border-color .2s}
+.mapc[data-m]:hover{border-color:var(--trim2);transform:translateY(-2px);box-shadow:0 0 26px -6px var(--gold),0 6px 16px rgba(0,0,0,.55)}
+.mapc h3{font-size:21px;text-shadow:0 2px 8px #000,0 0 14px currentColor;margin-top:34px}
+.mapc p,.mapc table{text-shadow:0 1px 3px #000}
+/* round intro, shop */
+.mcol{border-radius:5px;border:1px solid var(--trim);background:linear-gradient(180deg,rgba(32,27,22,.85),rgba(12,10,9,.9));box-shadow:inset 0 1px 0 var(--c,transparent)}
+.upr{border-bottom:1px solid rgba(214,178,110,.15)}
+.upr b{color:#eadfca}
+.upr .btn{min-width:72px;color:var(--gold)}
+#ov:has(.card.menu),#ov:has(.ec){background:radial-gradient(ellipse at 50% 45%,rgba(8,6,5,.45),rgba(3,3,4,.92) 78%),url(img/map_kul.jpg) center/cover no-repeat}
+.mapc{background:linear-gradient(180deg,rgba(6,5,4,.05),rgba(6,5,4,.55) 38%,rgba(6,5,4,.9) 62%),var(--img,none) center 25%/cover no-repeat,linear-gradient(180deg,var(--s1),var(--s2))}
+.mapc h3{margin-top:70px}
+.wcastle{height:clamp(90px,20vh,170px);width:auto;margin:-6px auto 6px;display:block;filter:drop-shadow(0 0 18px var(--c)) drop-shadow(0 6px 10px #000);animation:wglow 2.4s ease-in-out infinite}
+@keyframes wglow{50%{filter:drop-shadow(0 0 30px var(--c)) drop-shadow(0 6px 10px #000)}}
+.card.draft{max-width:min(96%,1000px);text-align:center}
+.card.draft h2{margin-bottom:.15em}
+.card.draft>.sub{margin-bottom:.8em}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:620px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card.draft .ec{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:12px 8px 14px}
+.ecc{height:clamp(78px,19vh,170px);width:auto;max-width:90%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.9));transition:transform .2s,filter .2s}
+.ec:not(:disabled):hover .ecc{transform:translateY(-3px) scale(1.04);filter:drop-shadow(0 0 16px var(--c)) drop-shadow(0 6px 10px rgba(0,0,0,.9))}
+.card.draft .ec h3{font-size:clamp(17px,2.2vw,23px);margin:0}
+.card.draft .ec .ds{margin:0;font-size:12.5px;line-height:1.25;min-height:2.5em}
+.rx{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:12.5px;color:var(--rc);padding:3px 10px;border-radius:12px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1);cursor:help}
+.rx .ic{width:15px;height:15px}
+.erow{display:flex;align-items:center;justify-content:center;gap:5px}
+.ml{font:800 9.5px/1 Cinzel,serif;letter-spacing:.1em;text-transform:uppercase;color:#a99e8e;width:40px;text-align:right;margin-right:2px}
+.mi{position:relative;display:inline-block;width:clamp(28px,3.4vw,40px);height:clamp(28px,3.4vw,40px);border-radius:50%;background:#0d0b09;box-shadow:0 0 0 1px var(--trim),0 2px 5px rgba(0,0,0,.7);cursor:help;-webkit-touch-callout:none}
+.mi .pic{width:100%;height:100%;border-radius:50%;object-fit:cover;-webkit-mask:radial-gradient(circle,#000 62%,transparent 72%);mask:radial-gradient(circle,#000 62%,transparent 72%)}
+.mi i{position:absolute;right:-5px;bottom:-4px;font:800 9.5px/1.3 "Nunito Sans",sans-serif;font-style:normal;background:rgba(0,0,0,.85);border:1px solid var(--trim2);border-radius:7px;padding:0 3px;color:#efe2c6}
+.ec:disabled .mi,.ec:disabled .rx{pointer-events:none}
+.hint2{font-size:12px;margin:10px 0 0!important}
+@media (pointer:fine){.hint2::after{content:" (Bilgisayarda üzerine gelmen yeterli.)"}}
+@media (max-width:1000px),(max-height:500px){.card.draft{padding:12px 12px 10px}.card.draft h2{font-size:20px}.card.draft>.sub{font-size:12.5px;margin-bottom:.5em}.grid4{gap:7px}.card.draft .ec{padding:8px 4px 9px;gap:4px}.ecc{height:clamp(56px,17vh,110px)}.card.draft .ec h3{font-size:16px}.card.draft .ec .ds{font-size:11px;min-height:2.4em}.rx{font-size:10.5px;padding:2px 7px;gap:3px}.rx .ic{width:12px;height:12px}.ml{display:none}.erow{gap:4px}.mi{width:26px;height:26px}.mi i{font-size:8.5px;right:-4px;bottom:-3px}.hint2{font-size:10.5px;margin-top:6px!important}}
+.card.menu{max-width:min(96%,720px)}
+.card.menu input.tx{display:block;text-align:center;margin:6px auto 2px}
+.lnk{appearance:none;background:none;border:none;color:#d9c49a;font:700 14px "Nunito Sans",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-top:12px;padding:6px}
+.lnk:hover{color:var(--gold)}
+.card.how2{max-width:min(96%,820px);text-align:center}
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0;text-align:left}
+@media (max-width:620px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ht{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--trim);border-radius:5px;background:linear-gradient(180deg,rgba(32,27,22,.85),rgba(12,10,9,.9))}
+.ht .pic{width:42px;height:42px;flex:none;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--trim);-webkit-mask:radial-gradient(circle,#000 62%,transparent 72%);mask:radial-gradient(circle,#000 62%,transparent 72%)}
+.ht b{display:block;font-family:Cinzel,serif;color:#f1dfb8;font-size:15px;margin-bottom:2px}
+.ht span{font-size:12.5px;line-height:1.35;color:#cfc4b2}
+.mapc h3{margin:70px 0 2px}
+.mel{font:800 12px/1.2 Cinzel,serif;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:5px;text-shadow:0 1px 3px #000}
+.mel .ic{width:14px;height:14px}
+.mapc p{margin:6px 0 10px;font-size:12.5px}
+.rxs{display:flex;flex-wrap:wrap;gap:4px}
+.rxs .rx{font-size:11px;padding:2px 7px;gap:3px}
+.rxs .rx .ic{width:12px;height:12px}
+.ugrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+@media (max-width:700px){.ugrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ut{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border:1px solid var(--trim);border-radius:5px;background:linear-gradient(180deg,rgba(32,27,22,.85),rgba(12,10,9,.92))}
+.ut.max{border-color:var(--gold);box-shadow:inset 0 0 18px -8px var(--gold)}
+.uic .ic{width:30px;height:30px;color:var(--gold);filter:drop-shadow(0 0 6px rgba(255,210,87,.5))}
+.ut b{font:800 13px/1.15 Cinzel,serif;color:#f1dfb8}
+.ut small{font-size:11.5px;color:#a99e8e;line-height:1.25;min-height:2.5em}
+.pips{display:flex;gap:5px}.pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--gold);display:inline-block}.pips i.on{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.ub{min-height:34px;padding:5px 10px;font-size:13px;color:var(--gold);width:100%}
+.ub .ic{width:14px;height:14px;vertical-align:-2px}
+@media (max-height:500px){.card{padding:14px 16px}.card h1{font-size:30px}.card h2{font-size:21px}.crow{height:58px;margin:0 0 4px}.card.menu .sub{margin:0 0 .4em}.btn{min-height:38px;padding:7px 14px;font-size:14px}.btns{margin-top:8px;gap:7px}input.tx{min-height:38px;padding:7px 12px;font-size:15px}.lnk{margin-top:4px;padding:2px}.ugrid{gap:6px}.ut{padding:6px 4px;gap:2px}.uic .ic{width:22px;height:22px}.ut b{font-size:11.5px}.ut small{font-size:10.5px;min-height:0}.ub{min-height:30px;padding:3px 6px;font-size:12px}.hgrid{gap:6px;margin:8px 0}.ht{padding:7px}.ht .pic{width:32px;height:32px}.ht span{font-size:11.5px}.mapc{min-height:0;padding:10px}.mapc h3{margin-top:40px;font-size:17px}.mapc p{font-size:11px;margin:4px 0 6px}}
+.card .grid:has(.mapc){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-height:500px){.mapc h3{margin-top:28px;font-size:15px}.mel{font-size:9.5px}.mel .ic{width:11px;height:11px}.mapc p{display:none}.rxs .rx{font-size:9.5px;padding:1px 5px}.rxs .rx .ic{width:10px;height:10px}.card.how2 .legend{display:none}.ht span{line-height:1.25}.ht b{font-size:13px}}
 </style>
 </head>
 <body>
@@ -1229,8 +1332,13 @@ function hud(d){const h=$('#hud');if(!d||!d.P||d.phase==='draft'||d.phase==='map
  <div class="tm"><b id="tmb" style="width:100%"></b></div><div style="font-size:11px;color:var(--mut)" id="tmt"></div></div>`+side(1)}
 const PICS=new Set(['lava','flare','magma','devour','curtain','crimson','orb','spikes','tidal','current','frost','rain','spark','lance','fist','seal','skystone','quake','blade','tornado','bolt','magnet','airshield','tailwind','boulder','tez','eye','gem','vault','gold']);
 function pic(id){return PICS.has(id)?'<img class="ic pic" src="img/ic/'+id+'.png" alt="" draggable="false">':ico(id)}
-function showLp(b){let el=$('#lp');if(!el){el=document.createElement('div');el.id='lp';$('#stage').appendChild(el)}const st=$('#stage').getBoundingClientRect(),r=b.getBoundingClientRect(),nm=b.querySelector('b');el.innerHTML='<b>'+esc(nm?nm.textContent:'')+'</b>'+(b.title?'<br>'+esc(b.title):'');el.style.left=(r.left+r.width/2-st.left)+'px';el.style.top=(r.top-st.top-8)+'px';el.classList.add('on')}
+function showLp(b,nm0,ds0){let el=$('#lp');if(!el){el=document.createElement('div');el.id='lp';$('#stage').appendChild(el)}const st=$('#stage').getBoundingClientRect(),r=b.getBoundingClientRect(),nm=b.querySelector('b');const N=nm0??(nm?nm.textContent:''),D=ds0??b.title;el.innerHTML='<b>'+esc(N)+'</b>'+(D?'<br>'+esc(D):'');el.style.left=(r.left+r.width/2-st.left)+'px';el.style.top=(r.top-st.top-8)+'px';el.classList.add('on')}
 function hideLp(){const el=$('#lp');if(el)el.classList.remove('on')}
+function tipBind(root){if(!root)return;root.querySelectorAll('[data-n]').forEach(t=>{let tm=0,fired=false;const show=()=>showLp(t,t.dataset.n,t.dataset.d);
+ t.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()});t.addEventListener('pointerleave',e=>{clearTimeout(tm);if(e.pointerType==='mouse')hideLp()});
+ t.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;fired=false;clearTimeout(tm);tm=setTimeout(()=>{fired=true;show()},380)});
+ ['pointerup','pointercancel'].forEach(k=>t.addEventListener(k,e=>{if(e.pointerType==='mouse')return;clearTimeout(tm);setTimeout(hideLp,fired?1200:0)}));t.addEventListener('contextmenu',e=>e.preventDefault());
+ t.addEventListener('click',e=>{if(fired){e.stopPropagation();e.preventDefault();fired=false}})})}
 function lpBind(row){row.querySelectorAll('.slot').forEach(b=>{let tm=0,fired=false;b.addEventListener('pointerdown',()=>{fired=false;clearTimeout(tm);tm=setTimeout(()=>{fired=true;showLp(b)},420)});const end=()=>{clearTimeout(tm);setTimeout(hideLp,fired?900:0)};['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,end));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',e=>{if(fired){e.stopImmediatePropagation();e.preventDefault();fired=false}},true)})}
 function fseal(label,icon){return '<span class="frn"></span><span class="fcore">'+pic(icon)+'</span><span class="flbl">'+label+'</span>'}
 function fbSet(fb,label,icon){const h=fseal(label,icon);if(fb._h!==h){fb.innerHTML=h;fb._h=h}}
@@ -1279,7 +1387,7 @@ function ov(html){const o=$('#ov');if(!html){o.classList.remove('on');o.innerHTM
 let INV=(location.hash.match(/^#([A-Za-z]{4})$/)||[])[1];let menuView=INV?'invite':'main',lastOvKey='';
 addEventListener('hashchange',()=>{const c=(location.hash.match(/^#([A-Za-z]{4})$/)||[])[1];if(c&&!S&&NET.mode!=='online'){INV=c;menuView='invite';lastOvKey='';screens()}});
 const reactLine=(el,mk)=>{const R=REACT[reactKey(el,MAPS[mk].el)];return`<span style="color:${R.c};font-weight:800">${ico(R.i)} ${esc(R.n)}</span> <span style="opacity:.75">· ${esc(R.d)}</span>`};
-function mapCard(mk,extra=''){const M=MAPS[mk],E=EL[M.el];return`<div class="mapc" style="--s1:${M.s1};--s2:${M.s2}" ${extra}><h3 style="color:${M.rim}">${M.n} <span style="font-size:14px;color:${E.c}">${ico('el_'+M.el)} ${E.n} çekirdekleri</span></h3><p>${esc(M.sp)}</p><table>${ELS.map(e=>`<tr><td style="color:${EL[e].c};font-weight:800">${EL[e].n}</td><td>${reactLine(e,mk)}</td></tr>`).join('')}</table></div>`}
+function mapCard(mk,extra=''){const M=MAPS[mk],E=EL[M.el];return`<div class="mapc" style="--s1:${M.s1};--s2:${M.s2};--img:url(img/map_${mk}.jpg)" ${extra}><h3 style="color:${M.rim}">${M.n}</h3><div class="mel" style="color:${E.c}">${ico('el_'+M.el)} ${E.n} çekirdekleri</div><p>${esc(M.sp)}</p><div class="rxs">${ELS.map(e=>{const R=REACT[reactKey(e,M.el)];return`<span class="rx" style="--rc:${R.c}" data-n="${esc(EL[e].n+': '+R.n)}" data-d="${esc(R.d)}">${ico('el_'+e)}<span>${esc(R.n.split(':')[0])}</span></span>`}).join('')}</div></div>`}
 function screens(){
  const d=S;
  if(!d){ // menus
@@ -1297,12 +1405,23 @@ function screens(){
    document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{audio();BOT.lvl=b.dataset.lv;const v=NET.me||'Oyuncu 1';NET.mode='local';NET.bot=1;commit({t:'init',seed:(Math.random()*4294967295)>>>0,names:[v,'Bot ('+BOTL[BOT.lvl].n+')']})});return}
   if(menuView==='join'){ov(`<div class="card" style="max-width:520px"><h2>Koda katıl</h2><p class="sub">Rakibinin ekranındaki 4 harfli kodu yaz.</p><input class="tx" id="code" maxlength="4" autocomplete="off" placeholder="KODU YAZ" style="text-transform:uppercase;letter-spacing:.2em"><div class="btns"><button class="btn pri" id="go">Bağlan</button><button class="btn" id="back">Geri</button></div></div>`);
    $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};$('#go').onclick=()=>{const c=($('#code').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4)return toast('Kod 4 harf olmalı');goOnline(1,c)};return}
-  ov(`<div class="card"><h1>Kale Düellosu</h1><p class="sub">Ateş, su, toprak ve hava. Sırayla atış yap, ortadaki güçleri kap, rakibin kalesini yık. Üç raundun ikisini alan kazanır.</p>
-  <label style="font-weight:800;font-size:14px">Adın</label><br><input class="tx" id="nm" maxlength="16" value="${esc(nm)}" placeholder="Adını yaz">
-  <div class="btns"><button class="btn pri" id="host" ${NET.room?'':'disabled'}>Çevrim içi oda kur</button><button class="btn" id="join" ${NET.room?'':'disabled'}>Koda katıl</button><button class="btn" id="bot">Bota karşı oyna</button><button class="btn" id="hot">Aynı cihazda oyna</button></div>
-  ${NET.room?'':'<p class="sub" style="margin-top:8px;font-size:13px">Çevrim içi bağlantı hazırlanıyor ya da bu görünümde kullanılamıyor.</p>'}
-  <div class="how"><p><b>Atış:</b> Ekranda sürükleyerek yön ve güç ayarla, sonra ATEŞ. Önizleme rüzgârı göstermez: üstteki oku, bayrakları ve akan rüzgâr çizgilerini oku. Rüzgâr yükseklerde daha serttir.</p><p><b>Çekirdekler:</b> Orta sahada haritanın elementinden iki kristal var. Mermini içinden geçirirsen iki element birleşir ve tepkime olur. Kendi elementinin haritasındaysan aşırı yükleme olur.</p><p><b>Zayıf noktalar:</b> Kalenin üstünde Gözcü (önizleme), Çekirdek (güç dolumu) ve Mahzen (mermi) var. Kırılınca sahibini zayıflatırlar.</p><p><b>Güçler:</b> Her elementin bir çekirdek gücü, bir savunması ve bir imza gücü var. Her tur bir tane.</p><p><b>Küreler:</b> Mermin değerse power-up senin olur. Beyaz “?” küre kumar.</p><p><b>Raund arası:</b> Altınla kalıcı yükseltme al. Kaybeden haritayı ya da ilk element seçimini alır.</p></div>
-  <div class="legend">${Object.entries(PU).map(([k,u])=>`<span style="color:${u.c}">${ico(k)}<span style="color:#d6d0c6">${u.n}</span></span>`).join('')}</div></div>`);
+  if(menuView==='how'){const T=(i,h,t)=>`<div class="ht">${i}<div><b>${h}</b><span>${t}</span></div></div>`;
+   ov(`<div class="card how2"><h2>Nasıl oynanır?</h2><div class="hgrid">
+   ${T(pic('boulder'),'Atış','Ekranı sürükle, yön ve gücü ayarla, ATEŞ’e bas. Önizleme rüzgârı göstermez; üstteki oka ve bayraklara bak.')}
+   ${T(pic('gem'),'Çekirdekler','Ortadaki kristallerden mermini geçir: elementler birleşir, tepkime olur.')}
+   ${T(pic('eye'),'Zayıf noktalar','Gözcü, Çekirdek ve Mahzen. Kırılınca rakip zayıflar.')}
+   ${T(pic('devour'),'Güçler','Her elementin 3 gücü var. Her tur bir tane kullanabilirsin.')}
+   ${T(pic('tez'),'Raund arası','Altınla kalıcı yükseltme al. Kaybeden haritayı ya da ilk seçimi alır.')}
+   ${T(pic('gold'),'Küreler','Mermin değerse power-up senin. Beyaz “?” küre kumar.')}
+   </div><div class="legend">${Object.entries(PU).map(([k,u])=>`<span style="color:${u.c}">${ico(k)}<span style="color:#d6d0c6">${u.n}</span></span>`).join('')}</div>
+   <div class="btns" style="justify-content:center"><button class="btn pri" id="back">Anladım</button></div></div>`);
+   $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};return}
+  ov(`<div class="card menu"><div class="crow">${ELS.map(e=>`<img src="img/castle_${e}.png" alt="">`).join('')}</div><h1>Kale Düellosu</h1><p class="sub">Rakibin kalesini yık. Üç raundun ikisini alan kazanır.</p>
+  <input class="tx" id="nm" maxlength="16" value="${esc(nm)}" placeholder="Adını yaz" aria-label="Adın">
+  <div class="btns"><button class="btn pri" id="host" ${NET.room?'':'disabled'}>Çevrim içi oda kur</button><button class="btn" id="join" ${NET.room?'':'disabled'}>Koda katıl</button><button class="btn" id="bot">Bota karşı</button><button class="btn" id="hot">Aynı cihazda</button></div>
+  ${NET.room?'':'<p class="sub" style="margin-top:8px;font-size:13px">Çevrim içi bağlantı hazırlanıyor…</p>'}
+  <button class="lnk" id="howb">Nasıl oynanır?</button></div>`);
+  $('#howb').onclick=()=>{audio();save();menuView='how';lastOvKey='';screens()};
   const save=()=>{const v=($('#nm').value||'').trim().slice(0,16);NET.me=v;try{localStorage.setItem('kd-name',v)}catch(e){}return v};
   $('#hot').onclick=()=>{audio();const v=save()||'Oyuncu 1';NET.mode='local';commit({t:'init',seed:(Math.random()*4294967295)>>>0,names:[v,v==='Oyuncu 2'?'Oyuncu 1':'Oyuncu 2']})};
   $('#bot').onclick=()=>{audio();save();menuView='bot';lastOvKey='';screens()};
@@ -1320,30 +1439,30 @@ function screens(){
  if(ph==='mapchoice'){ov(`<div class="card" style="max-width:640px"><h2>Raund ${d.round}</h2>${score}<p>${who} önceki raundu kaybetti, bir avantaj seçecek.</p>${mine?`<div class="btns"><button class="btn pri" id="cm">Haritayı ben seçeyim</button><button class="btn pri" id="ce">Elementi önce ben seçeyim</button></div><p class="sub" style="margin-top:8px;font-size:13px">Haritayı seçersen rakibin elementi önce seçer. Elementi önce seçersen harita rastgele gelir.</p>`:'<p class="sub">Bekleniyor…</p>'}</div>`);
   if(mine){$('#cm').onclick=()=>send({t:'mapchoice',p:act,c:'map'});$('#ce').onclick=()=>send({t:'mapchoice',p:act,c:'el'})}return}
  if(ph==='mappick'){ov(`<div class="card"><h2>${mine?'Haritayı seç':who+' haritayı seçiyor…'}</h2><div class="grid">${MAPK.map(k=>mapCard(k,mine?`role="button" tabindex="0" data-m="${k}"`:'')).join('')}</div></div>`);
-  if(mine)document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>send({t:'map',p:act,map:b.dataset.m}));return}
+  tipBind($('#ov .grid'));if(mine)document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>send({t:'map',p:act,map:b.dataset.m}));return}
  if(ph==='draft'){const M=MAPS[d.map];
-  ov(`<div class="card"><h2>${mine?(NET.mode==='local'&&!NET.bot?who+', elementini seç':'Elementini seç'):who+' element seçiyor…'}</h2><p class="sub">Raund ${d.round} · Harita: <b style="color:${M.rim}">${M.n}</b> — ${esc(M.sp)} Orta sahada <b style="color:${EL[M.el].c}">${EL[M.el].n}</b> çekirdekleri var; mermin içlerinden geçerse tepkime olur.</p>
-  <div class="grid">${ELS.map(e=>{const E=EL[e],taken=d.el.indexOf(e);return`<button class="ec" data-e="${e}" style="--c:${E.c}" ${!mine||taken>=0?'disabled':''}>${taken>=0?`<span class="tag">${esc(d.names[taken])}</span>`:''}<h3>${ico('el_'+e)} ${E.n}</h3><div class="ds">${E.d}</div>
-  <div style="font-size:13px;margin:2px 0">Bu haritadaki tepkimen: ${reactLine(e,d.map)}</div>
-  <ul style="margin-top:8px;color:#cfc8bd">${E.pw.map(x=>`<li title="${esc(PW[x].d)}">${ico(x)}<b>${PW[x].n}</b> <span style="opacity:.55">(${PW[x].role})</span> <span style="opacity:.6">· ${esc(PW[x].d)}</span></li>`).join('')}</ul><ul style="margin-top:6px;color:#cfc8bd">${E.wp.map((x,i)=>`<li>${ico(x)}${WP[x].n} ×${E.am[i]} <span style="opacity:.6">· ${esc(WP[x].d)}</span></li>`).join('')}</ul></button>`}).join('')}</div></div>`);
+  const mi=(x,nm,ds,badge)=>`<span class="mi" data-n="${esc(nm)}" data-d="${esc(ds)}">${pic(x)}${badge?`<i>${badge}</i>`:''}</span>`;
+  ov(`<div class="card draft"><h2>${mine?(NET.mode==='local'&&!NET.bot?who+', elementini seç':'Elementini seç'):who+' element seçiyor…'}</h2><p class="sub">Raund ${d.round} · <b style="color:${M.rim}">${M.n}</b> · <b style="color:${EL[M.el].c}">${EL[M.el].n}</b> çekirdekleri</p>
+  <div class="grid4">${ELS.map(e=>{const E=EL[e],taken=d.el.indexOf(e),R=REACT[reactKey(e,M.el)];return`<button class="ec" data-e="${e}" style="--c:${E.c}" ${!mine||taken>=0?'disabled':''}>${taken>=0?`<span class="tag">${esc(d.names[taken])}</span>`:''}<img class="ecc" src="img/castle_${e}.png" alt=""><h3>${E.n}</h3><div class="ds">${esc(E.d.split('·')[0].trim())}</div><div class="rx" style="--rc:${R.c}" data-n="${esc(R.n)}" data-d="${esc(R.d)}">${ico(R.i)}<span>${esc(R.n)}</span></div><div class="erow"><span class="ml">Güç</span>${E.pw.map(x=>mi(x,PW[x].n,PW[x].d)).join('')}</div><div class="erow"><span class="ml">Mermi</span>${E.wp.map((x,i)=>mi(x,WP[x].n,WP[x].d,'×'+E.am[i])).join('')}</div></button>`}).join('')}</div><p class="sub hint2">Ne işe yaradığını görmek için simgelere uzun bas.</p></div>`);
+  tipBind($('#ov .grid4'));
   if(mine)document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{if(!b.disabled)send({t:'el',p:act,el:b.dataset.e})});return}
  if(ph==='shop'){
   const mineP=NET.mode==='local'?(d.ready[0]?1:0):NET.role;
   const box=p=>{const can=canAct(p)&&!d.ready[p];return`<div><h3 style="font-family:Cinzel,serif;margin:6px 0">${esc(d.names[p])} · <span style="color:var(--gold)">${d.gold[p]} altın</span>${d.ready[p]?' <span class="good">✓ hazır</span>':''}</h3>
-   ${Object.entries(UPG).map(([k,u])=>`<div class="upr"><div><b>${ico(({hp:'castle',ammo:'crate',cost:'gem',dmg:'rage',energy:'charge'})[k])} ${u.n} <span style="color:var(--mut)">(${d.up[p][k]}/2)</span></b><small>${u.d}</small></div>${can?`<button class="btn" data-u="${k}" data-p="${p}" ${d.gold[p]<u.c||d.up[p][k]>=2?'disabled':''}>${u.c}</button>`:''}</div>`).join('')}
+   <div class="ugrid">${Object.entries(UPG).map(([k,u])=>{const lv=d.up[p][k],max=lv>=2,poor=d.gold[p]<u.c;return`<div class="ut${max?' max':''}"><span class="uic">${ico(({hp:'castle',ammo:'crate',cost:'gem',dmg:'rage',energy:'charge'})[k])}</span><b>${u.n}</b><small>${u.d}</small><span class="pips">${[0,1].map(i=>`<i class="${lv>i?'on':''}"></i>`).join('')}</span>${can?`<button class="btn ub" data-u="${k}" data-p="${p}" ${poor||max?'disabled':''}>${max?'Tamam':ico('gold')+' '+u.c}</button>`:''}</div>`}).join('')}</div>
    ${can?`<div class="btns"><button class="btn pri" data-r="${p}">Hazırım</button></div>`:''}</div>`};
   const list=NET.bot?[0]:NET.mode==='local'?[mineP]:[NET.role];
-  ov(`<div class="card" style="max-width:640px"><h2>${esc(d.names[d.rw])} raundu kazandı</h2>${score}<p class="sub">Raund arası mağaza: yükseltmeler seri boyunca kalıcı. Kaybeden 120, kazanan 60 altın aldı.</p>${list.map(box).join('')}${NET.mode==='online'||NET.bot?`<p class="sub" style="margin-top:8px">${esc(d.names[NET.bot?1:1-NET.role])}: ${d.ready[NET.bot?1:1-NET.role]?'hazır':'alışveriş yapıyor…'}</p>`:''}</div>`);
+  ov(`<div class="card" style="max-width:640px"><h2>${esc(d.names[d.rw])} raundu kazandı</h2>${score}<p class="sub">Yükseltmeler seri boyunca kalıcı.</p>${list.map(box).join('')}${NET.mode==='online'||NET.bot?`<p class="sub" style="margin-top:8px">${esc(d.names[NET.bot?1:1-NET.role])}: ${d.ready[NET.bot?1:1-NET.role]?'hazır':'alışveriş yapıyor…'}</p>`:''}</div>`);
   document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>send({t:'up',p:+b.dataset.p,k:b.dataset.u}));
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>send({t:'ready',p:+b.dataset.r}));return}
  if(ph==='over'){const w=d.wins[0]>d.wins[1]?0:1;const host=NET.mode==='local'||NET.role===0;
-  ov(`<div class="card" style="max-width:560px;text-align:center"><h1 style="color:${EL[d.el[w]||'fire'].c}">${esc(d.names[w])} kazandı!</h1>${score}<div class="btns" style="justify-content:center">${host?'<button class="btn pri" id="rm">Rövanş</button>':'<p class="sub">Rövanşı oda sahibi başlatır.</p>'}</div></div>`);
+  ov(`<div class="card" style="max-width:560px;text-align:center"><img class="wcastle" src="img/castle_${d.el[w]||'fire'}.png" alt="" style="--c:${EL[d.el[w]||'fire'].c}"><h1 style="color:${EL[d.el[w]||'fire'].c}">${esc(d.names[w])} kazandı!</h1>${score}<div class="btns" style="justify-content:center">${host?'<button class="btn pri" id="rm">Rövanş</button>':'<p class="sub">Rövanşı oda sahibi başlatır.</p>'}</div></div>`);
   if(host)$('#rm').onclick=()=>send({t:'rematch',seed:(Math.random()*4294967295)>>>0,p:0});return}}
 let introKey='';
 function intro(d){const el=$('#intro');if(!d||d.phase!=='play'||!d.el[0]){el.classList.remove('on');return}
  const key=d.round+'|'+d.map+'|'+d.el.join();if(introKey===key)return;introKey=key;
  const M=MAPS[d.map],col=s=>{const E=EL[d.el[s]],R=REACT[reactKey(d.el[s],M.el)];return`<div class="mcol" style="--c:${E.c}"><h4 style="color:${E.c}">${ico('el_'+d.el[s])} ${esc(d.names[s])} · ${E.n}</h4><div class="mrow" style="color:${R.c}">${ico(R.i)} <span>${esc(R.n)}</span></div><div style="font-size:13.5px;color:#d6d0c6">${esc(R.d)}</div></div>`};
- el.innerHTML=`<div class="card" style="max-width:720px"><h2 style="color:${M.rim}">Raund ${d.round}: ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} Orta sahadaki <b style="color:${EL[M.el].c}">${EL[M.el].n} çekirdeklerinden</b> mermini geçirirsen şu tepkimeyi yaparsın:</p><div class="ic2">${col(0)}${col(1)}</div><div class="btns"><button class="btn pri" id="ingo">Başla</button></div><p class="sub" style="font-size:13px;margin:8px 0 0">Tepkimen oyun boyunca adının altında yazar. Rakip kalenin üstündeki üç zayıf noktayı (Gözcü, Çekirdek, Mahzen) kırmak onu zayıflatır.</p></div>`;
+ el.innerHTML=`<div class="card" style="max-width:720px"><h2 style="color:${M.rim}">Raund ${d.round}: ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} Orta sahadaki <b style="color:${EL[M.el].c}">${EL[M.el].n} çekirdeklerinden</b> mermini geçirirsen şu tepkimeyi yaparsın:</p><div class="ic2">${col(0)}${col(1)}</div><div class="btns"><button class="btn pri" id="ingo">Başla</button></div></div>`;
  el.classList.add('on');const close=()=>el.classList.remove('on');$('#ingo').onclick=close;clearTimeout(intro.t);intro.t=setTimeout(close,12000)}
 function ui(){const d=D();
  hud(d);
