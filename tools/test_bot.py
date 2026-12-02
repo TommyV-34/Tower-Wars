@@ -7,6 +7,7 @@ async def main():
         errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("console",lambda m:m.type=="error" and '404' not in m.text and errs.append(m.text))
         await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
         await pg.fill("#nm","Faik");await pg.click("#bot");await pg.wait_for_timeout(300)
+        if await pg.query_selector("#tskip"): await pg.click("#tskip");await pg.wait_for_timeout(300)  # first-visit tutorial offer
         await pg.screenshot(path="b_menu.png")
         await pg.click('[data-lv="zor"]');await pg.wait_for_timeout(500)
         box=await pg.eval_on_selector("#cv","e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")

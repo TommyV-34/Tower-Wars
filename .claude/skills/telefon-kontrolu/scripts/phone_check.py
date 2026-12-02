@@ -86,6 +86,10 @@ async def run_device(pw, key, dev, url, out, chrome, report):
         if await pg.locator("#nm").count():
             await pg.fill("#nm", "Test")
         await pg.locator("#bot").click(timeout=4000); await pg.wait_for_timeout(500)
+        if await pg.locator("#tskip").count():
+            # ilk açılışta öğretici önerisi çıkar; ölçüp atla
+            await snap("2a_ogretici_onerisi")
+            await pg.locator("#tskip").click(timeout=4000); await pg.wait_for_timeout(400)
         await snap("2_bot_secimi")
         await pg.locator('[data-lv="kolay"]').click(timeout=4000); await pg.wait_for_timeout(1200)
         if portrait:

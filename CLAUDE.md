@@ -119,10 +119,8 @@ Hepsi Playwright (Python) ile, oyunu yerel sunucudan açar. Linux'ta yazıldı; 
 
 ## Bilinen küçük sorunlar / açık işler
 
-- Alt soldaki ipucu metni oyuncunun kalesinin tabanıyla üst üste biniyor.
 - Akıntı modunda, seçili çekirdeği başka bir çekirdeğin dibine taşımaya çalışınca diğer çekirdek seçilebiliyor.
 - Güç animasyonu sürerken yapılan sürükleme nişan olarak alınmıyor (busy).
-- Türkçe ek: "X’in sırası" her isimde doğru değil (ör. "Oyuncu 2’in").
 - Kullanılmayan eski kule/cephanelik kodu temizlenebilir.
 
 ## Sıradaki büyük konular
@@ -130,3 +128,14 @@ Hepsi Playwright (Python) ile, oyunu yerel sunucudan açar. Linux'ta yazıldı; 
 1. Görsel yenileme (kale tasarımları, genel sanat yönü). Kodla çizim mi, resim dosyaları (sprite) mı kullanılacağı Faik'le konuşulacak.
 2. Mobil uygulama.
 3. Oynadıkça toplanan geri bildirimle denge ayarı.
+
+## Karar günlüğü
+
+- 2026-12-02: UI_UX_PLAN maddeleri 1-11 yapıldı. Arayüz telefonda gerçek boyutta (px), büyük ekranda `--s` ile büyür; sahne ölçeği yazıyı küçültmez.
+- 2026-12-02: Alt çubuk ve ATEŞ iki kalenin arasında, kale tabanının altında; zayıf nokta değerleri panelden çıktı, işarete dokununca balonla görünür. Panele dokununca tepkime, zayıf noktalar ve durumlar açılır.
+- 2026-12-02: Hedef seçmeyen güçler iki dokunuşla kullanılır (ilk dokunuş seçer ve açıklar, KULLAN ya da ikinci dokunuş onaylar).
+- 2026-12-02: Bildirimler sırayla tek tek, büyük yazılar üst üste binmez; uzun ipucu yalnız öğreticide ve ilk 3 atışta.
+- 2026-12-02: Öğretici: sen Ateş, bot Toprak, harita Donmuş Geçit (Buhar tepkimesi), bot zararsız, süre işlemez. Bota karşı ilk girişte bir kez önerilir.
+- 2026-12-02: Tarayıcıya özel şeyler `window.KD_APP=true` ile kapanır (tam ekran butonu, Ana Ekrana Ekle ipucu). iOS'ta tam ekran butonu gizli.
+- 2026-12-02: Dik ekranda menüler, seçimler, mağaza ve oyun sonu çalışır; yalnız savaş "yan çevir" ister.
+
