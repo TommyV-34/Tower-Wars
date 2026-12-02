@@ -204,6 +204,15 @@ input.tx:focus,.btn:focus-visible,.ch:focus-visible{outline:2px solid var(--gold
 .slot>.ic{top:calc(var(--u)*2.75);width:calc(var(--u)*2.35);height:calc(var(--u)*2.35);min-width:17px;min-height:17px}
 .slot em{top:calc(var(--u)*3.9);right:0}
 .slot b{font-size:calc(var(--u)*.74)}
+.slot>.pic{width:calc(var(--u)*3.7);height:calc(var(--u)*3.7);min-width:28px;min-height:28px;border-radius:50%;object-fit:cover;filter:drop-shadow(0 1px 2px #000);-webkit-mask:radial-gradient(circle,#000 62%,transparent 71%);mask:radial-gradient(circle,#000 62%,transparent 71%)}
+.slot:disabled>.pic{filter:none}
+.fcore .pic{width:78%;height:78%;border-radius:50%;object-fit:cover;-webkit-mask:radial-gradient(circle,#000 60%,transparent 71%);mask:radial-gradient(circle,#000 60%,transparent 71%);opacity:.35;filter:grayscale(.8)}
+.fire:not(:disabled) .fcore .pic{opacity:1;filter:drop-shadow(0 0 4px rgba(0,0,0,.9))}
+.slot{-webkit-touch-callout:none}
+#lp{position:absolute;z-index:7;transform:translate(-50%,-100%);max-width:min(70%,280px);padding:7px 11px;font-size:13px;line-height:1.3;text-align:center;color:#e9e1d4;background:var(--plate);border:1px solid var(--trim2);border-radius:5px;box-shadow:var(--plsh);pointer-events:none;opacity:0;transition:opacity .15s}
+#lp.on{opacity:1}
+#lp b{font-family:Cinzel,serif;color:#f3dfb2}
+@media (pointer:coarse),(max-width:1000px){.slot b{display:none}}
 </style>
 </head>
 <body>
@@ -842,12 +851,13 @@ function drawDome(c,s,dm,t){const C=domeC(s),R=DOME_R,fr=clamp(dm.hp/dm.max,0,1)
  c.restore();
  c.save();const bx=C.x-55,by=C.y-R-26;c.fillStyle='rgba(6,8,14,.8)';c.fillRect(bx-2,by-2,114,12);c.fillStyle=col;c.fillRect(bx,by,110*fr,8);
  c.font='800 15px "Nunito Sans",sans-serif';c.textAlign='center';c.fillStyle='#fff';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText('Kalkan '+dm.hp,C.x,by-6);c.fillText('Kalkan '+dm.hp,C.x,by-6);c.restore()}
+const ZIMG={};for(const [z,f] of [['watch','eye'],['core','gem'],['vault','vault']]){const im=new Image();im.src='img/ic/'+f+'.png';ZIMG[z]=im}
 function drawZones(c,s,Ps,el,t){const r=structRect(s),x=s?r.x-14:r.x+r.w+14,col=EL[el].c;if(Ps.castle<=0)return;
  for(const z of ZONES){const y=zoneY(z),hp=Ps.z[z],fr=hp/ZMAX,br=hp<=0;c.save();
   c.fillStyle='rgba(6,6,10,.78)';c.beginPath();c.arc(x,y,17,0,7);c.fill();
   c.lineWidth=3.5;c.strokeStyle='rgba(255,255,255,.12)';c.beginPath();c.arc(x,y,17,0,7);c.stroke();
   if(!br){c.strokeStyle=col;c.shadowColor=col;c.shadowBlur=10;c.beginPath();c.arc(x,y,17,-Math.PI/2,-Math.PI/2+fr*Math.PI*2);c.stroke();c.shadowBlur=0;
-   drawIcon(c,z==='watch'?'eye':z==='core'?'gem':'crate',x,y,17,'#fff')}
+   const zi=ZIMG[z];if(zi.complete&&zi.naturalWidth){c.save();c.beginPath();c.arc(x,y,14.5,0,7);c.clip();c.drawImage(zi,x-15,y-15,30,30);c.restore()}else drawIcon(c,z==='watch'?'eye':z==='core'?'gem':'crate',x,y,17,'#fff')}
   else{c.globalAlpha=.85;drawIcon(c,z==='watch'?'eye':z==='core'?'gem':'crate',x,y,15,'#6a6470');c.strokeStyle='#ff5d5d';c.lineWidth=3;c.beginPath();c.moveTo(x-9,y-9);c.lineTo(x+9,y+9);c.moveTo(x+9,y-9);c.lineTo(x-9,y+9);c.stroke()}
   c.restore()}}
 function drawCore(c,co,mel,t,d,sel){const E=EL[mel],R=24,a=t*1.4+co.id;c.save();c.translate(co.x,co.y+Math.sin(t*2+co.id)*5);
@@ -1217,7 +1227,12 @@ function hud(d){const h=$('#hud');if(!d||!d.P||d.phase==='draft'||d.phase==='map
  h.innerHTML=side(0)+`<div class="mid"><div class="rd">Raund ${d.round} · ${esc(MAPS[d.map].n)}</div><div class="tn">${turnTxt}</div>
  <div class="wind"><svg viewBox="0 0 60 20"><g transform="translate(30 10) scale(${dir} 1)"><line x1="-24" y1="0" x2="${-24+48*Math.min(1,wa/1.8)}" y2="0" stroke="#dfe" stroke-width="3" stroke-linecap="round"/><path d="M${-24+48*Math.min(1,wa/1.8)} 0 l-7 -6 m7 6 l-7 6" stroke="#dfe" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>Rüzgâr ${Math.round(wa*10)}</div>
  <div class="tm"><b id="tmb" style="width:100%"></b></div><div style="font-size:11px;color:var(--mut)" id="tmt"></div></div>`+side(1)}
-function fseal(label,icon){return '<span class="frn"></span><span class="fcore">'+ico(icon)+'</span><span class="flbl">'+label+'</span>'}
+const PICS=new Set(['lava','flare','magma','devour','curtain','crimson','orb','spikes','tidal','current','frost','rain','spark','lance','fist','seal','skystone','quake','blade','tornado','bolt','magnet','airshield','tailwind','boulder','tez','eye','gem','vault','gold']);
+function pic(id){return PICS.has(id)?'<img class="ic pic" src="img/ic/'+id+'.png" alt="" draggable="false">':ico(id)}
+function showLp(b){let el=$('#lp');if(!el){el=document.createElement('div');el.id='lp';$('#stage').appendChild(el)}const st=$('#stage').getBoundingClientRect(),r=b.getBoundingClientRect(),nm=b.querySelector('b');el.innerHTML='<b>'+esc(nm?nm.textContent:'')+'</b>'+(b.title?'<br>'+esc(b.title):'');el.style.left=(r.left+r.width/2-st.left)+'px';el.style.top=(r.top-st.top-8)+'px';el.classList.add('on')}
+function hideLp(){const el=$('#lp');if(el)el.classList.remove('on')}
+function lpBind(row){row.querySelectorAll('.slot').forEach(b=>{let tm=0,fired=false;b.addEventListener('pointerdown',()=>{fired=false;clearTimeout(tm);tm=setTimeout(()=>{fired=true;showLp(b)},420)});const end=()=>{clearTimeout(tm);setTimeout(hideLp,fired?900:0)};['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,end));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',e=>{if(fired){e.stopImmediatePropagation();e.preventDefault();fired=false}},true)})}
+function fseal(label,icon){return '<span class="frn"></span><span class="fcore">'+pic(icon)+'</span><span class="flbl">'+label+'</span>'}
 function fbSet(fb,label,icon){const h=fseal(label,icon);if(fb._h!==h){fb.innerHTML=h;fb._h=h}}
 function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=$('#cxl');const d=S;
  const show=d&&d.phase==='play'&&!busy()&&canAct(d.turn);
@@ -1239,9 +1254,10 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
   hint.style.display='';hint.innerHTML=name+'<b>Rüzgâr Hâkimi</b>: bu tur rüzgâr diner. Rakibin sıradaki turunda esecek rüzgârı seç (solda: sola, sağda: sağa eser).';
   const r=$('#wr');r.oninput=()=>{pmode.v=+r.value/100;row.querySelector('.wv').textContent=(pmode.v<0?'← ':pmode.v>0?'→ ':'· ')+Math.round(Math.abs(pmode.v)*mx*10)};row.querySelector('.wv').textContent=(pmode.v<0?'← ':pmode.v>0?'→ ':'· ')+Math.round(Math.abs(pmode.v)*mx*10);
   fbSet(fb,'TAMAM',pmode.id);fb.disabled=false;return}
- const noCore=!d.cores.some(c=>c.on);const pw=el.pw.map(id=>{const c=costOf(d,p,id),dis=d.powerUsed||Ps.frozen||Ps.energy<c||((id==='devour'||id==='seal'||id==='current')&&noCore);return`<button class="slot" data-pw="${id}" ${dis?'disabled':''} style="--c:${el.c}" title="${esc(PW[id].d)}"><i class="rn"></i>${ico(id)}<b>${PW[id].n}</b><em class="pw">${c}</em></button>`}).join('');
- const wp=['boulder',...el.wp].map(w=>`<button class="slot ${sel.w===w?'sel':''}" data-w="${w}" ${w!=='boulder'&&!(Ps.ammo[w]>0)?'disabled':''} style="--c:${w==='boulder'?'#cfc6b8':el.c}" title="${esc(WP[w].d)}"><i class="rn"></i>${ico(w)}<b>${WP[w].n}</b><em>${w==='boulder'?'∞':'×'+Ps.ammo[w]}</em></button>`).join('');
- row.innerHTML=`<div class="grp" data-l="Güçler">${pw}</div><div class="grp" data-l="Mermiler">${wp}</div><div class="grp tz"><button class="slot gold" data-tez="1"><i class="rn"></i>${ico('gold')}<b>Tezgâh</b><em>${d.gold[p]}</em></button></div>`;
+ const noCore=!d.cores.some(c=>c.on);const pw=el.pw.map(id=>{const c=costOf(d,p,id),dis=d.powerUsed||Ps.frozen||Ps.energy<c||((id==='devour'||id==='seal'||id==='current')&&noCore);return`<button class="slot" data-pw="${id}" ${dis?'disabled':''} style="--c:${el.c}" title="${esc(PW[id].d)}"><i class="rn"></i>${pic(id)}<b>${PW[id].n}</b><em class="pw">${c}</em></button>`}).join('');
+ const wp=['boulder',...el.wp].map(w=>`<button class="slot ${sel.w===w?'sel':''}" data-w="${w}" ${w!=='boulder'&&!(Ps.ammo[w]>0)?'disabled':''} style="--c:${w==='boulder'?'#cfc6b8':el.c}" title="${esc(WP[w].d)}"><i class="rn"></i>${pic(w)}<b>${WP[w].n}</b><em>${w==='boulder'?'∞':'×'+Ps.ammo[w]}</em></button>`).join('');
+ row.innerHTML=`<div class="grp" data-l="Güçler">${pw}</div><div class="grp" data-l="Mermiler">${wp}</div><div class="grp tz"><button class="slot gold" data-tez="1"><i class="rn"></i>${pic('tez')}<b>Tezgâh</b><em>${d.gold[p]}</em></button></div>`;
+ lpBind(row);
  const warn=[Ps.frozen?'❄ Don: bu tur güç kullanamazsın':'',Ps.blind?'Buhar: nişan önizlemen yok':'',Ps.mud?'Çamur: menzilin %20 kısa':'',Ps.shake?'Deprem: önizlemen titriyor':'',Ps.z.watch<=0?'Gözcü kırık: önizlemen kısa':''].filter(Boolean);
  hint.style.display='';hint.innerHTML=(warn.length?'<span style="color:#ffb3b3">'+warn.join(' · ')+'</span><br>':'')+name+'<b>'+esc(WP[sel.w].n)+'</b> — '+esc(WP[sel.w].d)+(d.shotsLeft>1?' · <b>Çift atış!</b>':'')+(!aimSet?'<br><span style="opacity:.8">Ekranda sürükleyerek yön ve güç ayarla, sonra <b>ATEŞ</b>.</span>':'');
  fbSet(fb,'ATEŞ',sel.w);fb.disabled=!aimSet;
