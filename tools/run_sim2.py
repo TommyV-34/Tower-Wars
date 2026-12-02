@@ -7,7 +7,7 @@ SEEDK=int(sys.argv[4]) if len(sys.argv)>4 else 13
 ELS=['fire','water','earth','air']
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+        b=await p.chromium.launch(args=["--no-sandbox"])
         pages=[]
         for k in range(6):
             pg=await b.new_page(viewport={"width":400,"height":300})

@@ -6,7 +6,7 @@ DROP = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox","--disable-features=WebRtcHideLocalIpsWithMdns"])
+        b = await p.chromium.launch(args=["--no-sandbox","--disable-features=WebRtcHideLocalIpsWithMdns"])
         ctx = await b.new_context(viewport={"width": 844, "height": 390})
         await ctx.add_init_script("window.KD_MQTT_URLS=['ws://127.0.0.1:8883/mqtt','ws://127.0.0.1:8884/mqtt'];")
         A = await ctx.new_page(); B = await ctx.new_page()

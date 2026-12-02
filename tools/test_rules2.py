@@ -27,7 +27,7 @@ JS = r"""
 """
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+        b=await p.chromium.launch(args=["--no-sandbox"])
         pg=await b.new_page(viewport={"width":844,"height":390})
         errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
