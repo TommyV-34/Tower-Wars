@@ -98,13 +98,13 @@ input.tx:focus,.btn:focus-visible,.ch:focus-visible{outline:2px solid var(--gold
 #toasts{position:absolute;left:50%;top:calc(var(--u)*16.5);transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:80%}
 .toast{background:var(--glass);border:1px solid var(--line);padding:5px 12px;border-radius:10px;font-weight:800;font-size:calc(var(--u)*1.2);animation:tin 2.8s forwards;text-align:center}
 @keyframes tin{0%{opacity:0;transform:translateY(-6px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
-.fire{position:absolute;right:calc(var(--u)*1.2);bottom:calc(var(--u)*1.2);width:clamp(64px,calc(var(--u)*9.5),120px);height:clamp(64px,calc(var(--u)*9.5),120px);border-radius:50%;border:2px solid #ffb27a;background:radial-gradient(circle at 35% 30%,#ff9a52,#d6401a 60%,#8a2209);color:#fff;font:800 clamp(13px,calc(var(--u)*1.6),20px)/1.05 Cinzel,serif;letter-spacing:.04em;box-shadow:0 0 24px rgba(255,110,40,.55),0 6px 18px #000;display:none;cursor:pointer;touch-action:manipulation;z-index:3}
+.fire{position:absolute;right:calc(var(--u)*1.2);bottom:calc(var(--u)*1.2);width:clamp(74px,calc(var(--u)*11),140px);height:clamp(74px,calc(var(--u)*11),140px);border-radius:50%;border:2px solid #ffb27a;background:radial-gradient(circle at 35% 30%,#ff9a52,#d6401a 60%,#8a2209);color:#fff;font:800 clamp(13px,calc(var(--u)*1.6),20px)/1.05 Cinzel,serif;letter-spacing:.04em;box-shadow:0 0 24px rgba(255,110,40,.55),0 6px 18px #000;display:none;cursor:pointer;touch-action:manipulation;z-index:3}
 .fire.on{display:block}.fire:disabled{filter:grayscale(.85) brightness(.6);box-shadow:none}
 .fire:not(:disabled):active{transform:scale(.94)}
-.cxl{position:absolute;right:calc(var(--u)*1.2 + clamp(64px,calc(var(--u)*9.5),120px) + 8px);bottom:calc(var(--u)*1.2);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:800 16px sans-serif;display:none;z-index:3}
+.cxl{position:absolute;right:calc(var(--u)*1.2 + clamp(74px,calc(var(--u)*11),140px) + 8px);bottom:calc(var(--u)*1.2);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:800 16px sans-serif;display:none;z-index:3}
 .cxl.on{display:block}
-#act .row{max-width:calc(100% - clamp(64px,calc(var(--u)*9.5),120px) - 24px)}
-#act{align-items:flex-start;padding-right:calc(clamp(64px,calc(var(--u)*9.5),120px) + 20px)}
+#act .row{max-width:calc(100% - clamp(74px,calc(var(--u)*11),140px) - 24px)}
+#act{align-items:flex-start;padding-right:calc(clamp(74px,calc(var(--u)*11),140px) + 20px)}
 .windset{align-items:center;gap:10px;padding:6px 12px;font-weight:800;font-size:calc(var(--u)*1.15)}.windset .ic{color:var(--air);width:22px;height:22px}
 .windset input{width:min(46vw,360px);accent-color:#bff5ee;height:36px}
 .wv{min-width:4.5em;text-align:center;color:#dffcff}
@@ -162,10 +162,48 @@ input.tx:focus,.btn:focus-visible,.ch:focus-visible{outline:2px solid var(--gold
 #act .hint{border-radius:5px;padding:4px 12px}
 .toast{border-radius:5px;font-family:Cinzel,serif;letter-spacing:.02em}
 .icb{border-radius:4px;opacity:.85}
-.fire{--c:#ff6a2b;border:3px solid #8a6d3e;background:radial-gradient(circle at 50% 48%,rgba(255,255,255,.5) 0,var(--c) 24%,rgba(18,12,8,.96) 68%),#120d09;box-shadow:0 0 0 2px #150f0a,0 0 0 4px var(--trim2),0 0 30px -2px var(--c),inset 0 0 20px rgba(0,0,0,.85);text-shadow:0 0 10px var(--c),0 1px 2px #000;animation:firepulse 1.8s ease-in-out infinite}
-.fire:disabled{animation:none}
-@keyframes firepulse{50%{filter:brightness(1.2)}}
 .cxl{border-radius:50%}
+#act .row{background:none;border:none;box-shadow:none;padding:calc(var(--u)*.2) calc(var(--u)*.4);gap:calc(var(--u)*1.4);align-items:flex-end;overflow:visible}
+#act .row:empty{display:none}
+#act .hint{align-self:center}
+#act .row .grp{background:none;border:none;box-shadow:none;padding:0;gap:calc(var(--u)*.35);align-items:flex-start}
+.slot{appearance:none;position:relative;width:calc(var(--u)*7);min-width:50px;padding:0;border:none;background:none;color:var(--ink);cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.15);transition:transform .14s}
+.slot::before{content:"";display:block;width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);min-width:46px;min-height:46px;border-radius:50%;background:radial-gradient(circle,rgba(14,12,10,.92) 0 52%,transparent 54%),url(img/ui_medal.png) center/contain no-repeat;filter:drop-shadow(0 3px 5px rgba(0,0,0,.85))}
+.slot .rn{position:absolute;left:50%;top:0;width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);min-width:46px;min-height:46px;transform:translateX(-50%);background:var(--c,#fff);-webkit-mask:url(img/ui_medal_rune.png) center/contain no-repeat;mask:url(img/ui_medal_rune.png) center/contain no-repeat;opacity:.38;pointer-events:none;transition:opacity .2s}
+.slot>.ic{position:absolute;left:50%;top:calc(var(--u)*3.2);width:calc(var(--u)*2.7);height:calc(var(--u)*2.7);min-width:19px;min-height:19px;transform:translate(-50%,-50%);color:var(--c,#fff);filter:drop-shadow(0 0 5px var(--c,transparent)) drop-shadow(0 1px 1px #000)}
+.slot b{font:800 calc(var(--u)*.78)/1.05 "Nunito Sans",sans-serif;text-align:center;white-space:normal;max-width:100%;color:#efe6d6;text-shadow:0 1px 2px #000,0 0 6px #000}
+.slot em{position:absolute;top:calc(var(--u)*4.7);right:calc(var(--u)*.05);font:800 calc(var(--u)*.74)/1 "Nunito Sans",sans-serif;font-style:normal;padding:calc(var(--u)*.2) calc(var(--u)*.38);border-radius:calc(var(--u)*1);background:linear-gradient(180deg,#2a2119,#0f0c09);border:1px solid var(--trim2);color:#efe2c6;box-shadow:0 2px 4px rgba(0,0,0,.8)}
+.slot em.pw{color:var(--c)}
+.slot.gold{--c:var(--gold)}.slot.gold em{color:var(--gold)}
+.slot.sel{transform:translateY(calc(var(--u)*-.45))}
+.slot.sel .rn{opacity:1;filter:drop-shadow(0 0 4px var(--c))}
+.slot.sel::before{filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 3px 5px rgba(0,0,0,.85))}
+.slot:not(:disabled):hover .rn{opacity:.7}
+.slot:not(:disabled):active{transform:scale(.95)}
+.slot:disabled{filter:grayscale(.95) brightness(.5);cursor:default}
+.fire{--c:#ff6a2b;border:none;padding:0;overflow:visible;border-radius:50%;background:url(img/ui_fire.png) center/contain no-repeat;box-shadow:none;text-shadow:none;animation:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.85))}
+.fire:disabled{filter:drop-shadow(0 6px 10px rgba(0,0,0,.85)) brightness(.8)}
+.frn{position:absolute;inset:0;background:var(--c);-webkit-mask:url(img/ui_fire_rune.png) center/contain no-repeat;mask:url(img/ui_fire_rune.png) center/contain no-repeat;opacity:.3;transition:opacity .3s}
+.fire:not(:disabled) .frn{opacity:1;animation:runepulse 1.6s ease-in-out infinite}
+@keyframes runepulse{50%{opacity:.65}}
+.fcore{position:absolute;inset:27%;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.12),rgba(0,0,0,0) 60%);transition:box-shadow .3s}
+.fire:not(:disabled) .fcore{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.75) 0,var(--c) 30%,rgba(0,0,0,0) 72%);box-shadow:0 0 28px -4px var(--c);animation:firepulse 1.6s ease-in-out infinite}
+.fcore .ic{width:44%;height:44%;color:#5f574e;transition:color .3s}
+.fire:not(:disabled) .fcore .ic{color:#fff;filter:drop-shadow(0 0 3px rgba(0,0,0,.9))}
+.flbl{position:absolute;left:50%;bottom:-7%;transform:translateX(-50%);font:800 clamp(11px,calc(var(--u)*1.2),16px)/1 Cinzel,serif;letter-spacing:.12em;color:#8a8074;background:linear-gradient(180deg,#2c231a,#110d09);border:1px solid var(--trim2);padding:4px 12px 5px;border-radius:3px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.8)}
+.fire:not(:disabled) .flbl{color:#f6e7c8;border-color:var(--c);text-shadow:0 0 8px var(--c)}
+.fire:not(:disabled):active{transform:scale(.95)}
+@keyframes firepulse{50%{filter:brightness(1.25)}}
+#act .row{gap:calc(var(--u)*1.1)}
+#act{gap:calc(var(--u)*1.5)}
+#act .row .grp[data-l],#act .row .grp.tz{position:relative;padding:calc(var(--u)*1.25) calc(var(--u)*.7) calc(var(--u)*.25);border-radius:8px 8px 0 0;background:linear-gradient(180deg,rgba(8,7,6,.72),rgba(8,7,6,.25));border:1px solid var(--trim);border-bottom:none;box-shadow:inset 0 1px 0 rgba(255,235,200,.06)}
+#act .row .grp[data-l]::before{content:attr(data-l);position:absolute;top:0;left:50%;transform:translate(-50%,-55%);font:800 calc(var(--u)*.78)/1 Cinzel,serif;letter-spacing:.16em;text-transform:uppercase;color:#e3cfa3;background:linear-gradient(180deg,#2c231a,#100c08);border:1px solid var(--trim2);padding:calc(var(--u)*.28) calc(var(--u)*.9);border-radius:3px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.8)}
+#act .row .grp[data-l]::after{content:"";position:absolute;left:8%;right:8%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--trim2),transparent)}
+.slot{width:calc(var(--u)*6.1);min-width:46px}
+.slot::before,.slot .rn{width:calc(var(--u)*5.5);height:calc(var(--u)*5.5);min-width:42px;min-height:42px}
+.slot>.ic{top:calc(var(--u)*2.75);width:calc(var(--u)*2.35);height:calc(var(--u)*2.35);min-width:17px;min-height:17px}
+.slot em{top:calc(var(--u)*3.9);right:0}
+.slot b{font-size:calc(var(--u)*.74)}
 </style>
 </head>
 <body>
@@ -1179,32 +1217,34 @@ function hud(d){const h=$('#hud');if(!d||!d.P||d.phase==='draft'||d.phase==='map
  h.innerHTML=side(0)+`<div class="mid"><div class="rd">Raund ${d.round} · ${esc(MAPS[d.map].n)}</div><div class="tn">${turnTxt}</div>
  <div class="wind"><svg viewBox="0 0 60 20"><g transform="translate(30 10) scale(${dir} 1)"><line x1="-24" y1="0" x2="${-24+48*Math.min(1,wa/1.8)}" y2="0" stroke="#dfe" stroke-width="3" stroke-linecap="round"/><path d="M${-24+48*Math.min(1,wa/1.8)} 0 l-7 -6 m7 6 l-7 6" stroke="#dfe" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>Rüzgâr ${Math.round(wa*10)}</div>
  <div class="tm"><b id="tmb" style="width:100%"></b></div><div style="font-size:11px;color:var(--mut)" id="tmt"></div></div>`+side(1)}
+function fseal(label,icon){return '<span class="frn"></span><span class="fcore">'+ico(icon)+'</span><span class="flbl">'+label+'</span>'}
+function fbSet(fb,label,icon){const h=fseal(label,icon);if(fb._h!==h){fb.innerHTML=h;fb._h=h}}
 function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=$('#cxl');const d=S;
  const show=d&&d.phase==='play'&&!busy()&&canAct(d.turn);
  a.classList.toggle('on',!!(show||(d&&d.phase==='play'&&flying)));fb.classList.toggle('on',!!show);cx.classList.toggle('on',!!(show&&pmode));
  if(flying){row.innerHTML='';hint.textContent=flying.sim.ps.some(q=>q.redirect)&&!flying.sim.redir?'Yıldırım uçuyor: yön değiştirmek için ekrana dokun!':'';hint.style.display=hint.textContent?'':'none';return}
  if(!show){row.innerHTML='';closePop();return}
- const p=d.turn,Ps=d.P[p],el=EL[d.el[p]],name=NET.mode==='local'&&!NET.bot?esc(d.names[p])+': ':'';
+ const p=d.turn,Ps=d.P[p],el=EL[d.el[p]];fb.style.setProperty('--c',el.c);const name=NET.mode==='local'&&!NET.bot?esc(d.names[p])+': ':'';
  if(sel.w!=='boulder'&&!(Ps.ammo[sel.w]>0))sel.w='boulder';
  if(pmode){closePop();
   if(pmode.id==='skystone'){row.innerHTML='';hint.style.display='';hint.innerHTML=name+'<b>Kaya Siperi</b>: kendi sahanda siperin duracağı yere dokun ya da sürükle, sonra <b>TAMAM</b>.';
-   fb.innerHTML='TAMAM';fb.disabled=pmode.x==null;return}
-  if(pmode.id==='devour'||pmode.id==='seal'){row.innerHTML='';hint.style.display='';hint.innerHTML=name+'<b>'+PW[pmode.id].n+'</b>: bir çekirdeğe dokun, sonra <b>TAMAM</b>.';fb.innerHTML='TAMAM';fb.disabled=!pmode.cid;return}
-  if(pmode.id==='current'){row.innerHTML='';hint.style.display='';hint.innerHTML=name+'<b>Akıntı</b>: '+(!pmode.cid?'önce taşıyacağın çekirdeğe dokun.':'şimdi orta sahada yeni yerine dokun ya da sürükle, sonra <b>TAMAM</b>.');fb.innerHTML='TAMAM';fb.disabled=!(pmode.cid&&pmode.x!=null);return}
+   fbSet(fb,'TAMAM',pmode.id);fb.disabled=pmode.x==null;return}
+  if(pmode.id==='devour'||pmode.id==='seal'){row.innerHTML='';hint.style.display='';hint.innerHTML=name+'<b>'+PW[pmode.id].n+'</b>: bir çekirdeğe dokun, sonra <b>TAMAM</b>.';fbSet(fb,'TAMAM',pmode.id);fb.disabled=!pmode.cid;return}
+  if(pmode.id==='current'){row.innerHTML='';hint.style.display='';hint.innerHTML=name+'<b>Akıntı</b>: '+(!pmode.cid?'önce taşıyacağın çekirdeğe dokun.':'şimdi orta sahada yeni yerine dokun ya da sürükle, sonra <b>TAMAM</b>.');fbSet(fb,'TAMAM',pmode.id);fb.disabled=!(pmode.cid&&pmode.x!=null);return}
   if(pmode.id==='crimson'){const O=d.P[1-p];row.innerHTML=`<div class="grp">${ZONES.map(z=>`<button class="ch ${pmode.zone===z?'sel':''}" data-z="${z}" style="--c:#ff4b1f" ${O.z[z]<=0?'disabled':''}>${ico(z==='watch'?'eye':z==='core'?'gem':'crate')}<span>${ZN[z]}<small>${O.z[z]}/${ZMAX}</small></span></button>`).join('')}</div>`;
    hint.style.display='';hint.innerHTML=name+'<b>Kızıl Yağmur</b>: rakibin hangi zayıf noktası 3 tur yansın? Seç ya da kalesine dokun.';
-   row.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{pmode.zone=b.dataset.z;bar()});fb.innerHTML='TAMAM';fb.disabled=!pmode.zone;return}
+   row.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{pmode.zone=b.dataset.z;bar()});fbSet(fb,'TAMAM',pmode.id);fb.disabled=!pmode.zone;return}
   const mx=Math.max(1,MAPS[d.map].wind);
   row.innerHTML=`<div class="grp windset"><span>${ico('tailwind')} Rüzgâr</span><span class="wv">← ${Math.round(Math.abs(pmode.v)*mx*10)} ${pmode.v<0?'sola':pmode.v>0?'sağa':''}</span><input type="range" id="wr" min="-100" max="100" step="5" value="${Math.round(pmode.v*100)}" aria-label="Rüzgâr yönü ve şiddeti"></div>`;
   hint.style.display='';hint.innerHTML=name+'<b>Rüzgâr Hâkimi</b>: bu tur rüzgâr diner. Rakibin sıradaki turunda esecek rüzgârı seç (solda: sola, sağda: sağa eser).';
   const r=$('#wr');r.oninput=()=>{pmode.v=+r.value/100;row.querySelector('.wv').textContent=(pmode.v<0?'← ':pmode.v>0?'→ ':'· ')+Math.round(Math.abs(pmode.v)*mx*10)};row.querySelector('.wv').textContent=(pmode.v<0?'← ':pmode.v>0?'→ ':'· ')+Math.round(Math.abs(pmode.v)*mx*10);
-  fb.innerHTML='TAMAM';fb.disabled=false;return}
- const noCore=!d.cores.some(c=>c.on);const pw=el.pw.map(id=>{const c=costOf(d,p,id),dis=d.powerUsed||Ps.frozen||Ps.energy<c||((id==='devour'||id==='seal'||id==='current')&&noCore);return`<button class="ch" data-pw="${id}" ${dis?'disabled':''} style="--c:${el.c}" title="${esc(PW[id].d)}">${ico(id)}<span>${PW[id].n}<small>${c} güç</small></span></button>`}).join('');
- const wp=['boulder',...el.wp].map(w=>`<button class="ch ${sel.w===w?'sel':''}" data-w="${w}" ${w!=='boulder'&&!(Ps.ammo[w]>0)?'disabled':''} style="--c:${w==='boulder'?'#cfc6b8':el.c}" title="${esc(WP[w].d)}">${ico(w)}<span>${WP[w].n}<small>${w==='boulder'?'∞':'×'+Ps.ammo[w]}</small></span></button>`).join('');
- row.innerHTML=`<div class="grp">${pw}</div><div class="grp">${wp}</div><div class="grp"><button class="ch gold" data-tez="1">${ico('gold')}<span>Tezgâh<small>${d.gold[p]} altın</small></span></button></div>`;
+  fbSet(fb,'TAMAM',pmode.id);fb.disabled=false;return}
+ const noCore=!d.cores.some(c=>c.on);const pw=el.pw.map(id=>{const c=costOf(d,p,id),dis=d.powerUsed||Ps.frozen||Ps.energy<c||((id==='devour'||id==='seal'||id==='current')&&noCore);return`<button class="slot" data-pw="${id}" ${dis?'disabled':''} style="--c:${el.c}" title="${esc(PW[id].d)}"><i class="rn"></i>${ico(id)}<b>${PW[id].n}</b><em class="pw">${c}</em></button>`}).join('');
+ const wp=['boulder',...el.wp].map(w=>`<button class="slot ${sel.w===w?'sel':''}" data-w="${w}" ${w!=='boulder'&&!(Ps.ammo[w]>0)?'disabled':''} style="--c:${w==='boulder'?'#cfc6b8':el.c}" title="${esc(WP[w].d)}"><i class="rn"></i>${ico(w)}<b>${WP[w].n}</b><em>${w==='boulder'?'∞':'×'+Ps.ammo[w]}</em></button>`).join('');
+ row.innerHTML=`<div class="grp" data-l="Güçler">${pw}</div><div class="grp" data-l="Mermiler">${wp}</div><div class="grp tz"><button class="slot gold" data-tez="1"><i class="rn"></i>${ico('gold')}<b>Tezgâh</b><em>${d.gold[p]}</em></button></div>`;
  const warn=[Ps.frozen?'❄ Don: bu tur güç kullanamazsın':'',Ps.blind?'Buhar: nişan önizlemen yok':'',Ps.mud?'Çamur: menzilin %20 kısa':'',Ps.shake?'Deprem: önizlemen titriyor':'',Ps.z.watch<=0?'Gözcü kırık: önizlemen kısa':''].filter(Boolean);
  hint.style.display='';hint.innerHTML=(warn.length?'<span style="color:#ffb3b3">'+warn.join(' · ')+'</span><br>':'')+name+'<b>'+esc(WP[sel.w].n)+'</b> — '+esc(WP[sel.w].d)+(d.shotsLeft>1?' · <b>Çift atış!</b>':'')+(!aimSet?'<br><span style="opacity:.8">Ekranda sürükleyerek yön ve güç ayarla, sonra <b>ATEŞ</b>.</span>':'');
- fb.style.setProperty('--c',el.c);fb.innerHTML='ATEŞ';fb.disabled=!aimSet;
+ fbSet(fb,'ATEŞ',sel.w);fb.disabled=!aimSet;
  row.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{audio();sel.w=b.dataset.w;if(aimSet)aimSet.w=sel.w;sfx('ui');bar()});
  row.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{audio();const id=b.dataset.pw;
   if(id==='skystone'){pmode={id,x:null,y:null};bar();return}
