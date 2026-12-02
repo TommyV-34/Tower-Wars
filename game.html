@@ -316,9 +316,12 @@ input.tx{border-radius:4px;border:1px solid var(--trim);background:linear-gradie
 @media (max-height:500px){.card{padding:14px 16px}.card h1{font-size:30px}.card h2{font-size:21px}.crow{height:58px;margin:0 0 4px}.card.menu .sub{margin:0 0 .4em}.btn{min-height:38px;padding:7px 14px;font-size:14px}.btns{margin-top:8px;gap:7px}input.tx{min-height:38px;padding:7px 12px;font-size:15px}.lnk{margin-top:4px;padding:2px}.ugrid{gap:6px}.ut{padding:6px 4px;gap:2px}.uic .ic{width:22px;height:22px}.ut b{font-size:11.5px}.ut small{font-size:10.5px;min-height:0}.ub{min-height:30px;padding:3px 6px;font-size:12px}.hgrid{gap:6px;margin:8px 0}.ht{padding:7px}.ht .pic{width:32px;height:32px}.ht span{font-size:11.5px}.mapc{min-height:0;padding:10px}.mapc h3{margin-top:40px;font-size:17px}.mapc p{font-size:11px;margin:4px 0 6px}}
 .card .grid:has(.mapc){grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-height:500px){.mapc h3{margin-top:28px;font-size:15px}.mel{font-size:9.5px}.mel .ic{width:11px;height:11px}.mapc p{display:none}.rxs .rx{font-size:9.5px;padding:1px 5px}.rxs .rx .ic{width:10px;height:10px}.card.how2 .legend{display:none}.ht span{line-height:1.25}.ht b{font-size:13px}}
-.back{position:absolute;z-index:2;top:12px;left:14px;appearance:none;background:none;border:none;padding:6px 8px;color:#a99e8e;font:700 13px/1 Cinzel,serif;letter-spacing:.06em;cursor:pointer;border-radius:3px}
-.back:hover{color:#f1dfb8;background:rgba(255,255,255,.05)}
-.card:has(>.back)>h1:first-of-type,.card:has(>.back)>h2:first-of-type{margin-top:18px}
+.back{position:absolute;z-index:2;top:12px;left:14px;appearance:none;background:linear-gradient(180deg,#2b241d,#14110d);border:1px solid var(--trim2);padding:7px 12px 8px;color:#e6d3a8;font:700 15px/1 Cinzel,serif;letter-spacing:.05em;cursor:pointer;border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,235,200,.08),0 2px 6px rgba(0,0,0,.6)}
+.back:hover{color:#fff1d0;border-color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,235,200,.12),0 0 12px -3px var(--gold)}
+.card:has(>.back)>h1:first-of-type,.card:has(>.back)>h2:first-of-type{margin-top:30px}
+#pop{z-index:6;min-width:220px;border-radius:6px}
+#pop .ch:disabled{opacity:.6}
+#pop .ch small{color:#cdbb98}
 </style>
 </head>
 <body>
@@ -1382,8 +1385,8 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
  row.querySelector('[data-tez]').onclick=()=>{audio();popOpen=!popOpen;pop()};
  pop()}
 function pop(){const el=$('#pop'),d=S;if(!popOpen||!d||d.phase!=='play'||!canAct(d.turn)){el.classList.remove('on');return}
- const p=d.turn,Ps=d.P[p];el.classList.add('on');
- el.innerHTML=Object.entries(TEZ).map(([k,it])=>{let dis=d.gold[p]<it.c;let sub=it.d;if(k==='ammo'){if(sel.w==='boulder'||Ps.z.vault<=0)dis=true;sub=sel.w==='boulder'?'Önce bir özel mermi seç':(Ps.z.vault<=0?'Mahzen kırık':'+1 '+WP[sel.w].n)}
+ const p=d.turn,Ps=d.P[p];el.classList.add('on');requestAnimationFrame(()=>{const tb=$('[data-tez]'),st=$('#stage');if(!tb||!st)return;const r=tb.getBoundingClientRect(),s=st.getBoundingClientRect(),w=el.offsetWidth;let x=r.left+r.width/2-s.left-w/2;x=Math.max(8,Math.min(x,s.width-w-8));el.style.left=x+'px';el.style.right='auto';el.style.bottom=(s.bottom-r.top+10)+'px'});
+ el.innerHTML=Object.entries(TEZ).map(([k,it])=>{let dis=d.gold[p]<it.c;let sub=it.d;if(k==='ammo'){if(sel.w==='boulder'||Ps.z.vault<=0)dis=true;sub=sel.w==='boulder'?'Önce bir özel mermi seç':(Ps.z.vault<=0?'Mahzen kırık':'+1 '+WP[sel.w].n)}if(d.gold[p]<it.c&&!(k==='ammo'&&(sel.w==='boulder'||Ps.z.vault<=0)))sub='Altın yetmiyor ('+d.gold[p]+'/'+it.c+')';
   return`<button class="ch" data-k="${k}" ${dis?'disabled':''} style="--c:${({ammo:'#d8a05a',fix:'#7dffb0',juice:'#c99bff'})[k]}">${ico(({ammo:'crate',fix:'repair',juice:'charge'})[k])}<span>${it.n} · <span style="color:var(--gold)">${it.c}</span><small>${esc(sub)}</small></span></button>`}).join('');
  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{send({t:'buy',p,item:b.dataset.k,w:sel.w});popOpen=false;pop()})}
 function ov(html){const o=$('#ov');if(!html){o.classList.remove('on');o.innerHTML='';return}o.classList.add('on');o.innerHTML=html}
