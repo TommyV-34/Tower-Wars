@@ -1,4 +1,5 @@
 import asyncio, json, sys
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from kd_launch import launch
 from playwright.async_api import async_playwright
 
 URL = "http://127.0.0.1:8765/game.html"
@@ -6,7 +7,7 @@ DROP = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(args=["--no-sandbox","--disable-features=WebRtcHideLocalIpsWithMdns"])
+        b = await launch(p,["--no-sandbox","--disable-features=WebRtcHideLocalIpsWithMdns"])
         ctx = await b.new_context(viewport={"width": 844, "height": 390})
         await ctx.add_init_script("window.KD_MQTT_URLS=['ws://127.0.0.1:8883/mqtt','ws://127.0.0.1:8884/mqtt'];")
         A = await ctx.new_page(); B = await ctx.new_page()
@@ -30,7 +31,7 @@ async def main():
         print("A", await st(A)); print("B", await st(B))
         await B.screenshot(path="r1_draft_B.png")
         turns = 0
-        for step in range(900):
+        for step in range(3000):
             s = await st(A)
             if not s: await A.wait_for_timeout(300); continue
             ph = s["ph"]

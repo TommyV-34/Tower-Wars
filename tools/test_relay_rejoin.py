@@ -1,9 +1,10 @@
 import asyncio
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from kd_launch import launch
 from playwright.async_api import async_playwright
 URL="http://127.0.0.1:8765/game.html"
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(args=["--no-sandbox","--disable-features=WebRtcHideLocalIpsWithMdns"])
+        b=await launch(p,["--no-sandbox","--disable-features=WebRtcHideLocalIpsWithMdns"])
         ctx=await b.new_context(viewport={"width":844,"height":390})
         await ctx.add_init_script("window.KD_MQTT_URLS=['ws://127.0.0.1:8883/mqtt','ws://127.0.0.1:8899/mqtt'];")
         A=await ctx.new_page();B=await ctx.new_page();errs=[]

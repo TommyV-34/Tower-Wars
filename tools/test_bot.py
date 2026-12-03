@@ -1,8 +1,9 @@
 import asyncio,random
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from kd_launch import launch
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(args=["--no-sandbox"])
+        b=await launch(p,["--no-sandbox"])
         pg=await b.new_page(viewport={"width":844,"height":390},device_scale_factor=2)
         errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("console",lambda m:m.type=="error" and '404' not in m.text and errs.append(m.text))
         await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
@@ -12,7 +13,7 @@ async def main():
         await pg.click('[data-lv="zor"]');await pg.wait_for_timeout(500)
         box=await pg.eval_on_selector("#cv","e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")
         shots=0;botshots=0;shot_aim=False;last=None
-        for it in range(400):
+        for it in range(2000):
             st=await pg.evaluate("({ph:__kd.S.phase,t:__kd.S.turn,a:__kd.S.phase==='draft'?__kd.S.picker:__kd.S.loser,el:__kd.S.el,r:__kd.S.ready,wins:__kd.S.wins,tn:__kd.S.turnNo,busy:!!(__kd.flying||__kd.animQ.length),intro:document.querySelector('#intro').classList.contains('on'),hp:__kd.S.P?__kd.S.P.map(x=>x.castle):null})")
             ph=st['ph']
             if st['intro']:

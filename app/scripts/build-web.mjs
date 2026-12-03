@@ -18,4 +18,5 @@ if (!html.includes('<head>')) throw new Error('game.html has no <head>');
 html = html.replace('<head>', '<head>\n' + flag);
 writeFileSync(join(www, 'index.html'), html);
 cpSync(join(root, 'img'), join(www, 'img'), { recursive: true });
+cpSync(join(root, 'fonts'), join(www, 'fonts'), { recursive: true });
 console.log('www ready:', www);

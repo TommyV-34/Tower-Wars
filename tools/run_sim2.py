@@ -1,4 +1,5 @@
 import asyncio, sys, time
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from kd_launch import launch
 from playwright.async_api import async_playwright
 N=int(sys.argv[1]) if len(sys.argv)>1 else 20
 NOISE=float(sys.argv[2]) if len(sys.argv)>2 else 0.03
@@ -7,7 +8,7 @@ SEEDK=int(sys.argv[4]) if len(sys.argv)>4 else 13
 ELS=['fire','water','earth','air']
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(args=["--no-sandbox"])
+        b=await launch(p,["--no-sandbox"])
         pages=[]
         for k in range(6):
             pg=await b.new_page(viewport={"width":400,"height":300})

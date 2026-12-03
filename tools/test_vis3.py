@@ -1,8 +1,9 @@
 import asyncio
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from kd_launch import launch
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(args=["--no-sandbox"])
+        b=await launch(p,["--no-sandbox"])
         pg=await b.new_page(viewport={"width":844,"height":390},device_scale_factor=2)
         errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("console",lambda m:m.type=="error" and errs.append(m.text))
         await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
