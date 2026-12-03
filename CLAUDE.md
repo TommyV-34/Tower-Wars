@@ -139,3 +139,4 @@ Hepsi Playwright (Python) ile, oyunu yerel sunucudan açar. Linux'ta yazıldı; 
 - 2026-12-02: Tarayıcıya özel şeyler `window.KD_APP=true` ile kapanır (tam ekran butonu, Ana Ekrana Ekle ipucu). iOS'ta tam ekran butonu gizli.
 - 2026-12-02: Dik ekranda menüler, seçimler, mağaza ve oyun sonu çalışır; yalnız savaş "yan çevir" ister.
 
+- 2026-12-03: Mermi, çarpma ve güç efektleri yeniden yapıldı: kodla çizilen yumuşak duman, alev, kıvılcım, damla, sahne ışığı, element başına çarpma stili (ateş/güneş/su/buz/toprak/hava/şimşek), güç açılışında rün çemberi. Nişan çizgisi: incelen parlak yay + akan boncuklar + bitiş işareti + fırlatıcı etrafında güç yayı (%).
