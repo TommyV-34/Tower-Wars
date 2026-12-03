@@ -140,3 +140,4 @@ Hepsi Playwright (Python) ile, oyunu yerel sunucudan açar. Linux'ta yazıldı; 
 - 2026-12-02: Dik ekranda menüler, seçimler, mağaza ve oyun sonu çalışır; yalnız savaş "yan çevir" ister.
 
 - 2026-12-03: Mermi, çarpma ve güç efektleri yeniden yapıldı: kodla çizilen yumuşak duman, alev, kıvılcım, damla, sahne ışığı, element başına çarpma stili (ateş/güneş/su/buz/toprak/hava/şimşek), güç açılışında rün çemberi. Nişan çizgisi: incelen parlak yay + akan boncuklar + bitiş işareti + fırlatıcı etrafında güç yayı (%).
+- 2026-12-03: Mermiler boyalı resim oldu (img/pr, Gemini'de üretildi, pembe zemin kesildi); kod yalnız dönüş/yön, hale ve iz ekler. Mermi görüntüsü isabet alanından ~1,8 kat büyük. Atış önizlemesi kısaltıldı (34→18 adım, Gözcü kırıkken 12→8) ve sonu tamamen söner.
