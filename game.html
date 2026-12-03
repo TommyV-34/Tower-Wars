@@ -1513,7 +1513,7 @@ function render(d,t,dt){
 }
 function drawAim(c,d,p,A){const L=launchPt(p),Pp=d.P[p],wd=WP[A.w]||WP.boulder,sp=(380+A.pow*1020)*(Pp.mud?Math.sqrt(.8):1);
  const col=EL[d.el[p]].c,c2=EL[d.el[p]].c2;let x=L.x,y=L.y,vx=Math.cos(A.ang)*sp,vy=-Math.sin(A.ang)*sp;if(wd.straight){const v=Math.max(sp,760);vx=Math.cos(A.ang)*v;vy=-Math.sin(A.ang)*v}
- const n=Pp.blind?0:60,maxL=Pp.z.watch>0?W/4:W/8,tt=performance.now()/1000;
+ const n=Pp.blind?0:60,maxL=(Pp.z.watch>0?W/4:W/8)*.7,tt=performance.now()/1000;
  // sizes in screen pixels so the line stays readable on a phone over painted maps
  const px=1/K,fs=Math.max(16,13*px),pts=[[L.x,L.y]];
  // preview length is capped by distance, not time, so strong shots don't reveal the landing spot
