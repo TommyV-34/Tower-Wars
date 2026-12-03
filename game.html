@@ -1513,10 +1513,11 @@ function render(d,t,dt){
 }
 function drawAim(c,d,p,A){const L=launchPt(p),Pp=d.P[p],wd=WP[A.w]||WP.boulder,sp=(380+A.pow*1020)*(Pp.mud?Math.sqrt(.8):1);
  const col=EL[d.el[p]].c,c2=EL[d.el[p]].c2;let x=L.x,y=L.y,vx=Math.cos(A.ang)*sp,vy=-Math.sin(A.ang)*sp;if(wd.straight){const v=Math.max(sp,760);vx=Math.cos(A.ang)*v;vy=-Math.sin(A.ang)*v}
- const n=Pp.blind?0:(Pp.z.watch>0?18:8),tt=performance.now()/1000;
+ const n=Pp.blind?0:60,maxL=Pp.z.watch>0?W/4:W/8,tt=performance.now()/1000;
  // sizes in screen pixels so the line stays readable on a phone over painted maps
  const px=1/K,fs=Math.max(16,13*px),pts=[[L.x,L.y]];
- for(let i=0;i<n;i++){for(let k=0;k<2;k++){if(!wd.straight)vy+=G*DT;x+=vx*DT;y+=vy*DT}const j=Pp.shake?Math.sin(tt*14+i)*i*1.6:0;pts.push([x+j,y-j*.6])}
+ // preview length is capped by distance, not time, so strong shots don't reveal the landing spot
+ let pl=0;for(let i=0;i<n&&pl<maxL;i++){const ox=x,oy=y;for(let k=0;k<2;k++){if(!wd.straight)vy+=G*DT;x+=vx*DT;y+=vy*DT}pl+=Math.hypot(x-ox,y-oy);const j=Pp.shake?Math.sin(tt*14+i)*i*1.6:0;pts.push([x+j,y-j*.6])}
  c.save();c.lineCap='round';c.lineJoin='round';
  if(pts.length>2){const N=pts.length-1,W0=Math.max(4.5,3.4*px),W1=Math.max(1.6,1.2*px);
   // dark underlay, glowing body, bright core; all taper and fade toward the end
