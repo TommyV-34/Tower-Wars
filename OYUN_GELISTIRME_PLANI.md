@@ -69,7 +69,7 @@ Faik'in hissi de simülasyonla örtüşüyor: Hava ve Ateş güçlü, Su'nun has
 - Bütün testler Faik'in PC'sinde geçiyor.
 - `.qa/denge_*.json` kayıtları var.
 
-## Aşama 1: Kod sağlığı (oyunun davranışı değişmez)
+## [TAMAM] Aşama 1: Kod sağlığı (oyunun davranışı değişmez)
 
 1. **Tek ayar bölümü.**
    - Bütün denge sayılarını `game.html`'in başında tek bir `CFG` nesnesinde topla: mermi hasarları/sayıları, güç maliyetleri ve etkileri, tepkime değerleri, harita fizikleri, yükseltmeler, tezgâh, altın, can, güç dolumu, bot ayarları, rüzgâr.
