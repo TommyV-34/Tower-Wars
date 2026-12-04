@@ -9,7 +9,7 @@ async def main():
         await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
         await pg.fill("#nm","Faik");await pg.click("#hot");await pg.wait_for_timeout(300)
         await pg.screenshot(path="v_draft0.png")
-        await pg.click('[data-e="fire"]');await pg.wait_for_timeout(200);await pg.click('[data-e="water"]');await pg.wait_for_timeout(700)
+        await pg.click('[data-e="fire"]');await pg.click('#esec');await pg.wait_for_timeout(200);await pg.click('[data-e="water"]');await pg.click('#esec');await pg.wait_for_timeout(700)
         await pg.screenshot(path="v_intro.png")
         await pg.click("#ingo");await pg.wait_for_timeout(600)
         await pg.screenshot(path="v_game.png")

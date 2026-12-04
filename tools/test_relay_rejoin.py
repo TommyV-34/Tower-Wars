@@ -15,8 +15,8 @@ async def main():
             await B.goto(URL+"#"+code);await B.wait_for_timeout(900);await B.fill("#nm","Berra");await B.click("#go");await B.wait_for_timeout(2500)
         await join()
         S=lambda pg: pg.evaluate("__kd.S&&({ph:__kd.S.phase,picker:__kd.S.picker,turn:__kd.S.turn,seq:__kd.NET.log.length})")
-        s=await S(A); pg={0:A,1:B}[s['picker']]; await pg.click('[data-e="fire"]'); await pg.wait_for_timeout(800)
-        s=await S(A); pg={0:A,1:B}[s['picker']]; await pg.click('[data-e="water"]'); await pg.wait_for_timeout(1200)
+        s=await S(A); pg={0:A,1:B}[s['picker']]; await pg.click('[data-e="fire"]'); await pg.click('#esec'); await pg.wait_for_timeout(800)
+        s=await S(A); pg={0:A,1:B}[s['picker']]; await pg.click('[data-e="water"]'); await pg.click('#esec'); await pg.wait_for_timeout(1200)
         for i in range(4):
             s=await S(A); pg={0:A,1:B}[s['turn']]
             box=await pg.eval_on_selector("#cv","e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")

@@ -253,7 +253,7 @@ Yeni akış:
 - Oyuncu botu erken yıksa bile adım atlanmıyor.
 - Faik'e antrenman ve tanıtım kartından birer görüntü göster.
 
-## Aşama 7: Ekranlar ve his
+## [TAMAM] Aşama 7: Ekranlar ve his
 
 1. **Savaş menüsü.**
    - Köşede ☰ butonu: Devam, Ses, Nasıl oynanır, Menüye dön (onaylı).
