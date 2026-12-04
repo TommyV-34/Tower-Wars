@@ -11,6 +11,7 @@ Seçenekler:
     --ayar "JS"       oyun yüklendikten sonra çalışacak deneme ayarı, ör. "__kd.PW.airshield.cost=70"
     --gurultu 0.11    insan modelinin nişan hatası
     --kaydet          sonucu .qa/denge_<mod>.json'a yazar ve bir önceki kayıtla farkını gösterir
+    --harita buz,kul  yalnız bu haritalar (hızlı deneme)
     --chrome PATH     belirli bir tarayıcı (yoksa Playwright Chromium, o da yoksa Edge/Chrome)
 """
 import argparse, asyncio, json, os, socket, subprocess, sys, time
@@ -68,7 +69,10 @@ async def main():
     ap.add_argument('--kaydet', action='store_true')
     ap.add_argument('--root', default='.')
     ap.add_argument('--chrome', default=None)
+    ap.add_argument('--harita', default=None, help='virgülle haritalar, ör. buz,kul (yalnız insan/usta/bot)')
     a = ap.parse_args()
+    if a.harita:
+        global MAPS; MAPS = [m for m in a.harita.split(',') if m in MAPS]
     from playwright.async_api import async_playwright
     port = free_port()
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=a.root,

@@ -64,19 +64,19 @@ Kale üç bölge: her biri 45 can.
 - Orta sahada haritanın elementinden 2 kristal çekirdek var. Mermi içinden geçerse çekirdeği alır (tek kullanımlık, bir tur sonra başka yerde yeniden doğar). Mermi başına 1 çekirdek; bölünen mermiler etkiyi miras alır. Ekrandaki power-up sınırı 4.
 - Merminin elementi + haritanın elementi = tepkime (simetrik):
   - Ateş+Su: **Buhar** — rakip sıradaki turunda önizleme göremez.
-  - Ateş+Toprak: **Magma** — vurulan bölge 3 tur yanar (5/tur), o süre kale iyileşemez.
-  - Ateş+Hava: **Ateş Fırtınası** — patlama diğer iki bölgeye %35 sıçrar.
+  - Ateş+Toprak: **Magma** — vurulan bölge 3 tur yanar (5/tur), o süre kale iyileşemez; yalnız kaleye isabette.
+  - Ateş+Hava: **Ateş Fırtınası** — patlama diğer iki bölgeye %25 sıçrar.
   - Su+Toprak: **Çamur** — rakibin menzili sıradaki turda %20 düşer.
   - Su+Hava: **Don** — rakip sıradaki turda güç kullanamaz.
   - Toprak+Hava: **Kum Fırtınası** — sıradaki turda rüzgâr en sert haliyle rakibe karşı eser.
-- Aynı element (kendi haritası) = **Aşırı Yükleme**: Ateş +%50 hasar ve büyük patlama; Su rakibin tüm savunmalarını söker; Toprak kubbe/perde/engelden geçer; Hava doğrudan rakip kaleye kilitlenir.
+- Aynı element (kendi haritası) = **Aşırı Yükleme**: Ateş +%50 hasar ve büyük patlama; Su rakibin en güçlü savunmasını söker (rüzgâr duvarı > kalkan > siper > perde); Toprak kubbe/perde/engelden geçer; Hava doğrudan rakip kaleye kilitlenir.
 
 ### Haritalar
 Eski harita başına buff/debuff tablosu kaldırıldı; her harita fiziğini ve elementini taşır.
 - Kül Vadisi (ateş): zemine düşen mermilerin sıçrama alanı geniş. Rüzgâr 0.8.
 - Donmuş Geçit (su): yere düşen mermi bir kez seker. Rüzgâr 0.8.
 - Kırık Kanyon (toprak): ortada iki kaya sütunu (60 can). Rüzgâr 0.7.
-- Fırtına Zirvesi (hava): rüzgâr çok sert, her tur yön değiştirir. Rüzgâr 1.4.
+- Fırtına Zirvesi (hava): rüzgâr her tur yön değiştirir. Rüzgâr 0.9.
 
 ### Rüzgâr
 - Önizleme sadece yerçekimini gösterir; rüzgâr gösterilmez. Oyuncu rüzgârı üstteki ok, bayraklar, akan rüzgâr çizgileri ve sesten okur.
@@ -84,15 +84,15 @@ Eski harita başına buff/debuff tablosu kaldırıldı; her harita fiziğini ve 
 
 ### Elementler — mermiler (sınırsız Kaya: 22 hasar herkeste)
 - **Ateş** (Lav Topu 14 ×4 çarpınca 5 parça · Güneş Patlaması 30 ×4 komşu bölgeye alev sıçratır · Magma Bombası 46 ×2 vurduğu bölgeyi 3 tur yakar). Buz kubbesini 1,5 kat eritir.
-- **Su** (Güç Küresi 19 ×6 power-up etkisi 2 kat · Buz Dikenleri 15 ×4 yan yana 3 diken · Gelgit Topu 52 ×2 vurduğu bölgeye +10).
-- **Toprak** (Kıvılcım Kaya 14 ×5 tepede 3'e bölünür · Taş Mızrak 36 ×3 kaya siperini deler · Toprak Yumruğu 44 ×2 engelleri parçalar, rüzgâr duvarından geçer).
+- **Su** (Güç Küresi 28 ×6 power-up etkisi 2 kat · Buz Dikenleri 18 ×4 yan yana 3 diken · Gelgit Topu 58 ×2 vurduğu bölgeye +10).
+- **Toprak** (Kıvılcım Kaya 15 ×5 tepede 3'e bölünür · Taş Mızrak 38 ×3 kaya siperini deler · Toprak Yumruğu 44 ×2 engelleri parçalar, rüzgâr duvarından geçer).
 - **Hava** (Rüzgâr Bıçağı 28 ×7 dümdüz, rüzgârsız, siperi keser · Hortum Topu 36 ×4 tüm savunmaları söker · Yıldırım 48 ×3 uçarken bir kez dokununca o noktaya kırılır).
 
 ### Elementler — güçler (her element: çekirdek gücü / savunma / imza)
 - **Ateş:** Çekirdeği Yut (30, bir çekirdeği yok eder, sıradaki atış +%25) · Alev Perdesi (45, rakibin 2 turu boyunca perdeden geçen mermi −%40) · Kızıl Yağmur (50, seçilen rakip bölgesine 3 tur 8 yanma).
 - **Su:** Akıntı (30, bir çekirdeği orta sahada başka yere taşır) · Buz Kubbesi (55, 40 can, en fazla 60, ateş 1,5 kat eritir) · Şifa Yağmuru (50, 3 tur +10 can ve bölgelere +15).
 - **Toprak:** Mühür (30, rakibin sıradaki turunda o çekirdek ona tepkime vermez) · Kaya Siperi (45, kendi sahana yerleştirilen 25 canlı kaya) · Deprem (55, rakibin her bölgesine 8, rakibin önizlemesi titrer).
-- **Hava:** Mıknatıs (30, bu tur çekirdek çekme yarıçapı büyür) · Rüzgâr Duvarı (55, ilk mermiyi yarı hasarla geri yansıtır, tetiklenene kadar kalır; çok parçalı atışlarda yalnız ilk parça) · Rüzgâr Hâkimi (30, bu tur rüzgâr diner, rakibin sıradaki turunda rüzgârı sen seçersin).
+- **Hava:** Mıknatıs (30, bu tur çekirdek çekme yarıçapı büyür) · Rüzgâr Duvarı (55, ilk mermiyi dörtte bir hasarla geri yansıtır, Toprak Yumruğu ve Taş Mızrak geçer, tetiklenene kadar kalır; çok parçalı atışlarda yalnız ilk parça) · Rüzgâr Hâkimi (30, bu tur rüzgâr diner, rakibin sıradaki turunda rüzgârı sen seçersin).
 
 ### Power-up'lar (orta sahada)
 Altın Kesesi (+40 altın), Cephane Sandığı, Onarım Işığı (+20), Öfke Rünü (sonraki atış +%50), Kalkan Rünü (+25 kalkan), Element Yükü (+30 güç), Gizemli Küre (çift atış / bedava güç / geri tepme gibi rastgele).
@@ -143,3 +143,4 @@ Hepsi Playwright (Python) ile, oyunu yerel sunucudan açar. Linux'ta yazıldı; 
 - 2026-12-03: Mermiler boyalı resim oldu (img/pr, Gemini'de üretildi, pembe zemin kesildi); kod yalnız dönüş/yön, hale ve iz ekler. Mermi görüntüsü isabet alanından ~1,8 kat büyük. Atış önizlemesi mesafeyle sınırlı: en fazla sahanın ~1/6sı (W/4×0,7; Gözcü kırıkken yarısı), sonu tamamen söner.
 - 2026-12-03: Kaleler %75'e küçültüldü ve kenarlara açıldı (CSC/CL/CX/CY; isabet alanı, zayıf noktalar, fırlatma noktası, kubbe birlikte ölçeklenir). Sim N=20: önce Ateş 56/Su 49/Toprak 48/Hava 47, 14,7 tur; sonra 59/49/47/45, 15,4 tur — ayar gerekmedi.
 - 2026-12-03: Atış önizlemesi 2,5 kat uzadı (W/4×1,78, Gözcü kırıkken yarısı); yayın tepesi görünüyor, düşüş noktası görünmüyor.
+- 2026-12-04: Denge turu (KD_VER 3): Su güçlendi (Küre 28, Diken 18, Gelgit 58), Toprak hafif (Kıvılcım 15, Mızrak 38); Rüzgâr Duvarı 1/4 yansıtır, Yumruk/Mızrak geçer; Su aşırı yüklemesi tek savunma söker; Magma yalnız isabette, Ateş Fırtınası %25; Fırtına Zirvesi rüzgârı 0.9. 2.-3. rauntta kaybeden önce atar, ikinci atana +8 kale canı. Kale isabet alanı CFG.hit ile görselden bağımsız. Sim (insan, n=30): Ateş 51 / Su 46 / Toprak 52 / Hava 51; ilk atan %53.

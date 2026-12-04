@@ -466,20 +466,24 @@ const CFG={
  turnSec:30,
  wind:{acc:210,headwind:.9},
  ammo:{fire:[4,4,2],water:[6,4,2],earth:[5,3,2],air:[7,4,3]},
- wp:{boulder:{dmg:22},lava:{dmg:14,chunk:8},flare:{dmg:30,flare:16},magma:{dmg:46,burn:7,burnT:3},orb:{dmg:19},spikes:{dmg:15},tidal:{dmg:52,tidal:10},
-  spark:{dmg:14},lance:{dmg:36},fist:{dmg:44},blade:{dmg:28},tornado:{dmg:36},bolt:{dmg:48}},
+ wp:{boulder:{dmg:22},lava:{dmg:14,chunk:8},flare:{dmg:30,flare:16},magma:{dmg:46,burn:7,burnT:3},orb:{dmg:28},spikes:{dmg:18},tidal:{dmg:58,tidal:10},
+  spark:{dmg:15},lance:{dmg:38},fist:{dmg:44},blade:{dmg:28},tornado:{dmg:36},bolt:{dmg:48}},
  pw:{devour:{cost:30,mul:1.25},curtain:{cost:45,turns:2,mul:.6},crimson:{cost:50,dmg:8,turns:3},current:{cost:30},frost:{cost:55,hp:40,max:60},rain:{cost:50,hp:10,turns:3,zone:15},
-  seal:{cost:30},skystone:{cost:45,hp:25},quake:{cost:55,dmg:8},magnet:{cost:30,r:115},airshield:{cost:55,mul:.5},tailwind:{cost:30}},
- react:{magma:{dmg:5,turns:3},firestorm:.35,mud:.8,overFire:1.5,iceMelt:1.5},
- map:{kul:{wind:.8,splash:95},buz:{wind:.8,splash:68,bounce:.42},kanyon:{wind:.7,splash:68,pillarHp:60},firtina:{wind:1.4,splash:68}},
+  seal:{cost:30},skystone:{cost:45,hp:25},quake:{cost:55,dmg:8},magnet:{cost:30,r:115},airshield:{cost:55,mul:.25,turns:0,pass:['fist','lance']},tailwind:{cost:30}},
+ react:{needHit:['magma'],overWater:'one',magma:{dmg:5,turns:3},firestorm:.25,mud:.8,overFire:1.5,iceMelt:1.5},
+ map:{kul:{wind:.8,splash:95},buz:{wind:.8,splash:68,bounce:.42},kanyon:{wind:.7,splash:68,pillarHp:60},firtina:{wind:.9,splash:68}},
  up:{hp:{c:120},ammo:{c:110},cost:{c:130,cut:.15},dmg:{c:150,add:.1},energy:{c:100}},
  tez:{ammo:{c:70},fix:{c:90,hp:25},juice:{c:60,en:30}},
  pu:{gold:40,repair:20,rage:1.5,shield:25,charge:30,backfire:12},
+ // isabet alanları: görselden bağımsız sayılar. Kale dikdörtgeni sol kale içindir (sağdaki aynası). vis: merminin görünen yarıçapı.
+ hit:{castle:{x0:28,x1:187,y0:530,y1:770},core:34,pup:30,vis:{boulder:20,lava:21,chunk:11,flare:22,magma:26,orb:21,spikes:14,tidal:28,spark:17,lance:20,fist:25,blade:21,tornado:27,bolt:20},visMul:1},
+ second:{hp:8},
+ dome:{overflow:1},
  bot:{kolay:{noise:.09,grid:6,pw:.45},orta:{noise:.05,grid:8,pw:.7},zor:{noise:.025,grid:10,pw:.85}}
 };
 const W=1600,H=900,G=900,DT=1/60;
 // Oyun sürümü: kural/aksiyon değişen her yayında bir artır. Çevrim içi iki taraf farklıysa maç başlamaz.
-const KD_VER=2;
+const KD_VER=3;
 const DEBUG=/[?&]debug=1/.test(location.search);
 const EL={
  fire:{n:'Ateş',c:'#ff6a2b',c2:'#ffb347',pw:['devour','curtain','crimson'],wp:['lava','flare','magma'],am:CFG.ammo.fire,d:'Saf hasar ve yanma · buz kubbesini 1,5 kat eritir'},
@@ -499,7 +503,7 @@ const PW={
  skystone:{n:'Kaya Siperi',cost:45,role:'Savunma',d:'Kendi sahanda seçtiğin yere 25 canlı, mermileri tutan bir kaya'},
  quake:{n:'Deprem',cost:55,role:'İmza',d:'Rakibin 3 zayıf noktasına 8\'er hasar; rakibin sıradaki turunda nişan önizlemesi titrer'},
  magnet:{n:'Mıknatıs',cost:30,role:'Çekirdek',d:'Bu tur mermin yakınından geçtiği çekirdeği kendine çeker'},
- airshield:{n:'Rüzgâr Duvarı',cost:55,role:'Savunma',d:'Gelen ilk mermiyi yarı hasarla geri yansıtır, tetiklenene kadar kalır. Çok parçalı atışlarda yalnız ilk parçayı yansıtır.'},
+ airshield:{n:'Rüzgâr Duvarı',cost:55,role:'Savunma',d:'Gelen ilk mermiyi dörtte bir hasarla geri yansıtır, tetiklenene kadar kalır. Toprak Yumruğu ve Taş Mızrak geçer. Çok parçalı atışlarda yalnız ilk parçayı yansıtır.'},
  tailwind:{n:'Rüzgâr Hâkimi',cost:30,role:'İmza',d:'Bu tur rüzgâr diner; rakibin sıradaki turunda rüzgârı sen seçersin'}
 };
 for(const k in PW)Object.defineProperty(PW[k],'cost',{get(){return CFG.pw[k].cost},set(v){CFG.pw[k].cost=v},enumerable:true});
@@ -514,7 +518,7 @@ const REACT={
  freeze:{n:'Don',c:'#bff0ff',i:'frost',d:'Rakip sıradaki turunda güç kullanamaz'},
  sand:{n:'Kum Fırtınası',c:'#e6c27a',i:'sand',d:'Rakibin sıradaki turunda rüzgâr en sert haliyle ona karşı eser'},
  over_fire:{n:'Aşırı Yükleme: Ateş',c:'#ff6a2b',i:'el_fire',d:'+%50 hasar, daha büyük patlama'},
- over_water:{n:'Aşırı Yükleme: Su',c:'#3cc8ff',i:'el_water',d:'Rakibin bütün savunmalarını söker'},
+ over_water:{n:'Aşırı Yükleme: Su',c:'#3cc8ff',i:'el_water',d:'Rakibin en güçlü savunmasını söker (önce rüzgâr duvarı, sonra kalkan, siper, perde)'},
  over_earth:{n:'Aşırı Yükleme: Toprak',c:'#e0a440',i:'el_earth',d:'Kalkanı, perdeyi ve engelleri delip geçer'},
  over_air:{n:'Aşırı Yükleme: Hava',c:'#bff5ee',i:'el_air',d:'Rakip kaleye kilitlenip dümdüz gider'}
 };
@@ -536,6 +540,9 @@ const WP={
  bolt:{n:'Yıldırım',dmg:48,r:9,redirect:1,d:'Uçarken ekrana bir kez dokun: o noktaya dümdüz kırılır'}
 };
 for(const k in WP)Object.defineProperty(WP[k],'dmg',{get(){return CFG.wp[k].dmg},set(v){CFG.wp[k].dmg=v},enumerable:true});
+// mermi hasar özeti: çok parçalılarda toplam olası hasar
+function wpDmg(w){const C=CFG.wp[w];if(w==='lava')return'çarpınca 5 parça · toplam ~'+(C.dmg+5*C.chunk);if(w==='spikes')return'3 diken · toplam ~'+3*C.dmg;if(w==='spark')return'tepede 3 parça · toplam ~'+3*C.dmg;
+ if(w==='flare')return C.dmg+' + '+C.flare+' alev';if(w==='magma')return C.dmg+' + yanma '+C.burn+'×'+C.burnT;if(w==='tidal')return C.dmg+' + bölgeye '+C.tidal;return C.dmg+' hasar'}
 const PU={
  gold:{n:'Altın Kesesi',c:'#ffd257',w:2},crate:{n:'Cephane Sandığı',c:'#d8a05a',w:2},repair:{n:'Onarım Işığı',c:'#7dffb0',w:1.5},
  rage:{n:'Öfke Rünü',c:'#ff5a5a',w:1.5},shield:{n:'Kalkan Rünü',c:'#9fb8ff',w:1.5},charge:{n:'Element Yükü',c:'#c99bff',w:1.5},mystery:{n:'Gizemli Küre',c:'#ffffff',w:2}
@@ -616,7 +623,7 @@ const ICONS={
 const STATI=[['dome','shield','Kalkan'],['windWall','airshield','Rüzgâr duvarı'],['curtain','curtain','Alev perdesi'],['zburn','burn','Yanıyor'],['heals','rain','İyileşiyor'],['noHeal','magma','İyileşemez'],['blind','steam','Kör'],['mud','mud','Çamur'],['frozen','frost','Don'],['sand','sand','Kum fırtınası'],['shake','quake','Sarsıntı'],['magnet','magnet','Mıknatıs'],['devour','devour','+%25 hasar'],['rage','rage','Öfke'],['curse','curse','Lanet'],['double','double','Çift atış'],['freePower','free','Bedava güç'],['headwind','headwind','Ters rüzgâr']];
 const SCOL={airshield:'#dffcff',shield:'#9fdcff',curtain:'#ff8a3c',rain:'#8dffa9',magma:'#ff5a1f',steam:'#e6f4ff',mud:'#c49a6a',frost:'#bff0ff',sand:'#e6c27a',quake:'#e0a440',magnet:'#bff5ee',devour:'#ff6a2b',storm:'#9fc4e8',burn:'#ff7a2a',heal:'#8dffa9',rage:'#ff5a5a',curse:'#c77dff',double:'#ffd257',free:'#ffd257',headwind:'#ff9a9a'};
 function statuses(Ps){return STATI.filter(([k])=>{const v=Ps[k];return Array.isArray(v)?v.length:v}).map(([k,i,n])=>({k,i,n:k==='dome'?n+' '+Ps.dome.hp:k==='curtain'?n+' '+Ps.curtain:n}))}
-const SD={dome:'Gelen hasarı önce kalkan emer.',windWall:'Gelen ilk mermiyi yarı hasarla geri yansıtır.',curtain:'Perdeden geçen mermi %40 zayıflar.',zburn:'Her tur yanma hasarı alır.',heals:'Her tur can ve zayıf nokta onarımı.',noHeal:'Kale şu an iyileşemez.',blind:'Sıradaki turda nişan önizlemesi yok.',mud:'Sıradaki turda menzil %20 kısa.',frozen:'Sıradaki turda güç kullanılamaz.',sand:'Rüzgâr en sert haliyle ters eser.',shake:'Nişan önizlemesi titrer.',magnet:'Çekirdek çekme alanı büyük.',devour:'Sıradaki atış +%25 hasar.',rage:'Sonraki atış daha güçlü.',curse:'Sonraki atış yarı hasar.',double:'Bu tur iki atış.',freePower:'Sıradaki güç bedava.',headwind:'Sıradaki turda rüzgâr ters eser.'};
+const SD={dome:'Gelen hasarı önce kalkan emer.',windWall:'Gelen ilk mermiyi dörtte bir hasarla geri yansıtır.',curtain:'Perdeden geçen mermi %40 zayıflar.',zburn:'Her tur yanma hasarı alır.',heals:'Her tur can ve zayıf nokta onarımı.',noHeal:'Kale şu an iyileşemez.',blind:'Sıradaki turda nişan önizlemesi yok.',mud:'Sıradaki turda menzil %20 kısa.',frozen:'Sıradaki turda güç kullanılamaz.',sand:'Rüzgâr en sert haliyle ters eser.',shake:'Nişan önizlemesi titrer.',magnet:'Çekirdek çekme alanı büyük.',devour:'Sıradaki atış +%25 hasar.',rage:'Sonraki atış daha güçlü.',curse:'Sonraki atış yarı hasar.',double:'Bu tur iki atış.',freePower:'Sıradaki güç bedava.',headwind:'Sıradaki turda rüzgâr ters eser.'};
 function ico(n){const L=ICONS[n];if(!L)return'';return`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${L.map(([d,m])=>m==='f'?`<path d="${d}" fill="currentColor"/>`:`<path d="${d}" fill="none" stroke="${m==='d'?'rgba(0,0,0,.6)':'currentColor'}" stroke-width="${m==='d'?1.8:2.2}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`}
 const P2D={};
 function drawIcon(c,n,x,y,size,col){const L=ICONS[n];if(!L)return;c.save();c.translate(x-size/2,y-size/2);c.scale(size/24,size/24);c.lineCap='round';c.lineJoin='round';
@@ -636,8 +643,9 @@ const CSC=.75,CL=42,CX=x=>CL+(x-50)*CSC,CY=y=>772+(y-772)*CSC;
 function gy(x){if(x<430||x>W-430)return 772;const t=(x-430)/(W-860);return 772+38*Math.sin(Math.PI*t)+7*Math.sin(t*14)}
 const mapEl=S=>MAPS[S.map].el;
 function structRect(s,part){const w=175*CSC,h=292*CSC;return{x:s?W-CL-w:CL,y:770-h,w,h}}
-function zoneAt(y){const r=structRect(0),t=(y-r.y)/r.h;return t<1/3?'watch':t<2/3?'core':'vault'}
-function zoneY(z){const r=structRect(0);return r.y+r.h*(ZONES.indexOf(z)+.5)/3}
+function hitRect(s){const c=CFG.hit.castle,w=c.x1-c.x0;return{x:s?W-c.x1:c.x0,y:c.y0,w,h:c.y1-c.y0}}
+function zoneAt(y){const r=hitRect(0),t=(y-r.y)/r.h;return t<1/3?'watch':t<2/3?'core':'vault'}
+function zoneY(z){const r=hitRect(0);return r.y+r.h*(ZONES.indexOf(z)+.5)/3}
 const windLayer=y=>.45+1.55*clamp((772-y)/620,0,1);
 const CORE_BOX={x0:560,x1:1040,y0:230,y1:560};
 const clampCore=(x,y)=>({x:Math.round(clamp(x,CORE_BOX.x0,CORE_BOX.x1)),y:Math.round(clamp(y,CORE_BOX.y0,CORE_BOX.y1))});
@@ -649,7 +657,7 @@ function rectDist(px,py,r){const dx=Math.max(r.x-px,0,px-(r.x+r.w)),dy=Math.max(
 const inRect=(x,y,r,pad=0)=>x>r.x-pad&&x<r.x+r.w+pad&&y>r.y-pad&&y<r.y+r.h+pad;
 const DOME_R=Math.round(362*CSC),domeC=s=>({x:XS(s,CX(225)),y:772});
 const inDome=(s,x,y,pad=0)=>{const c=domeC(s);return y<c.y&&Math.hypot(x-c.x,y-c.y)<DOME_R+pad};
-const hitCore=()=>34,hitPup=()=>30;
+const hitCore=()=>CFG.hit.core,hitPup=()=>CFG.hit.pup;
 const SKY_ZONE={min:420,max:790,ymin:300,ymax:600};
 function clampSky(p,x,y){const dx=clamp(p?W-x:x,SKY_ZONE.min,SKY_ZONE.max);return{x:Math.round(p?W-dx:dx),y:Math.round(clamp(y,SKY_ZONE.ymin,SKY_ZONE.ymax))}}
 
@@ -672,7 +680,9 @@ function startRound(S){
  S.P=[initP(S,0),initP(S,1)];S.obs=[];S.pups=[];S.cores=[];S.windLock=null;
  if(S.map==='kanyon'){S.obs.push({id:++S.uid,k:'pillar',x:700,h:190,hp:CFG.map.kanyon.pillarHp});S.obs.push({id:++S.uid,k:'pillar',x:905,h:150,hp:CFG.map.kanyon.pillarHp})}
  for(let i=0;i<2;i++){const c={id:++S.uid,x:800,y:400,on:true,rs:0,seal:null};S.cores.push(c);placeCore(S,c)}
- spawnPups(S,2);S.phase='play';S.turn=1-S.first;S.turnNo=0;feed(S,'Raund '+S.round+' — '+MAPS[S.map].n);startTurn(S)}
+ spawnPups(S,2);S.phase='play';S.turn=S.round>1&&S.loser!=null?S.loser:1-S.first;S.fs=S.turn;S.turnNo=0;feed(S,'Raund '+S.round+' — '+MAPS[S.map].n);
+ const sec=1-S.turn,sh=CFG.second.hp;if(sh>0){S.P[sec].castle+=sh;S.P[sec].cmax+=sh;feed(S,S.names[sec]+' ikinci atıyor: kale +'+sh+' can')}
+ startTurn(S)}
 function spawnPups(S,n){
  const keys=Object.keys(PU),tot=keys.reduce((a,k)=>a+PU[k].w,0);
  for(let i=0;i<n&&S.pups.length<4;i++){
@@ -729,6 +739,7 @@ function startTurn(S){
 function endTurn(S){const p=S.turn,P=S.P[p],O=S.P[1-p];
  P.blind=0;P.mud=0;P.frozen=0;P.sand=0;P.shake=0;P.magnet=false;P.devour=false;
  if(O.curtain>0)O.curtain--;
+ if(O.windWall&&O.wwT>0&&--O.wwT===0){O.windWall=false;feed(S,S.names[1-p]+': rüzgâr duvarı dağıldı')}
  for(const c of S.cores)if(c.seal&&c.seal.until<=S.turnNo)c.seal=null;
  spawnPups(S,1+Math.floor(rnd(S)*2));S.turn=1-S.turn;startTurn(S)}
 function checkRoundEnd(S,acting){
@@ -756,15 +767,20 @@ function valid(S,a){
  if(a.t==='shot')return S.shotsLeft>0&&(a.w==='boulder'||(P.ammo[a.w]>0))&&Array.isArray(a.out);
  if(a.t==='timeout')return true;return false}
 const shotMul=(S,p)=>{const P=S.P[p];return dmgMul(S,p)*(P.devour?CFG.pw.devour.mul:1)*(P.rage||1)*(P.curse?.5:1)};
+function stripOne(S,s){const T=S.P[s];
+ if(T.windWall){T.windWall=false;feed(S,S.names[s]+': rüzgâr duvarı söküldü');return}
+ if(T.dome){T.dome=null;feed(S,S.names[s]+': kalkan söküldü');return}
+ if(S.obs.some(b=>b.k==='sky'&&b.o===s)){S.obs=S.obs.filter(b=>!(b.k==='sky'&&b.o===s));feed(S,S.names[s]+': kaya siperi söküldü');return}
+ if(T.curtain){T.curtain=0;feed(S,S.names[s]+': alev perdesi söküldü')}}
 function stripDef(S,s){const T=S.P[s];if(T.dome||T.windWall||T.curtain||S.obs.some(b=>b.k==='sky'&&b.o===s))feed(S,S.names[s]+': savunmalar söküldü');T.dome=null;T.windWall=false;T.curtain=0;S.obs=S.obs.filter(b=>!(b.k==='sky'&&b.o===s))}
-function applyReaction(S,p,e,mul){const s=e.s,T=S.P[s];if(!T)return;const R=REACT[e.r];if(!R)return;feed(S,'✦ '+R.n+'!');
+function applyReaction(S,p,e,mul){const s=e.s,T=S.P[s];if(!T)return;const R=REACT[e.r];if(!R)return;if(!e.hit&&CFG.react.needHit.includes(e.r))return;feed(S,'✦ '+R.n+'!');
  if(e.r==='steam')T.blind=1;
  else if(e.r==='magma'){const M=CFG.react.magma;T.zburn.push({z:e.zone||'core',a:M.dmg,t:M.turns});T.noHeal=Math.max(T.noHeal,M.turns)}
  else if(e.r==='firestorm'){if(e.hit)for(const z of ZONES)if(z!==e.zone)damage(S,p,s,z,(+e.d||0)*mul*CFG.react.firestorm,{noDome:true})}
  else if(e.r==='mud')T.mud=1;
  else if(e.r==='freeze')T.frozen=1;
  else if(e.r==='sand')T.sand=1;
- else if(e.r==='over_water')stripDef(S,s)}
+ else if(e.r==='over_water'){if(CFG.react.overWater==='one')stripOne(S,s);else stripDef(S,s)}}
 function applyEvents(S,p,out){const P=S.P[p];if(!Array.isArray(out))return;
   const mul=shotMul(S,p);P.rage=0;P.curse=false;P.devour=false;
   let stolen=false;
@@ -777,7 +793,8 @@ function applyEvents(S,p,out){const P=S.P[p];if(!Array.isArray(out))return;
     if(e.s!==p&&vaultAlive&&!stolen&&done>0){stolen=true;stealAmmo(S,e.s)}
     if(e.burn&&e.s!==p&&done>0)T.zburn.push({z:zone||'core',a:CFG.wp.magma.burn,t:CFG.wp.magma.burnT});
     if(e.strip&&e.s!==p)stripDef(S,e.s);
-   }else if(e.k==='dome'){const T=S.P[e.s];if(T)domeHit(S,p,e.s,(+e.d||0)*mul*(S.el[p]==='fire'&&T.dome&&T.dome.k==='ice'?CFG.react.iceMelt:1))}
+   }else if(e.k==='dome'){const T=S.P[e.s];if(T){const mf=S.el[p]==='fire'&&T.dome&&T.dome.k==='ice'?CFG.react.iceMelt:1,left=domeHit(S,p,e.s,(+e.d||0)*mul*mf);
+     if(e.of&&left>0&&CFG.dome.overflow&&e.s!==p)damage(S,p,e.s,null,left/mf*CFG.dome.overflow,{noDome:true})}}
    else if(e.k==='strip'){if(S.P[e.s]&&e.s!==p)stripDef(S,e.s)}
    else if(e.k==='obs'){const ob=S.obs.find(b=>b.id===e.id);if(ob){ob.hp-=(+e.d||0)*mul;if(ob.hp<=0){S.obs=S.obs.filter(b=>b!==ob);feed(S,ob.k==='sky'?'Kaya siperi parçalandı':'Kaya sütunu yıkıldı')}}}
    else if(e.k==='pup'){const i=S.pups.findIndex(u=>u.id===e.id);if(i>=0){const u=S.pups.splice(i,1)[0];applyPickup(S,p,u.type,e.amp?2:1)}}
@@ -811,7 +828,7 @@ function apply(S0,a){
   if(id==='skystone'){const q=clampSky(p,+a.x,+a.y);S.obs=S.obs.filter(b=>!(b.k==='sky'&&b.o===p));S.obs.push({id:++S.uid,k:'sky',o:p,hp:CFG.pw.skystone.hp,x:q.x,y:q.y})}
   if(id==='quake'){for(const z of ZONES)damage(S,p,o,z,CFG.pw.quake.dmg*dmgMul(S,p),{noDome:true});O.shake=1}
   if(id==='magnet')P.magnet=true;
-  if(id==='airshield')P.windWall=true;
+  if(id==='airshield'){P.windWall=true;P.wwT=CFG.pw.airshield.turns||0}
   if(id==='tailwind'){const v=Math.round(clamp(+a.v,-1,1)*Math.max(1,MAPS[S.map].wind)*100)/100;S.wind=0;S.windLock={p:o,v}}
   checkRoundEnd(S,p);
   return S}
@@ -829,11 +846,11 @@ function makeSim(S,p,w,ang,pow,redir){
  const wd=WP[w],L=launchPt(p),P=S.P[p],sp=(380+pow*1020)*(P.mud?Math.sqrt(CFG.react.mud):1),o=1-p;
  const melt=(s)=>S.el[p]==='fire'&&S.P[s].dome&&S.P[s].dome.k==='ice'?CFG.react.iceMelt:1;
  const sim={S,p,w,step:0,ps:[],ev:[],fx:[],hit:new Set(),cored:new Set(),obsHp:{},wall:false,reacted:false,mul:shotMul(S,p),melt:[melt(0),melt(1)],dome:[S.P[0].dome?S.P[0].dome.hp:0,S.P[1].dome?S.P[1].dome.hp:0],redir:redir||null,done:false,
-  rkey:reactKey(S.el[p],mapEl(S)),magR:P.magnet?CFG.pw.magnet.r:0};
+  rkey:(k=>CFG.react.off===1||(CFG.react.off&&CFG.react.off.includes&&CFG.react.off.includes(k))?null:k)(reactKey(S.el[p],mapEl(S))),magR:P.magnet?CFG.pw.magnet.r:0};
  S.obs.forEach(ob=>sim.obsHp[ob.id]=ob.hp);
  const angs=wd.multi?[ang+.07,ang,ang-.07]:[ang];
  for(const a of angs){const v=wd.straight?Math.max(sp,760):sp;
-  sim.ps.push({w,tgt:o,x:L.x,y:L.y,vx:Math.cos(a)*v,vy:-Math.sin(a)*v,dmg:wd.dmg,r:wd.r,live:true,grav:!wd.straight,wind:!wd.straight,split:wd.split,amp:wd.amp,pierce:wd.pierce,smash:wd.smash,strip:wd.strip,burn:wd.burn,tidal:wd.tidal,flare:wd.flare?CFG.wp.flare.flare:0,redirect:wd.redirect,age:0})}
+  sim.ps.push({w,tgt:o,x:L.x,y:L.y,vx:Math.cos(a)*v,vy:-Math.sin(a)*v,dmg:wd.dmg,r:wd.r,live:true,grav:!wd.straight,wind:!wd.straight,split:wd.split,amp:wd.amp,pierce:wd.pierce,smash:wd.smash,strip:wd.strip,burn:wd.burn,tidal:wd.tidal,flare:wd.flare?CFG.wp.flare.flare:0,redirect:wd.redirect,age:0,hr:CFG.hit.vis[w]*CFG.hit.visMul})}
  return sim}
 function fuse(sim,pr,c){const S=sim.S;sim.cored.add(c.id);pr.react=sim.rkey;sim.ev.push({k:'fuse',id:c.id});sim.fx.push({k:'fuse',x:c.x,y:c.y,r:pr.react});
  if(pr.react==='over_fire'){pr.dmg*=CFG.react.overFire;pr.big=1}
@@ -849,15 +866,15 @@ function simStep(sim){
   if(pr.wind)pr.vx+=S.wind*CFG.wind.acc*windLayer(pr.y)*DT;if(pr.grav)pr.vy+=G*DT;
   pr.x+=pr.vx*DT;pr.y+=pr.vy*DT;
   if(pr.split==='apex'&&pvy<0&&pr.vy>=0){pr.live=false;sim.fx.push({k:'split',x:pr.x,y:pr.y});
-   for(const dv of[-120,0,120])add.push(Object.assign({},pr,{vx:pr.vx+dv,split:null,live:true,r:8}));continue}
+   for(const dv of[-120,0,120])add.push(Object.assign({},pr,{vx:pr.vx+dv,split:null,live:true,r:8,hr:pr.hr*.8}));continue}
   if(pr.x<-80||pr.x>W+80||pr.y>H+50){pr.live=false;continue}
   const t=pr.tgt,T=S.P[t];
   // power-ups (pass through)
-  for(const u of S.pups){if(sim.hit.has(u.id))continue;if(Math.hypot(u.x-pr.x,u.y-pr.y)<hitPup()+pr.r){sim.hit.add(u.id);sim.ev.push({k:'pup',id:u.id,amp:pr.amp?1:0});sim.fx.push({k:'pup',x:u.x,y:u.y,c:PU[u.type].c})}}
+  for(const u of S.pups){if(sim.hit.has(u.id))continue;if(Math.hypot(u.x-pr.x,u.y-pr.y)<hitPup()+(pr.hr||pr.r)){sim.hit.add(u.id);sim.ev.push({k:'pup',id:u.id,amp:pr.amp?1:0});sim.fx.push({k:'pup',x:u.x,y:u.y,c:PU[u.type].c})}}
   // element cores (pass through, one per projectile)
   if(!pr.react&&!pr.reflected&&pr.w!=='chunk'){for(const c of S.cores){if(!c.on||sim.cored.has(c.id))continue;
    if(c.seal&&c.seal.by!==p&&S.turnNo<=c.seal.until)continue;
-   if(Math.hypot(c.x-pr.x,c.y-pr.y)<hitCore()+pr.r+sim.magR){fuse(sim,pr,c);break}}}
+   if(Math.hypot(c.x-pr.x,c.y-pr.y)<hitCore()+(pr.hr||pr.r)+sim.magR){fuse(sim,pr,c);break}}}
   // obstacles: the defender's own ones and neutral ones block
   let stop=false;
   if(!pr.ghost)for(const ob of S.obs){if(sim.obsHp[ob.id]<=0)continue;if(ob.k==='sky'&&ob.o!==t)continue;
@@ -869,7 +886,7 @@ function simStep(sim){
   // fire curtain of the defender: weakens what passes through
   if(T.curtain>0&&!pr.curtained&&!pr.ghost&&t!==p&&(t===1?pr.x>W-520:pr.x<520)){pr.curtained=true;pr.dmg*=CFG.pw.curtain.mul;sim.fx.push({k:'curtain',x:pr.x,y:pr.y})}
   // wind wall: first incoming projectile is thrown back at half damage
-  if(T.windWall&&!sim.wall&&!pr.smash&&!pr.ghost&&!pr.reflected&&t!==p&&(t===1?pr.x>W-480:pr.x<480)){
+  if(T.windWall&&!sim.wall&&!CFG.pw.airshield.pass.includes(pr.w)&&!pr.ghost&&!pr.reflected&&t!==p&&(t===1?pr.x>W-480:pr.x<480)){
    sim.wall=true;pr.reflected=true;pr.tgt=p;pr.dmg=pr.dmg*CFG.pw.airshield.mul;pr.split=null;pr.redirect=null;
    const tx=XS(p,CX(140)),ty=CY(560),vx=(tx>pr.x?1:-1)*Math.max(520,Math.abs(pr.vx)),Tt=Math.abs(tx-pr.x)/Math.abs(vx);
    pr.vx=vx;pr.vy=(ty-pr.y-.5*G*Tt*Tt)/Tt;pr.grav=true;pr.wind=false;
@@ -879,11 +896,11 @@ function simStep(sim){
    const c=domeC(t);sim.fx.push({k:'dome',s:t,x:pr.x,y:pr.y,a:Math.atan2(pr.y-c.y,pr.x-c.x)});
    if(pr.strip){sim.dome[t]=0;pr.domed=true;sim.ev.push({k:'strip',s:t});continue}
    if(pr.pierce||pr.smash){const h=pr.dmg/2;sim.ev.push({k:'dome',s:t,d:h});sim.dome[t]-=h*sim.mul*sim.melt[t];pr.dmg=h;pr.domed=true;continue}
-   sim.ev.push({k:'dome',s:t,d:pr.dmg});sim.dome[t]-=pr.dmg*sim.mul*sim.melt[t];reactAt(sim,pr,pr.x,pr.y,false);explode(sim,pr,add);continue}
+   sim.ev.push({k:'dome',s:t,d:pr.dmg,of:1});sim.dome[t]-=pr.dmg*sim.mul*sim.melt[t];reactAt(sim,pr,pr.x,pr.y,false);explode(sim,pr,add);continue}
   // the castle of the side being attacked
-  if(T.castle>0){const r=structRect(t);
-   if(inRect(pr.x,pr.y,r,pr.r*.5)){const zone=zoneAt(pr.y);sim.ev.push({k:'hit',s:t,zone,d:pr.dmg,strip:pr.strip?1:0,burn:pr.burn?1:0,tidal:pr.tidal?1:0});
-    if(pr.react==='over_water')sim.ev.push({k:'strip',s:t});
+  if(T.castle>0){const r=hitRect(t);
+   if(inRect(pr.x,pr.y,r,pr.hr||pr.r)){const zone=zoneAt(pr.y);sim.ev.push({k:'hit',s:t,zone,d:pr.dmg,strip:pr.strip?1:0,burn:pr.burn?1:0,tidal:pr.tidal?1:0});
+    if(pr.react==='over_water'&&CFG.react.overWater!=='one')sim.ev.push({k:'strip',s:t});
     reactAt(sim,pr,pr.x,pr.y,true,zone);if(pr.flare)flare(sim,pr,zone);explode(sim,pr,add);continue}}
   // ground
   const g=gy(pr.x);
@@ -894,14 +911,14 @@ function simStep(sim){
  for(const n of add)sim.ps.push(n);
  sim.step++;if(!sim.ps.some(q=>q.live)||sim.step>1200)sim.done=true}
 function splash(sim,pr){const R=CFG.map[sim.S.map].splash*(pr.big?1.6:1);
- for(const s of[0,1]){if(sim.dome[s]>0||sim.S.P[s].castle<=0)continue;const r=structRect(s),dd=rectDist(pr.x,pr.y,r);
+ for(const s of[0,1]){if(sim.dome[s]>0||sim.S.P[s].castle<=0)continue;const r=hitRect(s),dd=rectDist(pr.x,pr.y,r);
   if(dd<R)sim.ev.push({k:'splash',s,zone:zoneAt(clamp(pr.y,r.y,r.y+r.h-1)),d:Math.round(pr.dmg*.5*(1-dd/R*.5)),burn:0,strip:0})}}
-function flare(sim,pr,zone){const o=pr.tgt;if(sim.dome[o]>0||sim.S.P[o].castle<=0)return;const r=structRect(o);
+function flare(sim,pr,zone){const o=pr.tgt;if(sim.dome[o]>0||sim.S.P[o].castle<=0)return;const r=hitRect(o);
  let z;if(zone){const i=ZONES.indexOf(zone);z=ZONES[i===0?1:i===2?1:(pr.y<zoneY('core')?0:2)]}else{if(rectDist(pr.x,pr.y,r)>280)return;z=zoneAt(clamp(pr.y,r.y,r.y+r.h-1))}
  sim.ev.push({k:'flare',s:o,zone:z,d:pr.flare});sim.fx.push({k:'flare',x:pr.x,y:pr.y,tx:r.x+r.w/2,ty:zoneY(z)})}
 function explode(sim,pr,add){pr.live=false;
  sim.fx.push({k:'boom',x:pr.x,y:pr.y,r:pr.r*(pr.big?1.6:1),w:pr.w,big:pr.dmg>=40||pr.big,react:pr.react});
- if(pr.split==='impact'){for(const dv of[-260,-130,0,130,260])add.push({w:'chunk',tgt:pr.tgt,domed:pr.domed,ghost:pr.ghost,x:pr.x-Math.sign(pr.vx)*8,y:pr.y-14,vx:dv*.9-pr.vx*.1,vy:-330-Math.abs(dv)*.3,dmg:CFG.wp.lava.chunk,r:6,live:true,grav:true,wind:true,age:0})}}
+ if(pr.split==='impact'){for(const dv of[-260,-130,0,130,260])add.push({w:'chunk',tgt:pr.tgt,domed:pr.domed,ghost:pr.ghost,x:pr.x-Math.sign(pr.vx)*8,y:pr.y-14,vx:dv*.9-pr.vx*.1,vy:-330-Math.abs(dv)*.3,hr:CFG.hit.vis.chunk*CFG.hit.visMul,dmg:CFG.wp.lava.chunk,r:6,live:true,grav:true,wind:true,age:0})}}
 
 // ================= NETWORK / STATE =================
 let S=null;            // true state
@@ -1524,13 +1541,14 @@ function render(d,t,dt){
 }
 // ?debug=1: isabet alanları (kırmızı kale, sarı çekirdek, yeşil küre, turuncu engel, mavi kubbe, beyaz mermi, mor mermi resmi)
 function drawDebug(c,d){c.save();c.lineWidth=2;c.setLineDash([6,4]);
- for(const s of[0,1]){const r=structRect(s);c.strokeStyle='#ff3b3b';c.strokeRect(r.x,r.y,r.w,r.h);for(let i=1;i<3;i++){const y=r.y+r.h*i/3;c.beginPath();c.moveTo(r.x,y);c.lineTo(r.x+r.w,y);c.stroke()}
+ for(const s of[0,1]){const r=hitRect(s);c.strokeStyle='#ff3b3b';c.strokeRect(r.x,r.y,r.w,r.h);for(let i=1;i<3;i++){const y=r.y+r.h*i/3;c.beginPath();c.moveTo(r.x,y);c.lineTo(r.x+r.w,y);c.stroke()}
   if(d.P[s].dome){const C=domeC(s);c.strokeStyle='#5fd0ff';c.beginPath();c.arc(C.x,C.y,DOME_R,Math.PI,2*Math.PI);c.stroke()}}
  c.strokeStyle='#ffe14d';for(const co of d.cores)if(co.on){c.beginPath();c.arc(co.x,co.y,hitCore(),0,7);c.stroke()}
+ c.strokeStyle='rgba(255,255,255,.5)';{const L0=launchPt(d.turn);c.beginPath();c.arc(L0.x,L0.y-40,CFG.hit.vis[sel.w]*CFG.hit.visMul,0,7);c.stroke()}
  c.strokeStyle='#7dff7d';for(const u of d.pups){c.beginPath();c.arc(u.x,u.y,hitPup(),0,7);c.stroke()}
  c.strokeStyle='#ff9a3c';for(const ob of d.obs){const r=obsRect(ob);c.strokeRect(r.x,r.y,r.w,r.h)}
  const L=(animQ[0]&&animQ[0].sim)||(flying&&flying.sim);
- if(L)for(const pr of L.ps)if(pr.live){c.setLineDash([]);c.strokeStyle='#fff';c.beginPath();c.arc(pr.x,pr.y,pr.r,0,7);c.stroke();
+ if(L)for(const pr of L.ps)if(pr.live){c.setLineDash([]);c.strokeStyle='#fff';c.beginPath();c.arc(pr.x,pr.y,pr.hr||pr.r,0,7);c.stroke();
   const im=PIMG[pr.w==='chunk'?'lava':pr.w];if(im&&im.naturalWidth){const Lz=pr.r*(PSZ[pr.w]||2.6),sc=Lz/Math.max(im.naturalWidth,im.naturalHeight),iw=im.naturalWidth*sc,ih=im.naturalHeight*sc;
    c.save();c.translate(pr.x,pr.y);if(PORI[pr.w])c.rotate(Math.atan2(pr.vy,pr.vx));c.strokeStyle='#ff4dff';c.setLineDash([4,3]);c.strokeRect(-iw/2,-ih/2,iw,ih);c.restore()}}
  c.restore()}
@@ -1583,7 +1601,7 @@ cv.addEventListener('pointerdown',e=>{audio();closePop();tap={x:e.clientX,y:e.cl
   if(best&&(pmode.id!=='current'||!pmode.cid||best.id!==pmode.cid&&pmode.x==null)){pmode.cid=best.id;if(pmode.id==='current'){pmode.x=null;pmode.y=null}}
   else if(pmode.id==='current'&&pmode.cid){const q=clampCore(w.x,w.y);pmode.x=q.x;pmode.y=q.y;drag={place:2};cv.setPointerCapture(e.pointerId)}
   bar();return}
- if(pmode&&pmode.id==='crimson'){const w=toWorld(e),r=structRect(1-d.turn);if(inRect(w.x,w.y,r,30)){pmode.zone=zoneAt(w.y);bar()}return}
+ if(pmode&&pmode.id==='crimson'){const w=toWorld(e),r=hitRect(1-d.turn);if(inRect(w.x,w.y,r,30)){pmode.zone=zoneAt(w.y);bar()}return}
  if(pmode&&pmode.simple){pmode=null;bar()}
  if(pmode)return;
  drag={sx:e.clientX,sy:e.clientY};cv.setPointerCapture(e.pointerId)});
@@ -1691,13 +1709,13 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
   const r=$('#wr');r.oninput=()=>{pmode.v=+r.value/100;row.querySelector('.wv').textContent=(pmode.v<0?'← ':pmode.v>0?'→ ':'· ')+Math.round(Math.abs(pmode.v)*mx*10)};row.querySelector('.wv').textContent=(pmode.v<0?'← ':pmode.v>0?'→ ':'· ')+Math.round(Math.abs(pmode.v)*mx*10);
   fbSet(fb,'TAMAM',pmode.id);fb.disabled=false;return}
  const noCore=!d.cores.some(c=>c.on);const pw=el.pw.map(id=>{const c=costOf(d,p,id),dis=d.powerUsed||Ps.frozen||Ps.energy<c||((id==='devour'||id==='seal'||id==='current')&&noCore);return`<button class="slot ${pmode&&pmode.id===id?'sel':''}" data-pw="${id}" ${dis?'disabled':''} style="--c:${el.c}" title="${esc(PW[id].d)}"><i class="rn"></i>${pic(id)}<b>${PW[id].n}</b><em class="pw">${c}</em></button>`}).join('');
- const wp=['boulder',...el.wp].map(w=>`<button class="slot ${sel.w===w&&!pmode?'sel':''}" data-w="${w}" ${w!=='boulder'&&!(Ps.ammo[w]>0)?'disabled':''} style="--c:${w==='boulder'?'#cfc6b8':el.c}" title="${esc(WP[w].d)}"><i class="rn"></i>${pic(w)}<b>${WP[w].n}</b><em>${w==='boulder'?'∞':'×'+Ps.ammo[w]}</em></button>`).join('');
+ const wp=['boulder',...el.wp].map(w=>`<button class="slot ${sel.w===w&&!pmode?'sel':''}" data-w="${w}" ${w!=='boulder'&&!(Ps.ammo[w]>0)?'disabled':''} style="--c:${w==='boulder'?'#cfc6b8':el.c}" title="${esc(wpDmg(w)+' · '+WP[w].d)}"><i class="rn"></i>${pic(w)}<b>${WP[w].n}</b><em>${w==='boulder'?'∞':'×'+Ps.ammo[w]}</em></button>`).join('');
  row.innerHTML=`<div class="grp" data-l="Güçler">${pw}</div><div class="grp" data-l="Mermiler">${wp}</div><div class="grp tz"><button class="slot gold" data-tez="1"><i class="rn"></i>${pic('tez')}<b>Tezgâh</b><em>${d.gold[p]}</em></button></div>`;
  lpBind(row);
  const warn=[Ps.frozen?'❄ Don: bu tur güç kullanamazsın':'',Ps.blind?'Buhar: nişan önizlemen yok':'',Ps.mud?'Çamur: menzilin %20 kısa':'',Ps.shake?'Deprem: önizlemen titriyor':'',Ps.z.watch<=0?'Gözcü kırık: önizlemen kısa':''].filter(Boolean);
  hint.style.display='';
  if(pmode&&pmode.simple){const P0=PW[pmode.id];hint.innerHTML=name+'<b>'+esc(P0.n)+'</b> · '+costOf(d,p,pmode.id)+' güç — '+esc(P0.d)+'<br><span class="tip">Kullanmak için <b>KULLAN</b>’a bas ya da simgeye tekrar dokun.</span>';fbSet(fb,'KULLAN',pmode.id);fb.disabled=false}
- else{hint.innerHTML=(warn.length?'<span class="warn">'+warn.join(' · ')+'</span><br>':'')+name+'<b>'+esc(WP[sel.w].n)+'</b> — '+esc(WP[sel.w].d)+(d.shotsLeft>1?' · <b>Çift atış!</b>':'')+(learn&&!aimSet?'<br><span class="tip">Ekranda sürükleyerek yön ve güç ayarla, sonra <b>ATEŞ</b>.</span>':'');
+ else{hint.innerHTML=(warn.length?'<span class="warn">'+warn.join(' · ')+'</span><br>':'')+name+'<b>'+esc(WP[sel.w].n)+'</b> ('+wpDmg(sel.w)+') — '+esc(WP[sel.w].d)+(d.shotsLeft>1?' · <b>Çift atış!</b>':'')+(learn&&!aimSet?'<br><span class="tip">Ekranda sürükleyerek yön ve güç ayarla, sonra <b>ATEŞ</b>.</span>':'');
   fbSet(fb,'ATEŞ',sel.w);fb.disabled=!aimSet}
  row.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{audio();pmode=null;sel.w=b.dataset.w;if(aimSet)aimSet.w=sel.w;sfx('ui');bar()});
  row.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{audio();const id=b.dataset.pw;
@@ -1781,14 +1799,14 @@ function screens(){
  if(key===lastOvKey)return;lastOvKey=key;
  const mine=canAct(act),who=esc(d.names[act]);
  const score=`<p class="sub">Skor: ${esc(d.names[0])} ${d.wins[0]} – ${d.wins[1]} ${esc(d.names[1])}</p>`;
- if(ph==='mapchoice'){ov(`<div class="card" style="max-width:640px"><h2>Raund ${d.round}</h2>${score}<p>${who} önceki raundu kaybetti, bir avantaj seçecek.</p>${mine?`<div class="btns"><button class="btn pri" id="cm">Haritayı ben seçeyim</button><button class="btn pri" id="ce">Elementi önce ben seçeyim</button></div><p class="sub" style="margin-top:8px;font-size:13px">Haritayı seçersen rakibin elementi önce seçer. Elementi önce seçersen harita rastgele gelir.</p>`:'<p class="sub">Bekleniyor…</p>'}</div>`);
+ if(ph==='mapchoice'){ov(`<div class="card" style="max-width:640px"><h2>Raund ${d.round}</h2>${score}<p>${who} önceki raundu kaybetti, bir avantaj seçecek.</p>${mine?`<div class="btns"><button class="btn pri" id="cm">Haritayı ben seçeyim</button><button class="btn pri" id="ce">Elementi önce ben seçeyim</button></div><p class="sub" style="margin-top:8px;font-size:13px">Haritayı seçersen rakibin elementi önce seçer. Elementi önce seçersen harita rastgele gelir. Hangisini seçersen seç, raundu kaybeden olarak ilk sen atarsın.</p>`:'<p class="sub">Bekleniyor…</p>'}</div>`);
   if(mine){$('#cm').onclick=()=>send({t:'mapchoice',p:act,c:'map'});$('#ce').onclick=()=>send({t:'mapchoice',p:act,c:'el'})}return}
  if(ph==='mappick'){ov(`<div class="card"><h2>${mine?'Haritayı seç':who+' haritayı seçiyor…'}</h2><div class="grid">${MAPK.map(k=>mapCard(k,mine?`role="button" tabindex="0" data-m="${k}"`:'')).join('')}</div></div>`);
   tipBind($('#ov .grid'));if(mine)document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>send({t:'map',p:act,map:b.dataset.m}));return}
  if(ph==='draft'){const M=MAPS[d.map];
   const mi=(x,nm,ds,badge)=>`<span class="mi" data-n="${esc(nm)}" data-d="${esc(ds)}">${pic(x)}${badge?`<i>${badge}</i>`:''}</span>`;
   ov(`<div class="card draft"><button class="back" id="dback">‹ ${NET.mode==='online'?'Odadan çık':'Geri'}</button><h2>${mine?(NET.mode==='local'&&!NET.bot?who+', elementini seç':'Elementini seç'):who+' element seçiyor…'}</h2><p class="sub">Raund ${d.round} · <b style="color:${M.rim}">${M.n}</b> · <b style="color:${EL[M.el].c}">${EL[M.el].n}</b> çekirdekleri</p>
-  <div class="grid4">${ELS.map(e=>{const E=EL[e],taken=d.el.indexOf(e),R=REACT[reactKey(e,M.el)];return`<button class="ec" data-e="${e}" style="--c:${E.c}" ${!mine||taken>=0?'disabled':''}>${taken>=0?`<span class="tag">${esc(d.names[taken])}</span>`:''}<img class="ecc" src="img/castle_${e}.png" alt=""><h3>${E.n}</h3><div class="ds">${esc(E.d.split('·')[0].trim())}</div><div class="rx" style="--rc:${R.c}" data-n="${esc(R.n)}" data-d="${esc(R.d)}">${ico(R.i)}<span>${esc(R.n)}</span></div><div class="erow"><span class="ml">Güç</span>${E.pw.map(x=>mi(x,PW[x].n,PW[x].d)).join('')}</div><div class="erow"><span class="ml">Mermi</span>${E.wp.map((x,i)=>mi(x,WP[x].n,WP[x].d,'×'+E.am[i])).join('')}</div></button>`}).join('')}</div><p class="sub hint2">Ne işe yaradığını görmek için simgelere uzun bas.</p></div>`);
+  <div class="grid4">${ELS.map(e=>{const E=EL[e],taken=d.el.indexOf(e),R=REACT[reactKey(e,M.el)];return`<button class="ec" data-e="${e}" style="--c:${E.c}" ${!mine||taken>=0?'disabled':''}>${taken>=0?`<span class="tag">${esc(d.names[taken])}</span>`:''}<img class="ecc" src="img/castle_${e}.png" alt=""><h3>${E.n}</h3><div class="ds">${esc(E.d.split('·')[0].trim())}</div><div class="rx" style="--rc:${R.c}" data-n="${esc(R.n)}" data-d="${esc(R.d)}">${ico(R.i)}<span>${esc(R.n)}</span></div><div class="erow"><span class="ml">Güç</span>${E.pw.map(x=>mi(x,PW[x].n,PW[x].d)).join('')}</div><div class="erow"><span class="ml">Mermi</span>${E.wp.map((x,i)=>mi(x,WP[x].n+' · '+wpDmg(x),WP[x].d,'×'+E.am[i])).join('')}</div></button>`}).join('')}</div><p class="sub hint2">Ne işe yaradığını görmek için simgelere uzun bas.</p></div>`);
   tipBind($('#ov .grid4'));$('#dback').onclick=()=>{audio();goMenu()};
   if(mine)document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{if(!b.disabled)send({t:'el',p:act,el:b.dataset.e})});return}
  if(ph==='shop'){
@@ -1807,7 +1825,7 @@ let introKey='';
 function intro(d){const el=$('#intro');if(!d||d.phase!=='play'||!d.el[0]){el.classList.remove('on');return}
  const key=d.round+'|'+d.map+'|'+d.el.join();if(introKey===key)return;introKey=key;
  const M=MAPS[d.map],col=s=>{const E=EL[d.el[s]],R=REACT[reactKey(d.el[s],M.el)];return`<div class="mcol" style="--c:${E.c}"><h4 style="color:${E.c}">${ico('el_'+d.el[s])} ${esc(d.names[s])} · ${E.n}</h4><div class="mrow" style="color:${R.c}">${ico(R.i)} <span>${esc(R.n)}</span></div><div style="font-size:13.5px;color:#d6d0c6">${esc(R.d)}</div></div>`};
- el.innerHTML=`<div class="card" style="max-width:720px"><h2 style="color:${M.rim}">Raund ${d.round}: ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} Orta sahadaki <b style="color:${EL[M.el].c}">${EL[M.el].n} çekirdeklerinden</b> mermini geçirirsen şu tepkimeyi yaparsın:</p><div class="ic2">${col(0)}${col(1)}</div><div class="btns"><button class="btn pri" id="ingo">Başla</button></div></div>`;
+ el.innerHTML=`<div class="card" style="max-width:720px"><h2 style="color:${M.rim}">Raund ${d.round}: ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} Orta sahadaki <b style="color:${EL[M.el].c}">${EL[M.el].n} çekirdeklerinden</b> mermini geçirirsen şu tepkimeyi yaparsın:</p><div class="ic2">${col(0)}${col(1)}</div>${d.fs!=null?`<p class="sub" style="margin:6px 0 0">${ico('fire')} <b>${esc(d.names[d.fs])}</b> ilk atar · <b>${esc(d.names[1-d.fs])}</b> ikinci atar, kalesi <b style="color:#8dffa9">+${CFG.second.hp} can</b> ile başlar.</p>`:''}<div class="btns"><button class="btn pri" id="ingo">Başla</button></div></div>`;
  el.classList.add('on');const close=()=>el.classList.remove('on');$('#ingo').onclick=close;clearTimeout(intro.t);intro.t=setTimeout(close,12000)}
 function ui(){const d=D();
  if(inBattle()!==lastBattle){lastBattle=inBattle();resize()}
