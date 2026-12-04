@@ -208,7 +208,7 @@ Kurallar ve ekonomi oturduktan sonra yap.
 - `ilk_oyuncu.py` ve testler geçiyor.
 - Faik'e nişan alırken çekilmiş 2 görüntü göster.
 
-## Aşama 6: Öğretici ve "ilk kez" balonları
+## [TAMAM] Aşama 6: Öğretici ve "ilk kez" balonları
 
 Bugünkü sorunlar:
 - Sapan gibi "geri çek" anlatılmıyor.

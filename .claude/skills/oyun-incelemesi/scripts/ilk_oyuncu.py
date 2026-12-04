@@ -63,10 +63,10 @@ class Run:
         if not ok: return
         if await s.tap('[data-tez]'): await s.tap('#pop [data-k="fix"]:not([disabled])'); await pg.wait_for_timeout(300)
 
-    async def use_power(s):
+    async def use_power(s, always=False):
         # yeni oyuncu da öğreticide öğrendiği gibi ara sıra hedef gerektirmeyen bir güç kullanır (KULLAN)
         pg = s.pg
-        if random.random() > .6: return
+        if not always and random.random() > .6: return
         ids = [i for i in ['curtain', 'frost', 'rain', 'quake', 'magnet', 'airshield'] if await s.has(f'[data-pw="{i}"]:not([disabled])')]
         if not ids: return
         await pg.locator(f'[data-pw="{random.choice(ids)}"]').first.click(); await pg.wait_for_timeout(200)
@@ -85,27 +85,50 @@ class Run:
         await pg.mouse.up(); await pg.wait_for_timeout(120); await s.tap(SEL['fire'])
 
 
+async def train_extras(r):
+    # antrenmanın 3. turunda koçun söylediğini yapar: bir güç kullanır, tezgâhtan bir özel mermi alır
+    pg = r.pg
+    await r.use_power(always=True)
+    sp = pg.locator('#row [data-w]:not([data-w="boulder"]):not([disabled])')
+    if await sp.count():
+        await sp.first.click(); await pg.wait_for_timeout(150)
+        if await r.tap('[data-tez]'): await r.tap('#pop [data-k="ammo"]:not([disabled])'); await pg.wait_for_timeout(300)
+
+
 async def tutorial(r, rep):
-    pg = r.pg; t0 = time.time(); last = ''; steps = []
+    # Yeni öğretici: A) antrenman (kukla kale, 3 tur, kontrol listesi) -> B) öğretici maç -> C) mağaza -> "Artık hazırsın"
+    pg = r.pg; t0 = time.time(); last = ''; steps = []; stages = []; extras = False
     if not await r.tap(SEL['tut_menu']): rep['hatalar'].append('Öğretici düğmesi bulunamadı'); return
     await pg.wait_for_timeout(1200); await r.shot('ogretici_baslangic')
-    while time.time() - t0 < 240:
+    while time.time() - t0 < 600:
+        stg = await pg.evaluate("__kd.TUT.stage")
+        if not stages or stages[-1] != stg: stages.append(stg)
         if await r.tap(SEL['intro_go']): continue
         coach = (await pg.inner_text('#coach')) if await r.has('#coach.on') else ''
         if coach and coach != last: last = coach; steps.append(coach.split('\n')[0]); await r.shot('ogretici_adim')
         if await r.has(SEL['coach_done']): await r.shot('ogretici_son'); await r.tap(SEL['coach_done']); break
         st = await pg.evaluate(STATE_JS)
         if st is None and time.time() - t0 > 5: break
+        if st and st['ph'] == 'shop':
+            if not st['ready'][0] and await r.has(SEL['shop_ready']):
+                await r.shot('ogretici_magaza'); await r.tap(SEL['shop_up'].format(k='hp')); await r.tap(SEL['shop_ready'])
+            await pg.wait_for_timeout(400); continue
         if st and st['ph'] == 'play' and st['turn'] == 0 and not st['busy'] and await r.has(SEL['fire_on']):
             if await r.has(SEL['coach_next']) and 'ATEŞ' not in coach and 'Nişan' not in coach and 'Çekirdek' not in coach:
-                await r.tap(SEL['coach_next'])
-            else: await r.aim_fire(); await pg.wait_for_timeout(1500)
+                await r.tap(SEL['coach_next']); continue
+            if stg == 'A' and 'Tur 3' in coach and not extras: extras = True; await train_extras(r)
+            elif stg == 'B': await r.repair(); await r.use_power()
+            for _ in range(20):
+                if await r.has(SEL['fire_on']): break
+                await pg.wait_for_timeout(200)
+            await r.aim_fire(); await pg.wait_for_timeout(1500)
             continue
         if await r.has(SEL['coach_next']) and not (st and st['ph'] == 'play' and st['turn'] == 0): await r.tap(SEL['coach_next'])
         await pg.wait_for_timeout(300)
     else:
-        rep['hatalar'].append('TAKILDI: öğretici 240 sn içinde bitmedi'); await r.shot('TAKILDI_ogretici')
-    rep['ogretici'] = {'sure_sn': round(time.time() - t0), 'adimlar': steps}
+        rep['hatalar'].append('TAKILDI: öğretici 600 sn içinde bitmedi'); await r.shot('TAKILDI_ogretici')
+    chk = await pg.evaluate("JSON.stringify(__kd.TUT.c||{})")
+    rep['ogretici'] = {'sure_sn': round(time.time() - t0), 'asamalar': stages, 'kontrol_listesi': json.loads(chk), 'adimlar': steps}
 
 
 async def series(r, rep):
