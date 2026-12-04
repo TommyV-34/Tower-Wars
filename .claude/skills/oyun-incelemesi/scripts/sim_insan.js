@@ -23,7 +23,7 @@ function modelShot(S,p,M,rand,gauss){const k=K(),el=S.el[p],P=S.P[p];
   const sc=score(runSim(S,p,w,ang,pow,redir).ev,p,M.naive);if(!best||sc>best.sc)best={sc,ang,pow}}
  for(const da of(st?[-.02,0,.02]:[-.05,0,.05]))for(const dp of[-.035,0,.035]){if(!da&&!dp)continue;const ang=best.ang+da,pow=Math.min(1,Math.max(.05,best.pow+dp));
   const sc=score(runSim(S,p,w,ang,pow,redir).ev,p,M.naive);if(sc>best.sc)best={sc,ang,pow}}
- const nz=(M.noise??.1)*(1+Math.abs(S.wind))*(P.blind?1.8:P.z.watch<=0?1.3:1)*(P.shake?1.3:1);
+ const wm=k.hasR?(k.hasR(S,p,'compass')?k.CFG.rare.compass.mul:1):1,nz=(M.noise??.1)*(1+Math.abs(S.wind)*wm)*(P.blind?1.8:P.z.watch<=0?1.3:1)*(P.shake?1.3:1);
  return{w,redir,ang:best.ang+gauss()*nz,pow:Math.min(1,Math.max(.05,best.pow+gauss()*nz))}}
 function modelPower(S,p,M,rand){const k=K(),P=S.P[p],O=S.P[1-p],el=S.el[p],cores=S.cores.filter(c=>c.on);
  if(rand()>=(M.pw??.75)||P.frozen||S.powerUsed)return null;
@@ -37,7 +37,7 @@ function modelPower(S,p,M,rand){const k=K(),P=S.P[p],O=S.P[1-p],el=S.el[p],cores
 // play one whole turn for player p; returns new state. stats updated in st.
 function playTurn(S,p,M,rand,gauss,st){const k=K();
  // tezgâh: onarım (model.tez = true)
- if(M.tez&&S.gold[p]>=90&&S.P[p].castle<S.P[p].cmax*.5){const S2=k.apply(S,{t:'buy',p,item:'fix'});if(S2!==S){S=S2;st.buys[p]++}}
+ if(M.tez&&S.P[p].castle<S.P[p].cmax*.5){const S2=k.apply(S,{t:'buy',p,item:'fix'});if(S2!==S){S=S2;st.buys[p]++}}
  if(M.bot&&k.botPower&&p===1){const a=k.botPower(S);if(a&&(!k.valid||k.valid(S,a))&&Math.random()<(k.BOTL&&k.BOT?k.BOTL[k.BOT.lvl].pw:.7)){const S2=k.apply(S,a);if(S2!==S){S=S2;st.pw[p]++}}}
  else{const a=modelPower(S,p,M,rand);if(a){const S2=k.apply(S,a);if(S2!==S){S=S2;st.pw[p]++}}}
  let guard=0;
@@ -55,6 +55,7 @@ const newStats=()=>({shots:[0,0],hits:[0,0],react:[0,0],dmg:[0,0],pw:[0,0],buys:
 window.kdRound=function(elA,elB,seed,models,opts){const k=K();opts=opts||{};
  let S=k.newSeries(seed,['A','B']);S.map=opts.map||'kul';
  if(opts.up)for(const p of[0,1])if(opts.up[p])Object.assign(S.up[p],opts.up[p]);
+ if(opts.rare)for(const p of[0,1])if(opts.rare[p])Object.assign(S.rare[p],opts.rare[p]);
  S.first=seed%2;S.picker=S.first;const pick=[elA,elB];
  S=k.apply(S,{t:'el',p:S.picker,el:pick[S.picker]});S=k.apply(S,{t:'el',p:S.picker,el:pick[S.picker]});
  const firstShooter=S.turn,rand=lcg(seed*7+3),gauss=gaussOf(rand),st=newStats();let turns=0;
@@ -72,10 +73,10 @@ window.kdSeries=function(seed,models,opts){const k=K();opts=opts||{};const rand=
   if(S.phase==='mappick'){const p=S.loser;S=k.apply(S,{t:'map',p,map:models[p].map||['kul','buz','kanyon','firtina'][Math.floor(rand()*4)]});continue}
   if(S.phase==='shop'){if(r1loser==null)r1loser=S.loser;
    for(const p of[0,1]){if(S.ready[p])continue;
-    if(!(pol[p]==='biriktir'&&S.round===1)){for(let n=0;n<6;n++){const k2=prio.find(x=>k.apply(S,{t:'up',p,k:x})!==S);if(!k2)break;S=k.apply(S,{t:'up',p,k:k2})}}
+    if(!(pol[p]==='biriktir'&&S.round===1)){const pr=(opts.rares===false?[]:(S.offer?S.offer[p]:[])).concat(prio);for(let n=0;n<8;n++){const k2=pr.find(x=>k.apply(S,{t:'up',p,k:x})!==S);if(!k2)break;S=k.apply(S,{t:'up',p,k:k2});st.buys[p]++}}
     S=k.apply(S,{t:'ready',p})}continue}
   if(S.phase==='play'){turns++;S=playTurn(S,S.turn,models[S.turn],rand,gauss,st);continue}
   break}
  const winner=S.wins[0]>S.wins[1]?0:1;
- return{winner,rounds:S.round,turns,r1loser,st}};
+ return{winner,rounds:S.round,turns,r1loser,st,rare:S.rare}};
 })();

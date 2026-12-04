@@ -318,6 +318,19 @@ input.tx{border-radius:4px;border:1px solid var(--trim);background:linear-gradie
 .pips{display:flex;gap:5px}.pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--gold);display:inline-block}.pips i.on{background:var(--gold);box-shadow:0 0 6px var(--gold)}
 .ub{min-height:34px;padding:5px 10px;font-size:13px;color:var(--gold);width:100%}
 .ub .ic{width:14px;height:14px;vertical-align:-2px}
+.ugrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:700px){.ugrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ut.rare{--rc:#c99bff;position:relative;border-color:var(--rc);animation:rglow 2.6s ease-in-out infinite}
+.ut.rare .uic .ic{color:var(--rc);filter:drop-shadow(0 0 7px var(--rc))}
+.ut.rare.max{animation:none}
+.rtag{position:absolute;top:3px;right:4px;font:800 9px/1 Cinzel,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--rc)}
+@keyframes rglow{0%,100%{box-shadow:inset 0 0 14px -8px var(--rc),0 0 0 rgba(0,0,0,0)}50%{box-shadow:inset 0 0 22px -6px var(--rc),0 0 14px -4px var(--rc)}}
+@media (prefers-reduced-motion:reduce){.ut.rare{animation:none}}
+.rtag{font-size:11.5px;top:-8px;right:8px;background:#17120e;padding:1px 6px;border:1px solid var(--rc);border-radius:3px}
+.ugrid:has(.rare){margin-top:12px;row-gap:12px}
+.card.shop h2{margin-bottom:2px}
+@media (max-height:500px){.card.shop{padding:10px 14px}.card.shop h2{font-size:18px;margin:0}.card.shop>.sub{margin:0 0 2px;font-size:12px}.card.shop .shead h3{margin:2px 0;font-size:16px}.card.shop .shead .btn{min-height:44px;padding:4px 16px}
+ .card.shop .uic{display:none}.card.shop .ugrid{margin:4px 0 2px;gap:5px}.card.shop .ut{padding:5px 4px 4px;gap:1px}.card.shop .ut small{font-size:11.5px}.card.shop .ugrid{row-gap:11px;margin-top:8px}.card.shop .ut b{padding-top:2px}.card.shop #opst{margin:4px 0 0}}
 @media (max-height:500px){.card{padding:14px 16px}.card h1{font-size:30px}.card h2{font-size:21px}.crow{height:58px;margin:0 0 4px}.card.menu .sub{margin:0 0 .4em}.btn{min-height:38px;padding:7px 14px;font-size:14px}.btns{margin-top:8px;gap:7px}input.tx{min-height:38px;padding:7px 12px;font-size:15px}.lnk{margin-top:4px;padding:2px}.ugrid{gap:6px}.ut{padding:6px 4px;gap:2px}.uic .ic{width:22px;height:22px}.ut b{font-size:11.5px}.ut small{font-size:10.5px;min-height:0}.ub{min-height:30px;padding:3px 6px;font-size:12px}.hgrid{gap:6px;margin:8px 0}.ht{padding:7px}.ht .pic{width:32px;height:32px}.ht span{font-size:11.5px}.mapc{min-height:0;padding:10px}.mapc h3{margin-top:40px;font-size:17px}.mapc p{font-size:11px;margin:4px 0 6px}}
 .card .grid:has(.mapc){grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-height:500px){.mapc h3{margin-top:28px;font-size:15px}.mel{font-size:9.5px}.mel .ic{width:11px;height:11px}.mapc p{display:none}.rxs .rx{font-size:9.5px;padding:1px 5px}.rxs .rx .ic{width:10px;height:10px}.card.how2 .legend{display:none}.ht span{line-height:1.25}.ht b{font-size:13px}}
@@ -408,7 +421,7 @@ input.tx{min-height:44px}
 .shead h3{margin:6px 0}
 .shead .btn{margin:0}
 #opst{margin-top:8px}
-@media (max-height:500px){.ugrid{grid-template-columns:repeat(5,minmax(0,1fr))}.card .sub{margin-bottom:.4em}}
+@media (max-height:500px){.ugrid{grid-template-columns:repeat(4,minmax(0,1fr))}.card .sub{margin-bottom:.4em}}
 /* zone and panel taps get a balloon; menus readable sizes */
 .mi i{font-size:11px;padding:0 4px}
 .rx{font-size:12px}
@@ -460,8 +473,8 @@ body.port #stage{border-radius:0;box-shadow:none}
 // ================= AYARLAR (CFG) =================
 // Bütün denge sayıları burada. Oyun, bot ve simülasyon bu nesneden okur. Deneme: __kd.CFG.wp.magma.dmg=40
 const CFG={
- castle:{hp:200,upHp:50,zone:45},
- energy:{start:70,max:100,regen:20,regenBroken:10,upRegen:10},
+ castle:{hp:200,upHp:28,zone:45},
+ energy:{start:70,max:100,regen:20,regenBroken:10,upRegen:4},
  gold:{start:80,win:60,lose:120,dmgShare:.6,domeShare:.4},
  turnSec:30,
  wind:{acc:210,headwind:.9},
@@ -472,18 +485,23 @@ const CFG={
   seal:{cost:30},skystone:{cost:45,hp:25},quake:{cost:55,dmg:8},magnet:{cost:30,r:115},airshield:{cost:55,mul:.25,turns:0,pass:['fist','lance']},tailwind:{cost:30}},
  react:{needHit:['magma'],overWater:'one',magma:{dmg:5,turns:3},firestorm:.25,mud:.8,overFire:1.5,iceMelt:1.5},
  map:{kul:{wind:.8,splash:95},buz:{wind:.8,splash:68,bounce:.42},kanyon:{wind:.7,splash:68,pillarHp:60},firtina:{wind:.9,splash:68}},
- up:{hp:{c:120},ammo:{c:110},cost:{c:130,cut:.15},dmg:{c:150,add:.1},energy:{c:100}},
+ up:{hp:{c:120},ammo:{c:110,n:2},cost:{c:130,cut:.15,start:0},dmg:{c:130,add:.1},energy:{c:120}},
  tez:{ammo:{c:70},fix:{c:90,hp:25},juice:{c:60,en:30}},
+ // nadir teklifler: her raunt arası her oyuncuya havuzdan 2 tane (tek seviye). el: yalnız o elementle oynarken işler.
+ rare:{offers:2,treasure:{c:80,per:50,add:10,max:50},haggle:{c:90,cut:.25},armor:{c:90,zone:75},vanguard:{c:90,mul:2},resonance:{c:80,mul:1.3},
+  luck:{c:80},compass:{c:80,mul:.6},sig_fire:{c:130,el:'fire',burn:1},sig_water:{c:90,el:'water',max:80,hp:20},sig_earth:{c:90,el:'earth',n:2},sig_air:{c:80,el:'air'}},
  pu:{gold:40,repair:20,rage:1.5,shield:25,charge:30,backfire:12},
  // isabet alanları: görselden bağımsız sayılar. Kale dikdörtgeni sol kale içindir (sağdaki aynası). vis: merminin görünen yarıçapı.
  hit:{castle:{x0:28,x1:187,y0:530,y1:770},core:34,pup:30,vis:{boulder:20,lava:21,chunk:11,flare:22,magma:26,orb:21,spikes:14,tidal:28,spark:17,lance:20,fist:25,blade:21,tornado:27,bolt:20},visMul:1},
  second:{hp:8},
+ // geri dönüş: seride geride olan oyuncu (1. raundu kaybeden) sonraki raunda bu kadar ek kale canıyla başlar (Faik'e sorulacak)
+ comeback:{hp:40},
  dome:{overflow:1},
  bot:{kolay:{noise:.09,grid:6,pw:.45},orta:{noise:.05,grid:8,pw:.7},zor:{noise:.025,grid:10,pw:.85}}
 };
 const W=1600,H=900,G=900,DT=1/60;
 // Oyun sürümü: kural/aksiyon değişen her yayında bir artır. Çevrim içi iki taraf farklıysa maç başlamaz.
-const KD_VER=3;
+const KD_VER=4;
 const DEBUG=/[?&]debug=1/.test(location.search);
 const EL={
  fire:{n:'Ateş',c:'#ff6a2b',c2:'#ffb347',pw:['devour','curtain','crimson'],wp:['lava','flare','magma'],am:CFG.ammo.fire,d:'Saf hasar ve yanma · buz kubbesini 1,5 kat eritir'},
@@ -547,7 +565,14 @@ const PU={
  gold:{n:'Altın Kesesi',c:'#ffd257',w:2},crate:{n:'Cephane Sandığı',c:'#d8a05a',w:2},repair:{n:'Onarım Işığı',c:'#7dffb0',w:1.5},
  rage:{n:'Öfke Rünü',c:'#ff5a5a',w:1.5},shield:{n:'Kalkan Rünü',c:'#9fb8ff',w:1.5},charge:{n:'Element Yükü',c:'#c99bff',w:1.5},mystery:{n:'Gizemli Küre',c:'#ffffff',w:2}
 };
-const UPG={hp:{n:'Sur Güçlendirme',d:'Kale canı +50'},ammo:{n:'Geniş Cephanelik',d:'Her özel mermiden +1'},cost:{n:'Odak Taşı',d:'Güç maliyetleri −%15'},dmg:{n:'Keskin Mancınık',d:'Tüm hasar +%10'},energy:{n:'Ruh Kaynağı',d:'Her tur +10 ekstra güç'}};
+const UPG={hp:{n:'Sur Güçlendirme',d:'Kale canı +28'},ammo:{n:'Geniş Cephanelik',d:'Her özel mermiden +2'},cost:{n:'Odak Taşı',d:'Güç maliyetleri −%15'},dmg:{n:'Keskin Mancınık',d:'Tüm hasar +%10'},energy:{n:'Ruh Kaynağı',d:'Her tur +4 ekstra güç'}};
+const RARE={treasure:{n:'Hazine Sandığı',i:'gold',d:'Raunt sonunda cebindeki her 50 altın için +10 (en fazla +50)'},haggle:{n:'Pazarlıkçı',i:'free',d:'Tezgâh fiyatları −%25'},
+ armor:{n:'Taş Zırh',i:'castle',d:'Zayıf noktaların canı 45 yerine 75'},vanguard:{n:'Öncü Darbe',i:'rage',d:'Raundun ilk atışı iki kat hasar'},
+ resonance:{n:'Rezonans',i:'gem',d:'Çekirdek yakalama alanı +%30'},luck:{n:'Şans Tılsımı',i:'mystery',d:'Gizemli Küre’den kötü sonuç çıkmaz'},
+ compass:{n:'Fırtına Pusulası',i:'headwind',d:'Rüzgâr mermine %40 daha az etki eder'},
+ sig_fire:{n:'Kor Mührü',i:'burn',d:'Yalnız Ateş: yanmalar 1 tur uzun sürer'},sig_water:{n:'Derin Buz',i:'shield',d:'Yalnız Su: Buz Kubbesi +20 can, üst sınırı 60 yerine 80'},
+ sig_earth:{n:'Çifte Siper',i:'skystone',d:'Yalnız Toprak: aynı anda 2 Kaya Siperi'},sig_air:{n:'Durgun Göz',i:'tailwind',d:'Yalnız Hava: Rüzgâr Hâkimi kendi sonraki turunda da rüzgârı dindirir'}};
+for(const k in RARE)Object.defineProperty(RARE[k],'c',{get(){return CFG.rare[k].c},set(v){CFG.rare[k].c=v},enumerable:true});
 const TEZ={ammo:{n:'Özel mermi',d:'Seçili özel mermiden +1'},fix:{n:'Onarım',d:'Kaleye +25 can'},juice:{n:'Güç iksiri',d:'+30 güç'}};
 for(const k in UPG)Object.defineProperty(UPG[k],'c',{get(){return CFG.up[k].c},set(v){CFG.up[k].c=v},enumerable:true});
 for(const k in TEZ)Object.defineProperty(TEZ[k],'c',{get(){return CFG.tez[k].c},set(v){CFG.tez[k].c=v},enumerable:true});
@@ -664,23 +689,30 @@ function clampSky(p,x,y){const dx=clamp(p?W-x:x,SKY_ZONE.min,SKY_ZONE.max);retur
 // ================= RULES (deterministic reducer) =================
 function blankUp(){return{hp:0,ammo:0,cost:0,dmg:0,energy:0}}
 function newSeries(seed,names){
- const S={rs:seed>>>0,uid:0,fi:0,feed:[],names,round:1,wins:[0,0],gold:[CFG.gold.start,CFG.gold.start],up:[blankUp(),blankUp()],phase:'draft',loser:null,rw:null,map:null,el:[null,null],picker:0,first:0,P:null,pups:[],obs:[],cores:[],wind:0,turn:0,turnNo:0,shotsLeft:1,powerUsed:false,ready:[false,false]};
+ const S={rs:seed>>>0,uid:0,fi:0,feed:[],names,round:1,wins:[0,0],gold:[CFG.gold.start,CFG.gold.start],up:[blankUp(),blankUp()],rare:[{},{}],offer:[[],[]],phase:'draft',loser:null,rw:null,map:null,el:[null,null],picker:0,first:0,P:null,pups:[],obs:[],cores:[],wind:0,turn:0,turnNo:0,shotsLeft:1,powerUsed:false,ready:[false,false]};
  S.first=rnd(S)<.5?0:1;S.picker=S.first;S.map=MAPK[Math.floor(rnd(S)*4)];
  feed(S,'Yazı-tura: '+names[S.first]+' elementi önce seçer');return S}
+// nadir öğe sahipliği; element imzaları yalnız o elementle oynarken işler
+function hasR(S,p,k){if(!S.rare||!S.rare[p]||!S.rare[p][k])return false;const e=CFG.rare[k].el;return!e||S.el[p]===e}
+const zmax=(S,p)=>hasR(S,p,'armor')?CFG.rare.armor.zone:ZMAX;
+const tezC=(S,p,k)=>Math.round(TEZ[k].c*(hasR(S,p,'haggle')?1-CFG.rare.haggle.cut:1));
+function makeOffers(S){S.offer=[[],[]];for(const p of[0,1]){const pool=Object.keys(RARE).filter(k=>!S.rare[p][k]&&(!CFG.rare[k].el||CFG.rare[k].el===S.el[p]));
+  for(let i=0;i<CFG.rare.offers&&pool.length;i++)S.offer[p].push(pool.splice(Math.floor(rnd(S)*pool.length),1)[0])}}
 function feed(S,t){S.feed.push({i:++S.fi,t});if(S.feed.length>8)S.feed.shift()}
 function initP(S,p){const e=EL[S.el[p]],u=S.up[p];const ammo={};
- e.wp.forEach((w,i)=>ammo[w]=Math.max(0,e.am[i]+u.ammo));
+ e.wp.forEach((w,i)=>ammo[w]=Math.max(0,e.am[i]+u.ammo*(CFG.up.ammo.n||1)));
  const cm=CFG.castle.hp+u.hp*CFG.castle.upHp;
- return{castle:cm,cmax:cm,z:{watch:ZMAX,core:ZMAX,vault:ZMAX},energy:CFG.energy.start,ammo,heals:[],zburn:[],noHeal:0,dome:null,windWall:false,curtain:0,
+ return{castle:cm,cmax:cm,z:{watch:zmax(S,p),core:zmax(S,p),vault:zmax(S,p)},zm:zmax(S,p),energy:CFG.energy.start+(S.up[p].cost?CFG.up.cost.start*S.up[p].cost:0),van:hasR(S,p,'vanguard'),ammo,heals:[],zburn:[],noHeal:0,dome:null,windWall:false,curtain:0,
   rage:0,curse:false,double:false,freePower:false,headwind:false,devour:false,magnet:false,blind:0,mud:0,frozen:0,sand:0,shake:0}}
 function placeCore(S,c){for(let t=0;t<20;t++){const x=Math.round(CORE_BOX.x0+rnd(S)*(CORE_BOX.x1-CORE_BOX.x0)),y=Math.round(CORE_BOX.y0+rnd(S)*(CORE_BOX.y1-CORE_BOX.y0));
   if(S.cores.some(o=>o!==c&&o.on&&Math.hypot(o.x-x,o.y-y)<170))continue;if(S.pups.some(u=>Math.hypot(u.x-x,u.y-y)<90))continue;if(S.obs.some(o=>rectDist(x,y,obsRect(o))<50))continue;
   c.x=x;c.y=y;break}c.on=true;c.rs=0;c.seal=null}
 function startRound(S){
- S.P=[initP(S,0),initP(S,1)];S.obs=[];S.pups=[];S.cores=[];S.windLock=null;
+ S.P=[initP(S,0),initP(S,1)];S.obs=[];S.pups=[];S.cores=[];S.windLock=null;S.calm=null;S.cb=null;
  if(S.map==='kanyon'){S.obs.push({id:++S.uid,k:'pillar',x:700,h:190,hp:CFG.map.kanyon.pillarHp});S.obs.push({id:++S.uid,k:'pillar',x:905,h:150,hp:CFG.map.kanyon.pillarHp})}
  for(let i=0;i<2;i++){const c={id:++S.uid,x:800,y:400,on:true,rs:0,seal:null};S.cores.push(c);placeCore(S,c)}
  spawnPups(S,2);S.phase='play';S.turn=S.round>1&&S.loser!=null?S.loser:1-S.first;S.fs=S.turn;S.turnNo=0;feed(S,'Raund '+S.round+' — '+MAPS[S.map].n);
+ if(S.round>1&&S.loser!=null&&CFG.comeback.hp>0&&S.wins[S.loser]<S.wins[1-S.loser]){const L=S.P[S.loser],cb=CFG.comeback.hp;S.cb=S.loser;L.castle+=cb;L.cmax+=cb;feed(S,S.names[S.loser]+' geri dönüş: kale +'+cb+' can')}
  const sec=1-S.turn,sh=CFG.second.hp;if(sh>0){S.P[sec].castle+=sh;S.P[sec].cmax+=sh;feed(S,S.names[sec]+' ikinci atıyor: kale +'+sh+' can')}
  startTurn(S)}
 function spawnPups(S,n){
@@ -694,9 +726,10 @@ function spawnPups(S,n){
    let r=rnd(S)*tot,type=keys[0];for(const k of keys){r-=PU[k].w;if(r<=0){type=k;break}}
    S.pups.push({id:++S.uid,type,x,y});break}}}
 function costOf(S,p,id){const P=S.P[p];if(P.freePower)return 0;return Math.round(PW[id].cost*(1-CFG.up.cost.cut*S.up[p].cost))}
+const burnT=(S,p,t)=>t+(hasR(S,p,'sig_fire')?CFG.rare.sig_fire.burn:0);
 const dmgMul=(S,p)=>1+CFG.up.dmg.add*S.up[p].dmg;
 function heal(S,p,a){const P=S.P[p];if(P.castle<=0||P.noHeal>0)return;P.castle=Math.min(P.cmax,P.castle+Math.round(a))}
-function addDome(S,p,hp,k){const P=S.P[p];if(P.dome){P.dome.hp=Math.min(P.dome.hp+hp,CFG.pw.frost.max);P.dome.max=Math.max(P.dome.max,P.dome.hp)}else P.dome={hp,max:hp,k}}
+function addDome(S,p,hp,k){const P=S.P[p];if(P.dome){P.dome.hp=Math.min(P.dome.hp+hp,hasR(S,p,'sig_water')?CFG.rare.sig_water.max:CFG.pw.frost.max);P.dome.max=Math.max(P.dome.max,P.dome.hp)}else P.dome={hp,max:hp,k}}
 function domeHit(S,from,s,d){const T=S.P[s];if(!T.dome||d<=0)return d;const a=Math.min(T.dome.hp,Math.round(d));T.dome.hp-=a;if(from!=null&&from!==s)S.gold[from]+=Math.round(a*CFG.gold.domeShare);
  if(T.dome.hp<=0){T.dome=null;feed(S,S.names[s]+': kalkan kırıldı!')}return d-a}
 // damage to the castle, landing on one weak point (zone)
@@ -718,7 +751,7 @@ function applyPickup(S,p,type,m){const P=S.P[p],nm=S.names[p];
  else if(type==='shield'){addDome(S,p,U.shield*m,'rune');feed(S,nm+': Kalkan Rünü (+'+U.shield*m+' kalkan)')}
  else if(type==='charge'){P.energy=Math.min(CFG.energy.max,P.energy+U.charge*m);feed(S,nm+': +'+U.charge*m+' güç')}
  else if(type==='mystery'){for(let i=0;i<m;i++){
-  if(rnd(S)<.5){if(rnd(S)<.5){P.double=true;feed(S,nm+' gizemli küre: ÇİFT ATIŞ!')}else{P.freePower=true;feed(S,nm+' gizemli küre: sıradaki güç bedava!')}}
+  if(rnd(S)<.5||hasR(S,p,'luck')){if(rnd(S)<.5){P.double=true;feed(S,nm+' gizemli küre: ÇİFT ATIŞ!')}else{P.freePower=true;feed(S,nm+' gizemli küre: sıradaki güç bedava!')}}
   else{const k=Math.floor(rnd(S)*3);
    if(k===0){P.curse=true;feed(S,nm+' gizemli küre: Lanet! Sonraki atış yarı hasar')}
    else if(k===1){P.headwind=true;feed(S,nm+' gizemli küre: Ters rüzgâr geliyor')}
@@ -727,12 +760,13 @@ function startTurn(S){
  const p=S.turn,P=S.P[p];S.turnNo++;
  const EN=CFG.energy;P.energy=Math.min(EN.max,P.energy+(P.z.core>0?EN.regen:EN.regenBroken)+S.up[p].energy*EN.upRegen);
  P.zburn=P.zburn.filter(b=>{damage(S,null,p,b.z,b.a,{noDome:true});return--b.t>0});
- P.heals=P.heals.filter(h=>{heal(S,p,h.a);if(h.z&&P.noHeal<=0)for(const z of ZONES)P.z[z]=Math.min(ZMAX,P.z[z]+h.z);return--h.t>0});
+ P.heals=P.heals.filter(h=>{heal(S,p,h.a);if(h.z&&P.noHeal<=0)for(const z of ZONES)P.z[z]=Math.min(zmax(S,p),P.z[z]+h.z);return--h.t>0});
  if(P.noHeal>0)P.noHeal--;
  for(const c of S.cores)if(!c.on&&--c.rs<=0)placeCore(S,c);
  const wm=MAPS[S.map].wind,against=(p===0?-1:1)*Math.max(1,wm);S.wind=Math.round((rnd(S)*2-1)*wm*100)/100;
  if(P.headwind){S.wind=against*CFG.wind.headwind;P.headwind=false}
  if(S.windLock&&S.windLock.p===p){S.wind=S.windLock.v;S.windLock=null}
+ if(S.calm&&S.calm.p===p){S.wind=0;S.calm=null;feed(S,'Durgun göz: rüzgâr dingin')}
  if(P.sand){S.wind=against;feed(S,'Kum fırtınası '+S.names[p]+'\'e karşı esiyor')}
  S.powerUsed=false;S.shotsLeft=P.double?2:1;P.double=false;
  checkRoundEnd(S,p)}
@@ -745,7 +779,8 @@ function endTurn(S){const p=S.turn,P=S.P[p],O=S.P[1-p];
 function checkRoundEnd(S,acting){
  if(S.phase!=='play')return true;const d0=S.P[0].castle<=0,d1=S.P[1].castle<=0;if(!d0&&!d1)return false;
  const w=d0&&d1?acting:(d0?1:0),l=1-w;S.wins[w]++;S.rw=w;S.loser=l;S.gold[l]+=CFG.gold.lose;S.gold[w]+=CFG.gold.win;
- feed(S,S.names[w]+' raundu kazandı!');S.phase=S.wins[w]>=2?'over':'shop';S.ready=[false,false];return true}
+ for(const q of[0,1])if(S.rare&&S.rare[q].treasure){const T=CFG.rare.treasure,b=Math.min(T.max,Math.floor(S.gold[q]/T.per)*T.add);if(b>0){S.gold[q]+=b;feed(S,S.names[q]+': Hazine Sandığı +'+b+' altın')}}
+ feed(S,S.names[w]+' raundu kazandı!');S.phase=S.wins[w]>=2?'over':'shop';S.ready=[false,false];if(S.phase==='shop')makeOffers(S);return true}
 function actorOf(S){if(S.phase==='draft')return S.picker;if(S.phase==='mapchoice'||S.phase==='mappick')return S.loser;if(S.phase==='play')return S.turn;return-1}
 const activeCore=(S,id)=>S.cores.find(c=>c.id===id&&c.on);
 function valid(S,a){
@@ -763,10 +798,10 @@ function valid(S,a){
   if((a.id==='skystone'||a.id==='current')&&!(isFinite(a.x)&&isFinite(a.y)))return false;
   if(a.id==='tailwind'&&!isFinite(a.v))return false;if(a.id==='crimson'&&!ZONES.includes(a.zone))return false;
   return P.energy>=costOf(S,a.p,a.id)}
- if(a.t==='buy'){const it=TEZ[a.item];if(!it||S.gold[a.p]<it.c)return false;if(a.item==='ammo')return P.z.vault>0&&P.ammo[a.w]!=null;return true}
+ if(a.t==='buy'){const it=TEZ[a.item];if(!it||S.gold[a.p]<tezC(S,a.p,a.item))return false;if(a.item==='ammo')return P.z.vault>0&&P.ammo[a.w]!=null;return true}
  if(a.t==='shot')return S.shotsLeft>0&&(a.w==='boulder'||(P.ammo[a.w]>0))&&Array.isArray(a.out);
  if(a.t==='timeout')return true;return false}
-const shotMul=(S,p)=>{const P=S.P[p];return dmgMul(S,p)*(P.devour?CFG.pw.devour.mul:1)*(P.rage||1)*(P.curse?.5:1)};
+const shotMul=(S,p)=>{const P=S.P[p];return dmgMul(S,p)*(P.devour?CFG.pw.devour.mul:1)*(P.rage||1)*(P.curse?.5:1)*(P.van?CFG.rare.vanguard.mul:1)};
 function stripOne(S,s){const T=S.P[s];
  if(T.windWall){T.windWall=false;feed(S,S.names[s]+': rüzgâr duvarı söküldü');return}
  if(T.dome){T.dome=null;feed(S,S.names[s]+': kalkan söküldü');return}
@@ -775,14 +810,14 @@ function stripOne(S,s){const T=S.P[s];
 function stripDef(S,s){const T=S.P[s];if(T.dome||T.windWall||T.curtain||S.obs.some(b=>b.k==='sky'&&b.o===s))feed(S,S.names[s]+': savunmalar söküldü');T.dome=null;T.windWall=false;T.curtain=0;S.obs=S.obs.filter(b=>!(b.k==='sky'&&b.o===s))}
 function applyReaction(S,p,e,mul){const s=e.s,T=S.P[s];if(!T)return;const R=REACT[e.r];if(!R)return;if(!e.hit&&CFG.react.needHit.includes(e.r))return;feed(S,'✦ '+R.n+'!');
  if(e.r==='steam')T.blind=1;
- else if(e.r==='magma'){const M=CFG.react.magma;T.zburn.push({z:e.zone||'core',a:M.dmg,t:M.turns});T.noHeal=Math.max(T.noHeal,M.turns)}
+ else if(e.r==='magma'){const M=CFG.react.magma;T.zburn.push({z:e.zone||'core',a:M.dmg,t:burnT(S,p,M.turns)});T.noHeal=Math.max(T.noHeal,burnT(S,p,M.turns))}
  else if(e.r==='firestorm'){if(e.hit)for(const z of ZONES)if(z!==e.zone)damage(S,p,s,z,(+e.d||0)*mul*CFG.react.firestorm,{noDome:true})}
  else if(e.r==='mud')T.mud=1;
  else if(e.r==='freeze')T.frozen=1;
  else if(e.r==='sand')T.sand=1;
  else if(e.r==='over_water'){if(CFG.react.overWater==='one')stripOne(S,s);else stripDef(S,s)}}
 function applyEvents(S,p,out){const P=S.P[p];if(!Array.isArray(out))return;
-  const mul=shotMul(S,p);P.rage=0;P.curse=false;P.devour=false;
+  const mul=shotMul(S,p);P.rage=0;P.curse=false;P.devour=false;P.van=false;
   let stolen=false;
   for(const e of out){
    if(e.k==='hit'||e.k==='splash'||e.k==='flare'){
@@ -791,7 +826,7 @@ function applyEvents(S,p,out){const P=S.P[p];if(!Array.isArray(out))return;
     const done=damage(S,p,e.s,zone,d,{noDome:true});
     if(e.tidal&&zone&&T.z[zone]>0){T.z[zone]=Math.max(0,T.z[zone]-Math.round(CFG.wp.tidal.tidal*mul))}
     if(e.s!==p&&vaultAlive&&!stolen&&done>0){stolen=true;stealAmmo(S,e.s)}
-    if(e.burn&&e.s!==p&&done>0)T.zburn.push({z:zone||'core',a:CFG.wp.magma.burn,t:CFG.wp.magma.burnT});
+    if(e.burn&&e.s!==p&&done>0)T.zburn.push({z:zone||'core',a:CFG.wp.magma.burn,t:burnT(S,p,CFG.wp.magma.burnT)});
     if(e.strip&&e.s!==p)stripDef(S,e.s);
    }else if(e.k==='dome'){const T=S.P[e.s];if(T){const mf=S.el[p]==='fire'&&T.dome&&T.dome.k==='ice'?CFG.react.iceMelt:1,left=domeHit(S,p,e.s,(+e.d||0)*mul*mf);
      if(e.of&&left>0&&CFG.dome.overflow&&e.s!==p)damage(S,p,e.s,null,left/mf*CFG.dome.overflow,{noDome:true})}}
@@ -811,25 +846,26 @@ function apply(S0,a){
  if(a.t==='mapchoice'){if(a.c==='map'){S.phase='mappick'}else{S.map=MAPK[Math.floor(rnd(S)*4)];S.picker=p;S.first=p;S.phase='draft';feed(S,S.names[p]+' elementi önce seçecek. Harita: '+MAPS[S.map].n)}return S}
  if(a.t==='map'){S.map=a.map;S.picker=1-p;S.first=1-p;S.phase='draft';feed(S,S.names[p]+' haritayı seçti: '+MAPS[a.map].n);return S}
  if(a.t==='el'){S.el[p]=a.el;feed(S,S.names[p]+': '+EL[a.el].n);if(!S.el[1-p])S.picker=1-p;else startRound(S);return S}
- if(a.t==='up'){const u=UPG[a.k];if(u&&S.gold[p]>=u.c&&S.up[p][a.k]<2){S.gold[p]-=u.c;S.up[p][a.k]++}return S}
+ if(a.t==='up'){const u=UPG[a.k];if(u&&S.gold[p]>=u.c&&S.up[p][a.k]<2){S.gold[p]-=u.c;S.up[p][a.k]++}
+  else if(RARE[a.k]&&S.offer&&S.offer[p].includes(a.k)&&!S.rare[p][a.k]&&S.gold[p]>=RARE[a.k].c){S.gold[p]-=RARE[a.k].c;S.rare[p][a.k]=1;feed(S,S.names[p]+': '+RARE[a.k].n)}return S}
  if(a.t==='ready'){S.ready[p]=true;if(S.ready[0]&&S.ready[1]){S.round++;S.el=[null,null];S.phase='mapchoice'}return S}
  const P=S.P[p],o=1-p,O=S.P[o],nm=S.names[p];
  if(a.t==='timeout'){feed(S,nm+' süreyi kaçırdı');S.shotsLeft=0;endTurn(S);return S}
- if(a.t==='buy'){const it=TEZ[a.item];S.gold[p]-=it.c;if(a.item==='ammo')P.ammo[a.w]++;if(a.item==='fix')heal(S,p,CFG.tez.fix.hp);if(a.item==='juice')P.energy=Math.min(CFG.energy.max,P.energy+CFG.tez.juice.en);feed(S,nm+' tezgâhtan aldı: '+it.n);return S}
+ if(a.t==='buy'){const it=TEZ[a.item];S.gold[p]-=tezC(S,p,a.item);if(a.item==='ammo')P.ammo[a.w]++;if(a.item==='fix')heal(S,p,CFG.tez.fix.hp);if(a.item==='juice')P.energy=Math.min(CFG.energy.max,P.energy+CFG.tez.juice.en);feed(S,nm+' tezgâhtan aldı: '+it.n);return S}
  if(a.t==='power'){
   P.energy-=costOf(S,p,a.id);P.freePower=false;S.powerUsed=true;const id=a.id;feed(S,nm+': '+PW[id].n);
   if(id==='devour'){const c=activeCore(S,a.cid);c.on=false;c.rs=2;c.seal=null;P.devour=true}
   if(id==='curtain')P.curtain=CFG.pw.curtain.turns;
-  if(id==='crimson')O.zburn.push({z:a.zone,a:CFG.pw.crimson.dmg,t:CFG.pw.crimson.turns});
+  if(id==='crimson')O.zburn.push({z:a.zone,a:CFG.pw.crimson.dmg,t:burnT(S,p,CFG.pw.crimson.turns)});
   if(id==='current'){const c=activeCore(S,a.cid),q=clampCore(+a.x,+a.y);c.x=q.x;c.y=q.y}
-  if(id==='frost')addDome(S,p,CFG.pw.frost.hp,'ice');
+  if(id==='frost')addDome(S,p,CFG.pw.frost.hp+(hasR(S,p,'sig_water')?CFG.rare.sig_water.hp:0),'ice');
   if(id==='rain'){const R=CFG.pw.rain;P.heals.push({a:R.hp,t:R.turns,z:R.zone})}
   if(id==='seal'){const c=activeCore(S,a.cid);c.seal={by:p,until:S.turnNo+1}}
-  if(id==='skystone'){const q=clampSky(p,+a.x,+a.y);S.obs=S.obs.filter(b=>!(b.k==='sky'&&b.o===p));S.obs.push({id:++S.uid,k:'sky',o:p,hp:CFG.pw.skystone.hp,x:q.x,y:q.y})}
+  if(id==='skystone'){const q=clampSky(p,+a.x,+a.y);const mine=S.obs.filter(b=>b.k==='sky'&&b.o===p),lim=hasR(S,p,'sig_earth')?CFG.rare.sig_earth.n:1;if(mine.length>=lim){const old=mine[0];S.obs=S.obs.filter(b=>b!==old)}S.obs.push({id:++S.uid,k:'sky',o:p,hp:CFG.pw.skystone.hp,x:q.x,y:q.y})}
   if(id==='quake'){for(const z of ZONES)damage(S,p,o,z,CFG.pw.quake.dmg*dmgMul(S,p),{noDome:true});O.shake=1}
   if(id==='magnet')P.magnet=true;
   if(id==='airshield'){P.windWall=true;P.wwT=CFG.pw.airshield.turns||0}
-  if(id==='tailwind'){const v=Math.round(clamp(+a.v,-1,1)*Math.max(1,MAPS[S.map].wind)*100)/100;S.wind=0;S.windLock={p:o,v}}
+  if(id==='tailwind'){const v=Math.round(clamp(+a.v,-1,1)*Math.max(1,MAPS[S.map].wind)*100)/100;S.wind=0;S.windLock={p:o,v};if(hasR(S,p,'sig_air'))S.calm={p}}
   checkRoundEnd(S,p);
   return S}
  if(a.t==='shot'){
@@ -846,7 +882,7 @@ function makeSim(S,p,w,ang,pow,redir){
  const wd=WP[w],L=launchPt(p),P=S.P[p],sp=(380+pow*1020)*(P.mud?Math.sqrt(CFG.react.mud):1),o=1-p;
  const melt=(s)=>S.el[p]==='fire'&&S.P[s].dome&&S.P[s].dome.k==='ice'?CFG.react.iceMelt:1;
  const sim={S,p,w,step:0,ps:[],ev:[],fx:[],hit:new Set(),cored:new Set(),obsHp:{},wall:false,reacted:false,mul:shotMul(S,p),melt:[melt(0),melt(1)],dome:[S.P[0].dome?S.P[0].dome.hp:0,S.P[1].dome?S.P[1].dome.hp:0],redir:redir||null,done:false,
-  rkey:(k=>CFG.react.off===1||(CFG.react.off&&CFG.react.off.includes&&CFG.react.off.includes(k))?null:k)(reactKey(S.el[p],mapEl(S))),magR:P.magnet?CFG.pw.magnet.r:0};
+  rkey:(k=>CFG.react.off===1||(CFG.react.off&&CFG.react.off.includes&&CFG.react.off.includes(k))?null:k)(reactKey(S.el[p],mapEl(S))),magR:P.magnet?CFG.pw.magnet.r:0,coreR:hitCore()*(hasR(S,p,'resonance')?CFG.rare.resonance.mul:1),windMul:hasR(S,p,'compass')?CFG.rare.compass.mul:1};
  S.obs.forEach(ob=>sim.obsHp[ob.id]=ob.hp);
  const angs=wd.multi?[ang+.07,ang,ang-.07]:[ang];
  for(const a of angs){const v=wd.straight?Math.max(sp,760):sp;
@@ -863,7 +899,7 @@ function simStep(sim){
  for(const pr of sim.ps){if(!pr.live)continue;pr.age++;
   if(pr.redirect&&sim.redir&&sim.redir[0]===sim.step){const dx=sim.redir[1]-pr.x,dy=sim.redir[2]-pr.y,l=Math.hypot(dx,dy)||1,v=950;pr.vx=dx/l*v;pr.vy=dy/l*v;pr.grav=false;pr.wind=false;pr.redirect=null;sim.fx.push({k:'zap',x:pr.x,y:pr.y})}
   const pvy=pr.vy;
-  if(pr.wind)pr.vx+=S.wind*CFG.wind.acc*windLayer(pr.y)*DT;if(pr.grav)pr.vy+=G*DT;
+  if(pr.wind)pr.vx+=S.wind*CFG.wind.acc*windLayer(pr.y)*sim.windMul*DT;if(pr.grav)pr.vy+=G*DT;
   pr.x+=pr.vx*DT;pr.y+=pr.vy*DT;
   if(pr.split==='apex'&&pvy<0&&pr.vy>=0){pr.live=false;sim.fx.push({k:'split',x:pr.x,y:pr.y});
    for(const dv of[-120,0,120])add.push(Object.assign({},pr,{vx:pr.vx+dv,split:null,live:true,r:8,hr:pr.hr*.8}));continue}
@@ -874,7 +910,7 @@ function simStep(sim){
   // element cores (pass through, one per projectile)
   if(!pr.react&&!pr.reflected&&pr.w!=='chunk'){for(const c of S.cores){if(!c.on||sim.cored.has(c.id))continue;
    if(c.seal&&c.seal.by!==p&&S.turnNo<=c.seal.until)continue;
-   if(Math.hypot(c.x-pr.x,c.y-pr.y)<hitCore()+(pr.hr||pr.r)+sim.magR){fuse(sim,pr,c);break}}}
+   if(Math.hypot(c.x-pr.x,c.y-pr.y)<sim.coreR+(pr.hr||pr.r)+sim.magR){fuse(sim,pr,c);break}}}
   // obstacles: the defender's own ones and neutral ones block
   let stop=false;
   if(!pr.ghost)for(const ob of S.obs){if(sim.obsHp[ob.id]<=0)continue;if(ob.k==='sky'&&ob.o!==t)continue;
@@ -1226,7 +1262,7 @@ function drawDome(c,s,dm,t){const C=domeC(s),R=DOME_R,fr=clamp(dm.hp/dm.max,0,1)
  c.font=`800 ${Math.max(15,12/K)}px "Nunito Sans",sans-serif`;c.textAlign='center';c.fillStyle='#fff';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText('Kalkan '+dm.hp,C.x,by-6);c.fillText('Kalkan '+dm.hp,C.x,by-6);c.restore()}
 const ZIMG={};for(const [z,f] of [['watch','eye'],['core','gem'],['vault','vault']]){const im=new Image();im.src='img/ic/'+f+'.png';ZIMG[z]=im}
 function drawZones(c,s,Ps,el,t){const r=structRect(s),x=s?r.x-14:r.x+r.w+14,col=EL[el].c;if(Ps.castle<=0)return;
- for(const z of ZONES){const y=zoneY(z),hp=Ps.z[z],fr=hp/ZMAX,br=hp<=0;c.save();
+ for(const z of ZONES){const y=zoneY(z),hp=Ps.z[z],fr=hp/(Ps.zm||ZMAX),br=hp<=0;c.save();
   c.fillStyle='rgba(6,6,10,.78)';c.beginPath();c.arc(x,y,17,0,7);c.fill();
   c.lineWidth=3.5;c.strokeStyle='rgba(255,255,255,.12)';c.beginPath();c.arc(x,y,17,0,7);c.stroke();
   if(!br){c.strokeStyle=col;c.shadowColor=col;c.shadowBlur=10;c.beginPath();c.arc(x,y,17,-Math.PI/2,-Math.PI/2+fr*Math.PI*2);c.stroke();c.shadowBlur=0;
@@ -1668,7 +1704,7 @@ function hpHide(){clearTimeout(hpT);hpKey='';const el=$('#hp');if(el)el.classLis
 function panelInfo(s){const d=D();if(!d||!d.P)return;const Ps=d.P[s],E=EL[d.el[s]],R=REACT[reactKey(d.el[s],mapEl(d))];
  return`<b>${esc(d.names[s])} · <span style="color:${E.c}">${E.n}</span></b>
  <div class="hr" style="color:${R.c}">${ico(R.i)}<span><b style="color:inherit">${esc(R.n)}</b><br><span style="color:#d6cdbd">Çekirdekten geçen mermi: ${esc(R.d)}</span></span></div>
- <div class="zs">${ZONES.map(z=>`<span class="${Ps.z[z]<=0?'dead':''}">${ZN[z]} ${Ps.z[z]}/${ZMAX}</span>`).join('')}</div>
+ <div class="zs">${ZONES.map(z=>`<span class="${Ps.z[z]<=0?'dead':''}">${ZN[z]} ${Ps.z[z]}/${Ps.zm||ZMAX}</span>`).join('')}</div>
  ${statuses(Ps).map(x=>`<div class="hr" style="color:${SCOL[x.i]}">${ico(x.i)}<span><b style="color:inherit">${esc(x.n)}</b> <span style="color:#d6cdbd">${esc(SD[x.k]||'')}</span></span></div>`).join('')}`}
 $('#hud').addEventListener('click',e=>{const pl=e.target.closest('.pl');if(!pl)return;const s=+pl.dataset.s;if(hpKey==='pl'+s){hpHide();return}
  const st=stage.getBoundingClientRect(),r=pl.getBoundingClientRect();hpShow('pl'+s,panelInfo(s),r.left+r.width/2-st.left,r.bottom-st.top,true)});
@@ -1676,7 +1712,7 @@ function zoneTap(w){const d=D();if(!d||!d.P||!d.el[0])return false;const rad=Mat
  for(const s of[0,1]){if(d.P[s].castle<=0)continue;const r=structRect(s),x=s?r.x-14:r.x+r.w+14;for(const z of ZONES){const dd=Math.hypot(w.x-x,w.y-zoneY(z));if(dd<bd){bd=dd;best={s,z,x,y:zoneY(z)}}}}
  if(!best)return false;TUT.zoned=true;const key='z'+best.s+best.z;if(hpKey===key){hpHide();return true}
  const hp=d.P[best.s].z[best.z],E=EL[d.el[best.s]];
- hpShow(key,`<b>${ZN[best.z]}</b> · ${esc(d.names[best.s])} <span style="color:${hp<=0?'#ff7b7b':E.c};font-weight:800">${hp<=0?'kırık':hp+'/'+ZMAX}</span><br><span style="color:#d6cdbd">${esc(ZD[best.z])}.</span>`,best.x*K,best.y*K,best.y*K<stage.clientHeight/2);return true}
+ hpShow(key,`<b>${ZN[best.z]}</b> · ${esc(d.names[best.s])} <span style="color:${hp<=0?'#ff7b7b':E.c};font-weight:800">${hp<=0?'kırık':hp+'/'+(d.P[best.s].zm||ZMAX)}</span><br><span style="color:#d6cdbd">${esc(ZD[best.z])}.</span>`,best.x*K,best.y*K,best.y*K<stage.clientHeight/2);return true}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#hud .pl'))hpHide()},true);
 function tipBind(root){if(!root)return;root.querySelectorAll('[data-n]').forEach(t=>{let tm=0,fired=false;const show=()=>showLp(t,t.dataset.n,t.dataset.d);
  t.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()});t.addEventListener('pointerleave',e=>{clearTimeout(tm);if(e.pointerType==='mouse')hideLp()});
@@ -1700,7 +1736,7 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
    fbSet(fb,'TAMAM',pmode.id);fb.disabled=pmode.x==null;return}
   if(pmode.id==='devour'||pmode.id==='seal'){row.innerHTML='';hint.style.display='';hint.innerHTML=name+'<b>'+PW[pmode.id].n+'</b>: bir çekirdeğe dokun, sonra <b>TAMAM</b>.';fbSet(fb,'TAMAM',pmode.id);fb.disabled=!pmode.cid;return}
   if(pmode.id==='current'){row.innerHTML='';hint.style.display='';hint.innerHTML=name+'<b>Akıntı</b>: '+(!pmode.cid?'önce taşıyacağın çekirdeğe dokun.':'şimdi orta sahada yeni yerine dokun ya da sürükle, sonra <b>TAMAM</b>.');fbSet(fb,'TAMAM',pmode.id);fb.disabled=!(pmode.cid&&pmode.x!=null);return}
-  if(pmode.id==='crimson'){const O=d.P[1-p];row.innerHTML=`<div class="grp">${ZONES.map(z=>`<button class="ch ${pmode.zone===z?'sel':''}" data-z="${z}" style="--c:#ff4b1f" ${O.z[z]<=0?'disabled':''}>${ico(z==='watch'?'eye':z==='core'?'gem':'crate')}<span>${ZN[z]}<small>${O.z[z]}/${ZMAX}</small></span></button>`).join('')}</div>`;
+  if(pmode.id==='crimson'){const O=d.P[1-p];row.innerHTML=`<div class="grp">${ZONES.map(z=>`<button class="ch ${pmode.zone===z?'sel':''}" data-z="${z}" style="--c:#ff4b1f" ${O.z[z]<=0?'disabled':''}>${ico(z==='watch'?'eye':z==='core'?'gem':'crate')}<span>${ZN[z]}<small>${O.z[z]}/${O.zm||ZMAX}</small></span></button>`).join('')}</div>`;
    hint.style.display='';hint.innerHTML=name+'<b>Kızıl Yağmur</b>: rakibin hangi zayıf noktası 3 tur yansın? Seç ya da kalesine dokun.';
    row.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{pmode.zone=b.dataset.z;bar()});fbSet(fb,'TAMAM',pmode.id);fb.disabled=!pmode.zone;return}
   const mx=Math.max(1,MAPS[d.map].wind);
@@ -1729,8 +1765,8 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
  pop()}
 function pop(){const el=$('#pop'),d=S;if(!popOpen||!d||d.phase!=='play'||!canAct(d.turn)){el.classList.remove('on');return}
  const p=d.turn,Ps=d.P[p];el.classList.add('on');requestAnimationFrame(()=>{const tb=$('[data-tez]'),st=$('#stage');if(!tb||!st)return;const r=tb.getBoundingClientRect(),s=st.getBoundingClientRect(),w=el.offsetWidth;let x=r.left+r.width/2-s.left-w/2;x=Math.max(8,Math.min(x,s.width-w-8));el.style.left=x+'px';el.style.right='auto';el.style.bottom=(s.bottom-r.top+10)+'px'});
- el.innerHTML=Object.entries(TEZ).map(([k,it])=>{let dis=d.gold[p]<it.c;let sub=it.d;if(k==='ammo'){if(sel.w==='boulder'||Ps.z.vault<=0)dis=true;sub=sel.w==='boulder'?'Önce bir özel mermi seç':(Ps.z.vault<=0?'Mahzen kırık':'+1 '+WP[sel.w].n)}if(d.gold[p]<it.c&&!(k==='ammo'&&(sel.w==='boulder'||Ps.z.vault<=0)))sub='Altın yetmiyor ('+d.gold[p]+'/'+it.c+')';
-  return`<button class="ch" data-k="${k}" ${dis?'disabled':''} style="--c:${({ammo:'#d8a05a',fix:'#7dffb0',juice:'#c99bff'})[k]}">${ico(({ammo:'crate',fix:'repair',juice:'charge'})[k])}<span>${it.n} · <span style="color:var(--gold)">${it.c}</span><small>${esc(sub)}</small></span></button>`}).join('');
+ el.innerHTML=Object.entries(TEZ).map(([k,it])=>{const ic=tezC(d,p,k);let dis=d.gold[p]<ic;let sub=it.d;if(k==='ammo'){if(sel.w==='boulder'||Ps.z.vault<=0)dis=true;sub=sel.w==='boulder'?'Önce bir özel mermi seç':(Ps.z.vault<=0?'Mahzen kırık':'+1 '+WP[sel.w].n)}if(d.gold[p]<ic&&!(k==='ammo'&&(sel.w==='boulder'||Ps.z.vault<=0)))sub='Altın yetmiyor ('+d.gold[p]+'/'+ic+')';
+  return`<button class="ch" data-k="${k}" ${dis?'disabled':''} style="--c:${({ammo:'#d8a05a',fix:'#7dffb0',juice:'#c99bff'})[k]}">${ico(({ammo:'crate',fix:'repair',juice:'charge'})[k])}<span>${it.n} · <span style="color:var(--gold)">${ic}</span><small>${esc(sub)}</small></span></button>`}).join('');
  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{send({t:'buy',p,item:b.dataset.k,w:sel.w});popOpen=false;pop()})}
 function ov(html){const o=$('#ov');hideLp();if(!html){o.classList.remove('on');o.innerHTML='';return}o.classList.add('on');o.innerHTML=html}
 let INV=(location.hash.match(/^#([A-Za-z]{4})$/)||[])[1];let menuView=INV?'invite':'main',lastOvKey='';
@@ -1812,10 +1848,10 @@ function screens(){
  if(ph==='shop'){
   const mineP=NET.mode==='local'?(d.ready[0]?1:0):NET.role;
   const box=p=>{const can=canAct(p)&&!d.ready[p];return`<div><div class="shead"><h3 style="font-family:Cinzel,serif">${esc(d.names[p])} · <span style="color:var(--gold)">${d.gold[p]} altın</span>${d.ready[p]?' <span class="good">✓ hazır</span>':''}</h3>${can?`<button class="btn pri" data-r="${p}">Hazırım</button>`:''}</div>
-   <div class="ugrid">${Object.entries(UPG).map(([k,u])=>{const lv=d.up[p][k],max=lv>=2,poor=d.gold[p]<u.c;return`<div class="ut${max?' max':''}"><span class="uic">${ico(({hp:'castle',ammo:'crate',cost:'gem',dmg:'rage',energy:'charge'})[k])}</span><b>${u.n}</b><small>${u.d}</small><span class="pips">${[0,1].map(i=>`<i class="${lv>i?'on':''}"></i>`).join('')}</span>${can?`<button class="btn ub" data-u="${k}" data-p="${p}" ${poor||max?'disabled':''}>${max?'Tamam':ico('gold')+' '+u.c}</button>`:''}</div>`}).join('')}</div>
+   <div class="ugrid">${Object.entries(UPG).map(([k,u])=>{const lv=d.up[p][k],max=lv>=2,poor=d.gold[p]<u.c;return`<div class="ut${max?' max':''}"><span class="uic">${ico(({hp:'castle',ammo:'crate',cost:'gem',dmg:'rage',energy:'charge'})[k])}</span><b>${u.n}</b><small>${u.d}</small><span class="pips">${[0,1].map(i=>`<i class="${lv>i?'on':''}"></i>`).join('')}</span>${can?`<button class="btn ub" data-u="${k}" data-p="${p}" ${poor||max?'disabled':''}>${max?'Tamam':ico('gold')+' '+u.c}</button>`:''}</div>`}).join('')}${(d.offer?d.offer[p]:[]).map(k=>{const u=RARE[k],own=d.rare[p][k],poor=d.gold[p]<u.c,e=CFG.rare[k].el;return`<div class="ut rare${own?' max':''}"${e?` style="--rc:${EL[e].c}"`:''}><span class="uic">${ico(u.i)}</span><b>${u.n}</b><small>${esc(u.d)}</small><span class="rtag">Nadir</span>${can?`<button class="btn ub" data-u="${k}" data-p="${p}" ${poor||own?'disabled':''}>${own?'Alındı':ico('gold')+' '+u.c}</button>`:''}</div>`}).join('')}</div>${Object.keys(d.rare[p]).filter(k=>!(d.offer&&d.offer[p].includes(k))).length?`<p class="sub" style="margin:2px 0 0;font-size:12px">Nadirlerin: ${Object.keys(d.rare[p]).filter(k=>!d.offer[p].includes(k)).map(k=>esc(RARE[k].n)).join(' · ')}</p>`:''}
    </div>`};
   const list=NET.bot?[0]:NET.mode==='local'?[mineP]:[NET.role];
-  ov(`<div class="card" style="max-width:680px"><h2>${esc(d.names[d.rw])} raundu kazandı</h2><p class="sub">Skor: ${esc(d.names[0])} ${d.wins[0]} – ${d.wins[1]} ${esc(d.names[1])} · Yükseltmeler seri boyunca kalıcı.</p>${list.map(box).join('')}${NET.mode==='online'||NET.bot?`<p class="sub" id="opst">${esc(d.names[NET.bot?1:1-NET.role])}: ${d.ready[NET.bot?1:1-NET.role]?'hazır':'alışveriş yapıyor…'}</p>`:''}</div>`);
+  ov(`<div class="card shop" style="max-width:760px"><h2>${esc(d.names[d.rw])} raundu kazandı</h2><p class="sub">Skor: ${esc(d.names[0])} ${d.wins[0]} – ${d.wins[1]} ${esc(d.names[1])} · Yükseltmeler seri boyunca kalıcı.</p>${list.map(box).join('')}${NET.mode==='online'||NET.bot?`<p class="sub" id="opst">${esc(d.names[NET.bot?1:1-NET.role])}: ${d.ready[NET.bot?1:1-NET.role]?'hazır':'alışveriş yapıyor…'}</p>`:''}</div>`);
   document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>send({t:'up',p:+b.dataset.p,k:b.dataset.u}));
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>send({t:'ready',p:+b.dataset.r}));return}
  if(ph==='over'){const w=d.wins[0]>d.wins[1]?0:1;const host=NET.mode==='local'||NET.role===0;
@@ -1825,7 +1861,7 @@ let introKey='';
 function intro(d){const el=$('#intro');if(!d||d.phase!=='play'||!d.el[0]){el.classList.remove('on');return}
  const key=d.round+'|'+d.map+'|'+d.el.join();if(introKey===key)return;introKey=key;
  const M=MAPS[d.map],col=s=>{const E=EL[d.el[s]],R=REACT[reactKey(d.el[s],M.el)];return`<div class="mcol" style="--c:${E.c}"><h4 style="color:${E.c}">${ico('el_'+d.el[s])} ${esc(d.names[s])} · ${E.n}</h4><div class="mrow" style="color:${R.c}">${ico(R.i)} <span>${esc(R.n)}</span></div><div style="font-size:13.5px;color:#d6d0c6">${esc(R.d)}</div></div>`};
- el.innerHTML=`<div class="card" style="max-width:720px"><h2 style="color:${M.rim}">Raund ${d.round}: ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} Orta sahadaki <b style="color:${EL[M.el].c}">${EL[M.el].n} çekirdeklerinden</b> mermini geçirirsen şu tepkimeyi yaparsın:</p><div class="ic2">${col(0)}${col(1)}</div>${d.fs!=null?`<p class="sub" style="margin:6px 0 0">${ico('fire')} <b>${esc(d.names[d.fs])}</b> ilk atar · <b>${esc(d.names[1-d.fs])}</b> ikinci atar, kalesi <b style="color:#8dffa9">+${CFG.second.hp} can</b> ile başlar.</p>`:''}<div class="btns"><button class="btn pri" id="ingo">Başla</button></div></div>`;
+ el.innerHTML=`<div class="card" style="max-width:720px"><h2 style="color:${M.rim}">Raund ${d.round}: ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} Orta sahadaki <b style="color:${EL[M.el].c}">${EL[M.el].n} çekirdeklerinden</b> mermini geçirirsen şu tepkimeyi yaparsın:</p><div class="ic2">${col(0)}${col(1)}</div>${d.fs!=null?`<p class="sub" style="margin:6px 0 0">${ico('fire')} <b>${esc(d.names[d.fs])}</b> ilk atar · <b>${esc(d.names[1-d.fs])}</b> ikinci atar, kalesi <b style="color:#8dffa9">+${CFG.second.hp} can</b> ile başlar.${d.cb!=null?` <b>${esc(d.names[d.cb])}</b> seride geride: kalesi <b style="color:#8dffa9">+${CFG.comeback.hp} can</b> daha.`:''}</p>`:''}<div class="btns"><button class="btn pri" id="ingo">Başla</button></div></div>`;
  el.classList.add('on');const close=()=>el.classList.remove('on');$('#ingo').onclick=close;clearTimeout(intro.t);intro.t=setTimeout(close,12000)}
 function ui(){const d=D();
  if(inBattle()!==lastBattle){lastBattle=inBattle();resize()}
@@ -1887,7 +1923,7 @@ function botAct(){if(!S||!NET.bot)return;const d=S,ph=d.phase;
  if(ph==='draft'){send({t:'el',p:1,el:pickR(ELS.filter(e=>!d.el.includes(e)))});return}
  if(ph==='mapchoice'){send({t:'mapchoice',p:1,c:Math.random()<.5?'map':'el'});return}
  if(ph==='mappick'){send({t:'map',p:1,map:pickR(MAPK)});return}
- if(ph==='shop'){const ks=Object.keys(UPG).filter(k=>d.gold[1]>=UPG[k].c&&d.up[1][k]<2);if(ks.length&&Math.random()<.85){send({t:'up',p:1,k:pickR(ks)});return}send({t:'ready',p:1});return}
+ if(ph==='shop'){const ks=Object.keys(UPG).filter(k=>d.gold[1]>=UPG[k].c&&d.up[1][k]<2).concat((d.offer?d.offer[1]:[]).filter(k=>!d.rare[1][k]&&d.gold[1]>=RARE[k].c));if(ks.length&&Math.random()<.85){send({t:'up',p:1,k:pickR(ks)});return}send({t:'ready',p:1});return}
  if(ph!=='play'||d.turn!==1)return;
  const key=d.round+'.'+d.turnNo;
  if(TUT.on){// tutorial: a slow, harmless lob into the middle of the field
@@ -1952,7 +1988,7 @@ function tutTick(){const co=$('#coach'),ring=$('#cring');if(!TUT.on){co.classLis
  if(st.end){x=SW/2-w/2;y=SH*.32-h/2}
  y=clamp(y,6,SH-h-6);co.style.left=x+'px';co.style.top=y+'px'}
 setInterval(tutTick,200);
-window.__kd={KD_VER,DEBUG,get S(){return S},set S(v){S=v},apply,makeSim,simStep,send,commit,NET,EL,WP,PW,MAPS,UPG,TEZ,PU,CFG,costOf,newSeries,structRect,applyEvents,valid,botShot,botPower,botScore,BOTL,TUT,ui,get flying(){return flying},get animQ(){return animQ},get aimSet(){return aimSet},get pmode(){return pmode},get oppAim(){return oppAim},BOT};
+window.__kd={KD_VER,DEBUG,get S(){return S},set S(v){S=v},apply,makeSim,simStep,send,commit,NET,EL,WP,PW,MAPS,UPG,RARE,TEZ,PU,CFG,hasR,costOf,newSeries,structRect,applyEvents,valid,botShot,botPower,botScore,BOTL,TUT,ui,get flying(){return flying},get animQ(){return animQ},get aimSet(){return aimSet},get pmode(){return pmode},get oppAim(){return oppAim},BOT};
 }
 </script>
 </body>

@@ -27,6 +27,12 @@ MIN_TAP = 44         # CSS piksel
 UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
       "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
 
+# Mağazaya atla: element seçimi bitmemişse bitirir, rakip kaleyi tek "atış" olayıyla yıkar, raunt arası mağazayı açar.
+TO_SHOP_JS = r"""() => { const k = window.__kd; let S = k.S; if (!S) return false;
+  for (let i = 0; i < 4 && S.phase === 'draft'; i++) { const e = Object.keys(k.EL).find(x => !S.el.includes(x)); S = k.apply(S, {t: 'el', p: S.picker, el: e}); }
+  if (S.phase === 'play') { const p = S.turn; S = k.apply(S, {t: 'shot', p, w: 'boulder', ang: 0, pow: 0, out: [{k: 'hit', s: 1 - p, zone: 'core', d: 999}]}); }
+  S.gold = [400, 400]; k.S = S; k.ui(); return S.phase; }"""
+
 MEASURE_JS = r"""() => {
   const out = {small: [], taps: []};
   const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
@@ -95,6 +101,8 @@ async def run_device(pw, key, dev, url, out, chrome, report):
         if portrait:
             # Dik ekranda savaş yatay ister; element seçimine kadar bak.
             await snap("3_sonraki_ekran")
+            await pg.evaluate(TO_SHOP_JS); await pg.wait_for_timeout(3500); await pg.evaluate("__kd.ui()"); await pg.wait_for_timeout(300)
+            await snap("7_magaza")
         else:
             drafted = False
             for _ in range(60):
@@ -119,6 +127,12 @@ async def run_device(pw, key, dev, url, out, chrome, report):
             x0, y0 = cv[0] + cv[2] * .5, cv[1] + cv[3] * .45
             await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.mouse.move(x0 - 70, y0 + 50, steps=6)
             await pg.wait_for_timeout(200); await snap("6_nisan"); await pg.mouse.up()
+            await pg.evaluate(TO_SHOP_JS); await pg.wait_for_timeout(3500); await pg.evaluate("__kd.ui()"); await pg.wait_for_timeout(300)
+            await snap("7_magaza")
+            # mağaza kaydırmadan sığıyor mu: kartın altı ekranda mı
+            fit = await pg.evaluate("""() => { const c = document.querySelector('#ov .card'); if (!c) return null;
+                const o = document.querySelector('#ov'); return {kart: Math.round(c.scrollHeight), ekran: innerHeight, tasma: Math.max(0, Math.round(o.scrollHeight - o.clientHeight))}; }""")
+            rep["magaza_sigma"] = fit
     except PwError as e:
         rep["akis_hatasi"] = str(e).splitlines()[0][:200] + " (seçiciler değişmiş olabilir, betiği güncelle)"
     report[key] = rep

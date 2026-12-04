@@ -49,13 +49,23 @@ def jobs_for(a):
         for mp in MAPS:
             for x, y in pairs: J.append(dict(kind='round', a=x, b=y, map=mp, models=[H, B], opts=dict(map=mp), lvl=a.seviye))
     elif a.mod == 'yukseltme':
-        for up in ['hp', 'ammo', 'cost', 'dmg', 'energy']:
+        UPS = ['hp', 'ammo', 'cost', 'dmg', 'energy']
+        RARES = ['treasure', 'haggle', 'armor', 'vanguard', 'resonance', 'luck', 'compass', 'sig_fire', 'sig_water', 'sig_earth', 'sig_air']
+        items = a.ogeler.split(',') if a.ogeler else ['yok'] + UPS + RARES
+        for up in items:
+            sig = up.startswith('sig_') and up[4:]
             for mp in MAPS:
-                for x, y in pairs: J.append(dict(kind='round', a=x, b=y, map=mp, up=up, models=[H, H], opts=dict(map=mp, up=[{up: 1}, None])))
+                for x, y in pairs:
+                    if sig and x != sig: continue
+                    o = dict(map=mp)
+                    if up in UPS: o['up'] = [{up: 1}, None]
+                    elif up != 'yok': o['rare'] = [{up: 1}, None]
+                    J.append(dict(kind='round', a=x, b=y, map=mp, up=up, models=[H, H], opts=o))
     elif a.mod == 'seri':
         for k in range(48):
             J.append(dict(kind='series', grp='esit', models=[H, H], opts=dict(policy=['oncelik', 'oncelik'])))
             J.append(dict(kind='series', grp='biriktir', models=[H, H], opts=dict(policy=['biriktir', 'oncelik'])))
+            J.append(dict(kind='series', grp='nadirsiz', models=[H, H], opts=dict(policy=['oncelik', 'oncelik'], rares=False)))
     return J
 
 
@@ -69,6 +79,7 @@ async def main():
     ap.add_argument('--kaydet', action='store_true')
     ap.add_argument('--root', default='.')
     ap.add_argument('--chrome', default=None)
+    ap.add_argument('--ogeler', default=None, help='yukseltme modunda yalnız bu öğeler, ör. yok,hp,armor')
     ap.add_argument('--harita', default=None, help='virgülle haritalar, ör. buz,kul (yalnız insan/usta/bot)')
     a = ap.parse_args()
     if a.harita:
@@ -161,7 +172,9 @@ def show(a, o):
         print(f"İlk atan kazanır %{o['ilk_atan']} · raunt {o['tur']} tur · isabet %{o['isabet']} · atış başı hasar {o['hasar_atis']} · tepkimeli atış %{o['tepkime_atis']}")
         if 'bot_kazanir' in o: print(f"BOT ({o['seviye']}) KAZANIR %{o['bot_kazanir']}" + ("" if o['gercek_bot'] else "  (gerçek bot fonksiyonu yok, bot modeli kullanıldı)"))
     if 'yukseltme' in o:
-        print("Yükseltmeli taraf kazanır (yükseltmesiz ~%50): " + "  ".join(f"{k} %{v}" for k, v in o['yukseltme'].items()))
+        y = o['yukseltme']; b = y.get('yok')
+        print("Yükseltmeli taraf kazanır" + (f" (yükseltmesiz %{b})" if b is not None else "") + ":")
+        for k, v in y.items(): print(f"  {k:10} %{v}" + (f"  ({v-b:+.1f})" if b is not None and k != 'yok' else ''))
     if 'seri' in o:
         for k, v in o['seri'].items(): print(f"  {k}: {v}")
 

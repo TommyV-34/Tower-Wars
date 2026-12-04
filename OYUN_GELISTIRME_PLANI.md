@@ -90,7 +90,7 @@ Faik'in hissi de simülasyonla örtüşüyor: Hava ve Ateş güçlü, Su'nun has
 - Testler geçiyor.
 - `?debug=1` çalışıyor.
 
-## Aşama 2: Kurallar ve denge
+## [TAMAM] Aşama 2: Kurallar ve denge
 
 Önce `--ayar` ile dene, sonra koda yaz. Her değişiklikten sonra `denge.py insan --kaydet`.
 
@@ -132,7 +132,7 @@ Faik'in hissi de simülasyonla örtüşüyor: Hava ve Ateş güçlü, Su'nun has
 - Raunt uzunluğu bugünkünden belirgin uzamamış.
 - Faik'e değişen sayıların tablosunu göster: eski → yeni.
 
-## Aşama 3: Ekonomi ve mağaza
+## [TAMAM] Aşama 3: Ekonomi ve mağaza
 
 **Korunacak:** Raunt sonu altın ödülü (kaybeden 120, kazanan 60), altının seriden seriye taşınması ve tezgâh. Faik'in "1. rauntta ayakta kal, altın biriktir, 2. rauntta yükseltme + tezgâhla patlat" stratejisi çalışmaya devam etmeli.
 
