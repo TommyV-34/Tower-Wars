@@ -276,7 +276,7 @@ Yeni akış:
 - `ilk_oyuncu.py` geçiyor.
 - Faik'e element seçimi ve oyun sonu görüntüsü göster.
 
-## Aşama 8: Mobil, dayanıklılık, görsel altyapı
+## [TAMAM] Aşama 8: Mobil, dayanıklılık, görsel altyapı
 
 1. **Arka plan senaryoları.**
    - **Bota karşı:**

@@ -51,6 +51,8 @@ def main():
         res.append(('test_relay_rejoin', ok, sec, out))
         code, out, sec = run([PY, os.path.join(T, 'test_surum.py')])
         res.append(('test_surum', 'SURUM OK' in out, sec, out))
+        code, out, sec = run([PY, os.path.join(T, 'test_arka_plan.py')])
+        res.append(('test_arka_plan', 'ARKA PLAN OK' in out, sec, out))
         pc = os.path.join(ROOT, '.claude', 'skills', 'telefon-kontrolu', 'scripts', 'phone_check.py')
         args = [PY, pc, '--root', ROOT, '--out', os.path.join(QA, 'telefon')] + (['--only', 'i14'] if hizli else [])
         code, out, sec = run(args, cwd=ROOT)

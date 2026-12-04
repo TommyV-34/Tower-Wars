@@ -1,7 +1,7 @@
 // Copies the game into app/www for the native shell.
 // The app build sets window.KD_APP=true, which hides browser-only extras
 // (fullscreen button, "Add to Home Screen" tip). The game file itself stays one shared file.
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,4 +19,6 @@ html = html.replace('<head>', '<head>\n' + flag);
 writeFileSync(join(www, 'index.html'), html);
 cpSync(join(root, 'img'), join(www, 'img'), { recursive: true });
 cpSync(join(root, 'fonts'), join(www, 'fonts'), { recursive: true });
+// optional sound files (ASSETS.sound in game.html); the game falls back to generated sounds without them
+if (existsSync(join(root, 'snd'))) cpSync(join(root, 'snd'), join(www, 'snd'), { recursive: true });
 console.log('www ready:', www);

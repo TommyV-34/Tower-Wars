@@ -33,6 +33,19 @@ TO_SHOP_JS = r"""() => { const k = window.__kd; let S = k.S; if (!S) return fals
   if (S.phase === 'play') { const p = S.turn; S = k.apply(S, {t: 'shot', p, w: 'boulder', ang: 0, pow: 0, out: [{k: 'hit', s: 1 - p, zone: 'core', d: 999}]}); }
   S.gold = [400, 400]; k.S = S; k.ui(); return S.phase; }"""
 
+# büyük patlama + tepkime anında 2,5 sn boyunca kare hızı (en kötü 0,5 sn'lik dilim ve ortalama), son kalite seviyesi
+FPS_JS = r"""() => new Promise(res => { const k = window.__kd; if (!k || !k.fxTest) return res(null);
+  // ısınma: 5 sn boyunca patlamalar; kalite seviyesi kendiliğinden ayarlanır. Sonra 2,5 sn ölçüm.
+  const burst = () => k.fxTest(); for (let i = 0; i < 7; i++) setTimeout(burst, i * 700);
+  setTimeout(() => {
+  let n = 0, t0 = performance.now(), worst = 1e9, win = [];
+  burst(); setTimeout(burst, 700); setTimeout(burst, 1400);
+  const f = now => { n++; win.push(now); while (win.length && now - win[0] > 500) win.shift();
+    if (now - t0 > 500) worst = Math.min(worst, win.length * 2);
+    if (now - t0 < 2500) requestAnimationFrame(f); else res({ort: Math.round(n / ((now - t0) / 1000)), en_kotu: worst, kalite: k.QUAL.lv, parcacik: k.parts.length}); };
+  requestAnimationFrame(f); }, 5200); })"""
+FPS_MIN = 45
+
 MEASURE_JS = r"""() => {
   const out = {small: [], taps: []};
   const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
@@ -58,6 +71,23 @@ MEASURE_JS = r"""() => {
 
 def free_port():
     s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
+
+
+async def fps_iphone11(b, url):
+    ctx = await b.new_context(viewport={"width": 896, "height": 414}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA)
+    pg = await ctx.new_page(); await pg.goto(url); await pg.wait_for_timeout(1000)
+    try:
+        if await pg.locator("#fskip").count(): await pg.click("#fskip")
+        await pg.fill("#nm", "Test"); await pg.click("#bot")
+        if await pg.locator("#tskip").count(): await pg.click("#tskip")
+        await pg.click('[data-lv="kolay"]'); await pg.wait_for_timeout(500)
+        await pg.evaluate("()=>{const k=__kd;let S=k.S;for(let i=0;i<3&&S.phase==='draft';i++){const e=Object.keys(k.EL).find(x=>!S.el.includes(x));S=k.apply(S,{t:'el',p:S.picker,el:e})}k.S=S;k.ui()}")
+        await pg.wait_for_timeout(800)
+        if await pg.locator("#ingo").count(): await pg.click("#ingo")
+        cdp = await ctx.new_cdp_session(pg); await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+        return await pg.evaluate(FPS_JS)
+    finally:
+        await ctx.close()
 
 
 async def run_device(pw, key, dev, url, out, chrome, report):
@@ -127,6 +157,9 @@ async def run_device(pw, key, dev, url, out, chrome, report):
             x0, y0 = cv[0] + cv[2] * .5, cv[1] + cv[3] * .45
             await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.mouse.move(x0 - 70, y0 + 50, steps=6)
             await pg.wait_for_timeout(200); await snap("6_nisan"); await pg.mouse.up()
+            # kare hızı: iPhone 11 ekranı (896x414, 2x), işlemci 4 kat yavaş, büyük patlama + tepkime sırasında
+            if key == "i14":
+                rep["fps"] = await fps_iphone11(b, url)
             await pg.evaluate(TO_SHOP_JS); await pg.wait_for_timeout(3500); await pg.evaluate("__kd.ui()"); await pg.wait_for_timeout(300)
             await snap("7_magaza")
             # mağaza kaydırmadan sığıyor mu: kartın altı ekranda mı
@@ -172,6 +205,10 @@ async def main():
         if rep.get("not"): print("  NOT:", rep["not"])
         if rep.get("akis_hatasi"): print("  AKIŞ HATASI:", rep["akis_hatasi"]); bad += 1
         if rep["hatalar"]: print("  SAYFA HATASI:", rep["hatalar"][:3]); bad += 1
+        if rep.get("fps"):
+            f = rep["fps"]; ok = f["ort"] >= FPS_MIN
+            print(f"  kare hızı (4x yavaş işlemci, büyük patlama): ort {f['ort']} · en kötü {f['en_kotu']} · kalite {f['kalite']} {'OK' if ok else '< ' + str(FPS_MIN)}")
+            if not ok: bad += 1
         for name, e in rep["ekranlar"].items():
             ks, kd = e["kucuk_yazi"], e["kucuk_dokunma"]
             bad += len(ks) + len(kd)
