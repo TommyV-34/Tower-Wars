@@ -325,7 +325,7 @@ Yeni akış:
 - "Tam ekran oyna" rehberi iPhone boyutunda düzgün.
 - `?debug=1` ile isabet alanları görselden bağımsız.
 
-## Aşama 9: Son kontrol
+## [TAMAM] Aşama 9: Son kontrol
 
 1. Bütün testler: `tools/*`, `telefon-kontrolu` (4 cihaz), `oyun-incelemesi` (bütün modlar, `--kaydet`), `ilk_oyuncu.py` (kolay ve orta).
 2. Aşama 0 kaydıyla karşılaştırmalı, kısa bir son rapor hazırla. Faik'e 5 satırı geçmesin: denge, bot, ilk oyuncu, performans, bilinen açık işler.
