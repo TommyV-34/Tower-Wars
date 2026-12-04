@@ -77,7 +77,7 @@ async def main():
                 if turns % 5 == 2:
                     pw = await pg.query_selector_all('#row [data-pw]:not([disabled])')
                     if pw: await pw[-1].click(); await pg.wait_for_timeout(600)
-                pull = 62 + (turns % 3) * 4
+                pull = (62 + (turns % 3) * 4) * (await pg.evaluate("(()=>{const w=document.querySelector('#stage').clientWidth,A=__kd.AIMCFG;return A?Math.max(A.minPull,w*A.pull)/Math.max(150,w*.18):1})()"))  # çekme mesafesi oyunun tam güç ayarına göre
                 await pg.evaluate("document.getElementById('intro').classList.remove('on')");await pg.mouse.move(x0, y0); await pg.mouse.down()
                 await pg.mouse.move(x0 + dirx * pull, y0 + pull, steps=5)
                 await pg.mouse.up(); await pg.wait_for_timeout(150); await pg.click('#fire')

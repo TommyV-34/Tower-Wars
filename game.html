@@ -402,9 +402,9 @@ input.tx{border-radius:4px;border:1px solid var(--trim);background:linear-gradie
 .slot b{display:none}
 .slot em{top:auto;bottom:calc(-3px*var(--s));right:calc(-4px*var(--s));font-size:calc(11px*var(--s));padding:1px calc(4px*var(--s));border-radius:8px}
 .slot.sel{transform:translateY(calc(-4px*var(--s)))}
-#act .dock .fire{position:relative;right:auto;bottom:auto;width:calc(58px*var(--s));height:calc(58px*var(--s));flex:none;margin-bottom:calc(2px*var(--s))}
+#act .dock .fire{position:absolute;right:calc(5px*var(--s) + env(safe-area-inset-right,0px));bottom:calc(4px*var(--s) + env(safe-area-inset-bottom,0px));width:calc(70px*var(--s));height:calc(70px*var(--s));flex:none;margin:0;z-index:3}
 #act .dock .flbl{font-size:calc(12px*var(--s));padding:calc(3px*var(--s)) calc(8px*var(--s));bottom:-6%}
-#act .dock .cxl{position:relative;right:auto;bottom:auto;width:calc(44px*var(--s));height:calc(44px*var(--s));flex:none;align-self:center}
+#act .dock .cxl{position:absolute;right:calc(84px*var(--s) + env(safe-area-inset-right,0px));bottom:calc(16px*var(--s) + env(safe-area-inset-bottom,0px));width:calc(44px*var(--s));height:calc(44px*var(--s));flex:none;z-index:3}
 #act .row .ch{min-height:44px;font-size:calc(12px*var(--s));padding:calc(3px*var(--s)) calc(8px*var(--s))}
 #act .row .ch small{font-size:calc(11px*var(--s))}
 .windset{font-size:calc(13px*var(--s));gap:calc(8px*var(--s));padding:calc(4px*var(--s)) calc(10px*var(--s))}
@@ -1065,6 +1065,9 @@ let oppAim=null;
 // ================= AUDIO =================
 let AC=null,muted=false;
 function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
+// titreşim kancası: tarayıcıda bir şey yapmaz; uygulama sürümünde Capacitor Haptics'e bağlanır. tür: tick (gerilme adımı), hit (isabet), big (büyük isabet), fall (kale yıkıldı)
+function haptic(kind){try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(!H)return;
+ if(kind==='tick')H.selectionChanged&&H.selectionChanged();else H.impact&&H.impact({style:kind==='fall'?'HEAVY':kind==='big'?'MEDIUM':'LIGHT'})}catch(e){}}
 function sfx(k,big){if(muted||!AC)return;const t=AC.currentTime;
  const g=AC.createGain();g.connect(AC.destination);
  if(k==='crunch'){const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*.35,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)*(i%(80+((i>>9)&31))<30?1:.3);n.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=big?520:900;f.Q.value=.8;n.connect(f);f.connect(g);g.gain.setValueAtTime(big?1:.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);n.start(t);
@@ -1510,8 +1513,8 @@ function react(a,b){if(!a||!a.P||!b.P||a.round!==b.round||!b.el[0])return;
   if(dv<0){const m=-dv,R=hitR[s].castle;R.hit=1;R.flash=1;let zy=r.y;for(const z of ZONES)if(b.P[s].z[z]<a.P[s].z[z]){zy=zoneY(z);break}
    floats.push({x:cx+(Math.random()-.5)*30,y:zy-24,t:0,txt:'−'+m,c:m>=30?'#ffcf4d':'#ff5d5d',big:m>=30});
    freeze=Math.max(freeze,Math.min(.16,.045+m/320));shake=Math.max(shake,Math.min(28,6+m*.5));punch=Math.min(1,punch+.25+m/60);punchAt={x:cx,y:zy};
-   debrisBurst(s,'castle',Math.min(28,6+Math.round(m*.55)),el,{x:cx,y:zy});light(cx,zy,110+m*3,EL[el].c,.35,.35);sfx('crunch',m>=30);
-   if(b.P[s].castle===0&&a.P[s].castle>0){for(let i=0;i<6;i++)setTimeout(()=>{impactFx(i%2?'earth':'fire',r.x+Math.random()*r.w,r.y+Math.random()*r.h*.7,true);debrisBurst(s,'castle',14,el)},i*200)}}
+   debrisBurst(s,'castle',Math.min(28,6+Math.round(m*.55)),el,{x:cx,y:zy});light(cx,zy,110+m*3,EL[el].c,.35,.35);sfx('crunch',m>=30);haptic(m>=30?'big':'hit');
+   if(b.P[s].castle===0&&a.P[s].castle>0){haptic('fall');for(let i=0;i<6;i++)setTimeout(()=>{impactFx(i%2?'earth':'fire',r.x+Math.random()*r.w,r.y+Math.random()*r.h*.7,true);debrisBurst(s,'castle',14,el)},i*200)}}
   else floats.push({x:cx,y:r.y-16,t:0,txt:'+'+dv,c:'#8dffa9'})}}
 function diffShow(d){if(!d.P){shown=d;return}
  if(shown&&shown.P&&shown!==d){react(shown,d);
@@ -1559,7 +1562,8 @@ function render(d,t,dt){
    if(d.phase==='play'&&d.turn===s){if(aim&&canAct(s))a=aim.ang;else if(oppAim&&!canAct(s))a=oppAim[0]}
    const ex=L.x+Math.cos(a)*36,ey=L.y+8-Math.sin(a)*36;c.save();c.lineCap='round';c.strokeStyle='#120c08';c.lineWidth=8;c.beginPath();c.moveTo(L.x,L.y+8);c.lineTo(ex,ey);c.stroke();c.strokeStyle='#6e5238';c.lineWidth=4.5;c.stroke();c.strokeStyle='rgba(255,220,170,.35)';c.lineWidth=1.2;c.stroke();c.fillStyle='#120c08';c.beginPath();c.arc(L.x,L.y+8,5.5,0,7);c.fill();c.fillStyle='#8a6a48';c.beginPath();c.arc(L.x,L.y+8,3,0,7);c.fill();c.fillStyle='#1a120c';c.beginPath();c.arc(ex,ey,4.5,0,7);c.fill();c.restore()}
   // aim preview
-  const showAim=d.phase==='play'&&!flying&&!animQ.length&&((aim&&canAct(d.turn))||(oppAim&&!canAct(d.turn)));
+  const showAim=d.phase==='play'&&!flying&&((aim&&canAct(d.turn)&&S&&S.turn===d.turn)||(oppAim&&!canAct(d.turn)&&!animQ.length));
+  if(!showAim&&!flying&&!pmode&&d.phase==='play'&&canAct(d.turn)&&lastShot[d.round+'|'+d.turn])drawNotch(c,d,d.turn,null);
   if(!showAim&&pmode&&pmode.id==='tailwind'&&canAct(d.turn)&&!flying)drawAim(c,d,d.turn,{ang:d.turn?Math.PI-.8:.8,pow:.68,w:'boulder'});
   if(showAim){const A=aim&&canAct(d.turn)?aim:{ang:oppAim[0],pow:oppAim[1],w:oppAim[2]||'boulder'};drawAim(c,d,d.turn,A)}
  }
@@ -1588,7 +1592,22 @@ function drawDebug(c,d){c.save();c.lineWidth=2;c.setLineDash([6,4]);
   const im=PIMG[pr.w==='chunk'?'lava':pr.w];if(im&&im.naturalWidth){const Lz=pr.r*(PSZ[pr.w]||2.6),sc=Lz/Math.max(im.naturalWidth,im.naturalHeight),iw=im.naturalWidth*sc,ih=im.naturalHeight*sc;
    c.save();c.translate(pr.x,pr.y);if(PORI[pr.w])c.rotate(Math.atan2(pr.vy,pr.vx));c.strokeStyle='#ff4dff';c.setLineDash([4,3]);c.strokeRect(-iw/2,-ih/2,iw,ih);c.restore()}}
  c.restore()}
-function drawAim(c,d,p,A){const L=launchPt(p),Pp=d.P[p],wd=WP[A.w]||WP.boulder,sp=(380+A.pow*1020)*(Pp.mud?Math.sqrt(CFG.react.mud):1);
+// fırlatıcı etrafında silik çentik: "geçen tur buradan atmıştın" (açı + güç)
+function drawNotch(c,d,p,A){const k=lastShot[d.round+'|'+p];if(!k)return;const L=launchPt(p),px=1/K,gr=Math.max(30,24*px),a0=Math.PI*.8,a1=Math.PI*2.2;
+ c.save();c.lineCap='round';
+ if(!A){c.globalAlpha=.35;c.lineWidth=Math.max(3,2.4*px);c.strokeStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(L.x,L.y,gr,a0,a1);c.stroke()}
+ const pa=a0+(a1-a0)*k.pow;c.globalAlpha=.75;c.strokeStyle='#fff3d6';c.lineWidth=Math.max(2.5,2*px);
+ c.beginPath();c.moveTo(L.x+Math.cos(pa)*(gr-7*px),L.y+Math.sin(pa)*(gr-7*px));c.lineTo(L.x+Math.cos(pa)*(gr+7*px),L.y+Math.sin(pa)*(gr+7*px));c.stroke();
+ c.globalAlpha=.45;c.setLineDash([4*px,4*px]);c.lineWidth=Math.max(2,1.6*px);const r1=gr+10*px,r2=gr+34*px;
+ c.beginPath();c.moveTo(L.x+Math.cos(k.ang)*r1,L.y-Math.sin(k.ang)*r1);c.lineTo(L.x+Math.cos(k.ang)*r2,L.y-Math.sin(k.ang)*r2);c.stroke();c.restore()}
+// sapan lastiği: fırlatıcının iki ucundan geri çekilen kese; çektikçe uzar ve rengi ısınır
+function drawBand(c,p,A){const L=launchPt(p),px=1/K,dx=Math.cos(A.ang),dy=-Math.sin(A.ang),nx=-dy,ny=dx,fk=9*Math.max(1,px*.8);
+ const back=(16+A.pow*78)*Math.max(1,px*.7),bx=L.x-dx*back,by=L.y-dy*back,h=Math.round(lerp(200,14,A.pow)),col=`hsl(${h},90%,${lerp(72,58,A.pow)}%)`;
+ c.save();c.lineCap='round';c.globalAlpha=.9;
+ for(const sg of[1,-1]){const fx=L.x+nx*fk*sg,fy=L.y+ny*fk*sg;c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=Math.max(5,4*px);c.beginPath();c.moveTo(fx,fy);c.lineTo(bx,by);c.stroke();
+  c.strokeStyle=col;c.lineWidth=Math.max(2.6,2*px)*(1.25-A.pow*.5);c.shadowColor=col;c.shadowBlur=A.pow*12;c.beginPath();c.moveTo(fx,fy);c.lineTo(bx,by);c.stroke();c.shadowBlur=0}
+ c.fillStyle='#2a1d12';c.strokeStyle=col;c.lineWidth=Math.max(2,1.6*px);c.beginPath();c.arc(bx,by,Math.max(6,5*px),0,7);c.fill();c.stroke();c.restore()}
+function drawAim(c,d,p,A){drawBand(c,p,A);if(canAct(p))drawNotch(c,d,p,A);const L=launchPt(p),Pp=d.P[p],wd=WP[A.w]||WP.boulder,sp=(380+A.pow*1020)*(Pp.mud?Math.sqrt(CFG.react.mud):1);
  const col=EL[d.el[p]].c,c2=EL[d.el[p]].c2;let x=L.x,y=L.y,vx=Math.cos(A.ang)*sp,vy=-Math.sin(A.ang)*sp;if(wd.straight){const v=Math.max(sp,760);vx=Math.cos(A.ang)*v;vy=-Math.sin(A.ang)*v}
  const n=Pp.blind?0:60,maxL=(Pp.z.watch>0?W/4:W/8)*1.78,tt=performance.now()/1000;
  // sizes in screen pixels so the line stays readable on a phone over painted maps
@@ -1626,12 +1645,17 @@ function timerTick(d,rdt){const key=d.round+'.'+d.turnNo+'.'+d.shotsLeft;if(key!
 // ================= INPUT =================
 function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/K,y:(e.clientY-r.top)/K,cx:e.clientX,cy:e.clientY}}
 let drag=null,aimSet=null,pmode=null;
+// nişan: tam güç için sürükleme mesafesi (en az minPull px ya da sahne genişliğinin pull katı), ince ayar katsayısı, baştan nişan yarıçapı (dünya px)
+const AIMCFG={minPull:230,pull:.27,fine:.4,restartR:120};
+// önceki atış çentiği: tur başına kendi son atışın (yalnız bu cihazda, ekranda)
+const lastShot={};
 function setAim(A){aim=A;aimSet=A;const now=performance.now();if(NET.mode==='online'&&now-presT>110){presT=now;presAim=A?[+A.ang.toFixed(3),+A.pow.toFixed(3),sel.w]:null;pres()}}
 function clearAim(){aim=null;aimSet=null;pmode=null;drag=null;if(NET.mode==='online'&&presAim){presAim=null;pres()}}
 let tap=null;
 cv.addEventListener('pointerdown',e=>{audio();closePop();tap={x:e.clientX,y:e.clientY,t:performance.now(),w:toWorld(e)};
  if(flying&&flying.sim.ps.some(q=>q.live&&q.redirect)&&!flying.sim.redir){const w=toWorld(e);flying.sim.redir=[flying.sim.step+1,w.x,w.y];bar();return}
- const d=S;if(!d||d.phase!=='play'||busy()||!canAct(d.turn))return;
+ const d=S;if(!d||d.phase!=='play'||flying||!canAct(d.turn))return;
+ if(busy()&&pmode)return;
  if(pmode&&pmode.id==='skystone'){const w=toWorld(e),q=clampSky(d.turn,w.x,w.y);pmode.x=q.x;pmode.y=q.y;drag={place:1};cv.setPointerCapture(e.pointerId);bar();return}
  if(pmode&&(pmode.id==='devour'||pmode.id==='seal'||pmode.id==='current')){const w=toWorld(e);let best=null,bd=95;for(const co of d.cores)if(co.on){const dd=Math.hypot(co.x-w.x,co.y-w.y);if(dd<bd){bd=dd;best=co}}
   if(best&&(pmode.id!=='current'||!pmode.cid||best.id!==pmode.cid&&pmode.x==null)){pmode.cid=best.id;if(pmode.id==='current'){pmode.x=null;pmode.y=null}}
@@ -1640,12 +1664,17 @@ cv.addEventListener('pointerdown',e=>{audio();closePop();tap={x:e.clientX,y:e.cl
  if(pmode&&pmode.id==='crimson'){const w=toWorld(e),r=hitRect(1-d.turn);if(inRect(w.x,w.y,r,30)){pmode.zone=zoneAt(w.y);bar()}return}
  if(pmode&&pmode.simple){pmode=null;bar()}
  if(pmode)return;
- drag={sx:e.clientX,sy:e.clientY};cv.setPointerCapture(e.pointerId)});
+ // ikinci sürükleme ince ayardır (aynı mesafe daha küçük değişim); mancınığın yakınından başlayan sürükleme baştan nişan alır
+ const w0=toWorld(e),L0=launchPt(d.turn),near=Math.hypot(w0.x-L0.x,w0.y-L0.y)<AIMCFG.restartR;
+ drag={sx:e.clientX,sy:e.clientY,fine:aimSet&&!near?{ang:aimSet.ang,pow:aimSet.pow}:null,step:aimSet?Math.round(aimSet.pow*10):-1};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;
  if(drag.place===2){const w=toWorld(e),q=clampCore(w.x,w.y);pmode.x=q.x;pmode.y=q.y;return}
  if(drag.place){const w=toWorld(e),q=clampSky(S.turn,w.x,w.y);pmode.x=q.x;pmode.y=q.y;return}
- const dx=drag.sx-e.clientX,dy=drag.sy-e.clientY,len=Math.hypot(dx,dy);if(len<6)return;const base=Math.max(150,stage.clientWidth*.18);
- setAim({ang:Math.atan2(-dy,dx),pow:clamp(len/base,0,1),w:sel.w})});
+ const dx=drag.sx-e.clientX,dy=drag.sy-e.clientY,len=Math.hypot(dx,dy);if(len<6)return;const base=Math.max(AIMCFG.minPull,stage.clientWidth*AIMCFG.pull);
+ let A;if(drag.fine){const f=drag.fine,vx=Math.cos(f.ang)*f.pow*base+dx*AIMCFG.fine,vy=Math.sin(f.ang)*f.pow*base-dy*AIMCFG.fine;A={ang:Math.atan2(vy,vx),pow:clamp(Math.hypot(vx,vy)/base,0,1),w:sel.w}}
+ else A={ang:Math.atan2(-dy,dx),pow:clamp(len/base,0,1),w:sel.w};
+ const st=Math.round(A.pow*10);if(st!==drag.step){drag.step=st;haptic('tick')}
+ setAim(A)});
 cv.addEventListener('pointerup',e=>{const was=drag;drag=null;
  if(tap&&!pmode&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&performance.now()-tap.t<600)zoneTap(tap.w);tap=null;if(was&&!was.place&&aimSet&&NET.mode==='online'){presT=0;setAim(aimSet)}bar()});
 cv.addEventListener('pointercancel',()=>{drag=null});
@@ -1661,7 +1690,7 @@ function confirmMode(){const d=S,p=d.turn,m=pmode;
  else if(m.id==='current'){if(!m.cid)return toast('Önce taşıyacağın çekirdeğe dokun');if(m.x==null)return toast('Şimdi yeni yerine dokun');send({t:'power',p,id:'current',cid:m.cid,x:m.x,y:m.y})}
  else if(m.id==='crimson'){if(!m.zone)return toast('Hedef zayıf noktayı seç');send({t:'power',p,id:'crimson',zone:m.zone})}
  pmode=null;bar()}
-function fire(A){const d=S,p=d.turn;let w=sel.w;if(w!=='boulder'&&!(d.P[p].ammo[w]>0))w='boulder';
+function fire(A){const d=S,p=d.turn;lastShot[d.round+'|'+p]={ang:A.ang,pow:A.pow};let w=sel.w;if(w!=='boulder'&&!(d.P[p].ammo[w]>0))w='boulder';
  flying={p,w,ang:A.ang,pow:A.pow,pre:d,view:d,nEv:0,sim:makeSim(d,p,w,A.ang,A.pow,null)};sfx('launch');addPlay();ui();
  if(w!=='boulder'&&d.P[p].ammo[w]<=1)sel.w='boulder'}
 document.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'&&e.target.type!=='range')return;
@@ -1746,12 +1775,12 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
   fbSet(fb,'TAMAM',pmode.id);fb.disabled=false;return}
  const noCore=!d.cores.some(c=>c.on);const pw=el.pw.map(id=>{const c=costOf(d,p,id),dis=d.powerUsed||Ps.frozen||Ps.energy<c||((id==='devour'||id==='seal'||id==='current')&&noCore);return`<button class="slot ${pmode&&pmode.id===id?'sel':''}" data-pw="${id}" ${dis?'disabled':''} style="--c:${el.c}" title="${esc(PW[id].d)}"><i class="rn"></i>${pic(id)}<b>${PW[id].n}</b><em class="pw">${c}</em></button>`}).join('');
  const wp=['boulder',...el.wp].map(w=>`<button class="slot ${sel.w===w&&!pmode?'sel':''}" data-w="${w}" ${w!=='boulder'&&!(Ps.ammo[w]>0)?'disabled':''} style="--c:${w==='boulder'?'#cfc6b8':el.c}" title="${esc(wpDmg(w)+' · '+WP[w].d)}"><i class="rn"></i>${pic(w)}<b>${WP[w].n}</b><em>${w==='boulder'?'∞':'×'+Ps.ammo[w]}</em></button>`).join('');
- row.innerHTML=`<div class="grp" data-l="Güçler">${pw}</div><div class="grp" data-l="Mermiler">${wp}</div><div class="grp tz"><button class="slot gold" data-tez="1"><i class="rn"></i>${pic('tez')}<b>Tezgâh</b><em>${d.gold[p]}</em></button></div>`;
+ row.innerHTML=`<div class="grp tz"><button class="slot gold" data-tez="1"><i class="rn"></i>${pic('tez')}<b>Tezgâh</b><em>${d.gold[p]}</em></button></div><div class="grp" data-l="Güçler">${pw}</div><div class="grp" data-l="Mermiler">${wp}</div>`;
  lpBind(row);
  const warn=[Ps.frozen?'❄ Don: bu tur güç kullanamazsın':'',Ps.blind?'Buhar: nişan önizlemen yok':'',Ps.mud?'Çamur: menzilin %20 kısa':'',Ps.shake?'Deprem: önizlemen titriyor':'',Ps.z.watch<=0?'Gözcü kırık: önizlemen kısa':''].filter(Boolean);
  hint.style.display='';
  if(pmode&&pmode.simple){const P0=PW[pmode.id];hint.innerHTML=name+'<b>'+esc(P0.n)+'</b> · '+costOf(d,p,pmode.id)+' güç — '+esc(P0.d)+'<br><span class="tip">Kullanmak için <b>KULLAN</b>’a bas ya da simgeye tekrar dokun.</span>';fbSet(fb,'KULLAN',pmode.id);fb.disabled=false}
- else{hint.innerHTML=(warn.length?'<span class="warn">'+warn.join(' · ')+'</span><br>':'')+name+'<b>'+esc(WP[sel.w].n)+'</b> ('+wpDmg(sel.w)+') — '+esc(WP[sel.w].d)+(d.shotsLeft>1?' · <b>Çift atış!</b>':'')+(learn&&!aimSet?'<br><span class="tip">Ekranda sürükleyerek yön ve güç ayarla, sonra <b>ATEŞ</b>.</span>':'');
+ else{hint.innerHTML=(warn.length?'<span class="warn">'+warn.join(' · ')+'</span><br>':'')+name+'<b>'+esc(WP[sel.w].n)+'</b> ('+wpDmg(sel.w)+') — '+esc(WP[sel.w].d)+(d.shotsLeft>1?' · <b>Çift atış!</b>':'')+(learn&&!aimSet?'<br><span class="tip">Sapan gibi <b>geri çek</b>: yön ve güç ayarlanır, sonra <b>ATEŞ</b>. İkinci sürükleme ince ayardır.</span>':'');
   fbSet(fb,'ATEŞ',sel.w);fb.disabled=!aimSet}
  row.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{audio();pmode=null;sel.w=b.dataset.w;if(aimSet)aimSet.w=sel.w;sfx('ui');bar()});
  row.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{audio();const id=b.dataset.pw;
@@ -1800,7 +1829,7 @@ function screens(){
    $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};$('#go').onclick=()=>{const c=($('#code').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4)return toast('Kod 4 harf olmalı');goOnline(1,c)};return}
   if(menuView==='how'){const T=(i,h,t)=>`<div class="ht">${i}<div><b>${h}</b><span>${t}</span></div></div>`;
    ov(`<div class="card how2"><h2>Nasıl oynanır?</h2><div class="hgrid">
-   ${T(pic('boulder'),'Atış','Ekranı sürükle, yön ve gücü ayarla, ATEŞ’e bas. Önizleme rüzgârı göstermez; üstteki oka ve bayraklara bak.')}
+   ${T(pic('boulder'),'Atış','Sapan gibi geri çek: yön ve güç ayarlanır, ATEŞ’e bas. İkinci sürükleme ince ayardır. Önizleme rüzgârı göstermez; üstteki oka ve bayraklara bak.')}
    ${T(pic('gem'),'Çekirdekler','Ortadaki kristallerden mermini geçir: elementler birleşir, tepkime olur.')}
    ${T(pic('eye'),'Zayıf noktalar','Gözcü, Çekirdek ve Mahzen. Kırılınca rakip zayıflar.')}
    ${T(pic('devour'),'Güçler','Her elementin 3 gücü var. Her tur bir tane kullanabilirsin.')}
@@ -1988,7 +2017,7 @@ function tutTick(){const co=$('#coach'),ring=$('#cring');if(!TUT.on){co.classLis
  if(st.end){x=SW/2-w/2;y=SH*.32-h/2}
  y=clamp(y,6,SH-h-6);co.style.left=x+'px';co.style.top=y+'px'}
 setInterval(tutTick,200);
-window.__kd={KD_VER,DEBUG,get S(){return S},set S(v){S=v},apply,makeSim,simStep,send,commit,NET,EL,WP,PW,MAPS,UPG,RARE,TEZ,PU,CFG,hasR,costOf,newSeries,structRect,applyEvents,valid,botShot,botPower,botScore,BOTL,TUT,ui,get flying(){return flying},get animQ(){return animQ},get aimSet(){return aimSet},get pmode(){return pmode},get oppAim(){return oppAim},BOT};
+window.__kd={KD_VER,AIMCFG,get lastShot(){return lastShot},DEBUG,get S(){return S},set S(v){S=v},apply,makeSim,simStep,send,commit,NET,EL,WP,PW,MAPS,UPG,RARE,TEZ,PU,CFG,hasR,costOf,newSeries,structRect,applyEvents,valid,botShot,botPower,botScore,BOTL,TUT,ui,get flying(){return flying},get animQ(){return animQ},get aimSet(){return aimSet},get pmode(){return pmode},get oppAim(){return oppAim},BOT};
 }
 </script>
 </body>

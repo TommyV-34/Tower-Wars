@@ -5,7 +5,7 @@ async def main():
     async with async_playwright() as p:
         b=await launch(p,["--no-sandbox"])
         pg=await b.new_page(viewport={"width":844,"height":390},device_scale_factor=2)
-        errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("console",lambda m:m.type=="error" and '404' not in m.text and errs.append(m.text))
+        errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("console",lambda m:m.type=="error" and '404' not in m.text and 'WebSocket' not in m.text and 'ERR_' not in m.text and errs.append(m.text))  # ağ hataları oyun hatası sayılmaz
         await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
         await pg.fill("#nm","Faik");await pg.click("#bot");await pg.wait_for_timeout(300)
         if await pg.query_selector("#tskip"): await pg.click("#tskip");await pg.wait_for_timeout(300)  # first-visit tutorial offer
@@ -30,7 +30,7 @@ async def main():
                 on=await pg.query_selector('#fire.on')
                 if on:
                     x0,y0=box[0]+box[2]*.5,box[1]+box[3]*.45
-                    await pg.mouse.move(x0,y0);await pg.mouse.down();await pg.mouse.move(x0-random.randint(50,90),y0+random.randint(40,80),steps=5);await pg.mouse.up()
+                    sc=(await pg.evaluate("(()=>{const w=document.querySelector('#stage').clientWidth,A=__kd.AIMCFG;return A?Math.max(A.minPull,w*A.pull)/Math.max(150,w*.18):1})()"));await pg.mouse.move(x0,y0);await pg.mouse.down();await pg.mouse.move(x0-random.randint(50,90)*sc,y0+random.randint(40,80)*sc,steps=5);await pg.mouse.up()
                     await pg.wait_for_timeout(100);await pg.click('#fire');shots+=1;await pg.wait_for_timeout(400);continue
             if ph=='play' and st['t']==1 and not shot_aim:
                 oa=await pg.evaluate("!!__kd.oppAim")

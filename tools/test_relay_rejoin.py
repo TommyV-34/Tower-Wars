@@ -21,7 +21,7 @@ async def main():
             s=await S(A); pg={0:A,1:B}[s['turn']]
             box=await pg.eval_on_selector("#cv","e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")
             x0=box[0]+box[2]*.5;y0=box[1]+box[3]*.45;d=-1 if s['turn']==0 else 1
-            await pg.wait_for_selector('#fire.on',timeout=15000);await pg.evaluate("document.getElementById('intro').classList.remove('on')");await pg.mouse.move(x0,y0);await pg.mouse.down();await pg.mouse.move(x0+d*65,y0+65,steps=5);await pg.mouse.up();await pg.wait_for_timeout(150);print('DBG',s,await pg.evaluate("({fire:document.getElementById('fire').className,turn:__kd.S.turn,role:__kd.NET.role,fl:!!__kd.flying,aq:__kd.animQ.length,pend:__kd.NET.pend.size,ph:__kd.S.phase})"));await pg.click('#fire')
+            await pg.wait_for_selector('#fire.on',timeout=15000);await pg.evaluate("document.getElementById('intro').classList.remove('on')");await pg.mouse.move(x0,y0);await pg.mouse.down();sc=(await pg.evaluate("(()=>{const w=document.querySelector('#stage').clientWidth,A=__kd.AIMCFG;return A?Math.max(A.minPull,w*A.pull)/Math.max(150,w*.18):1})()"));await pg.mouse.move(x0+d*65*sc,y0+65*sc,steps=5);await pg.mouse.up();await pg.wait_for_timeout(150);print('DBG',s,await pg.evaluate("({fire:document.getElementById('fire').className,turn:__kd.S.turn,role:__kd.NET.role,fl:!!__kd.flying,aq:__kd.animQ.length,pend:__kd.NET.pend.size,ph:__kd.S.phase})"));await pg.click('#fire')
             for _ in range(40):
                 if not await A.evaluate("!!(__kd.flying||__kd.animQ.length)") and not await B.evaluate("!!(__kd.flying||__kd.animQ.length||__kd.NET.pend.size)"): break
                 await A.wait_for_timeout(250)

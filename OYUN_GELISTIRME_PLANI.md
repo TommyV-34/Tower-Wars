@@ -183,7 +183,7 @@ Kurallar ve ekonomi oturduktan sonra yap.
 - Üç seviye hedefte.
 - `ilk_oyuncu.py --seviye kolay` koşusunda insan modeli en az bir raunt kazanıyor.
 
-## Aşama 5: Nişan (sapan hissi) ve alt çubuk
+## [TAMAM] Aşama 5: Nişan (sapan hissi) ve alt çubuk
 
 1. **Lastik.**
    - Nişan alırken fırlatıcıdan parmağa gerilen bir lastik/bant çizilsin.
