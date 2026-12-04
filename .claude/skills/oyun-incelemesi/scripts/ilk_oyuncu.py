@@ -56,13 +56,29 @@ class Run:
         if await s.has(sel): await s.pg.locator(sel).first.click(timeout=5000); await s.pg.wait_for_timeout(350); return True
         return False
 
+    async def repair(s):
+        # canı yarının altındaysa tezgâhtan onarım alır (öğreticide gösterilen)
+        pg = s.pg
+        ok = await pg.evaluate("(()=>{const S=__kd.S,P=S.P[0];return P.castle<P.cmax*.5&&S.gold[0]>=__kd.TEZ.fix.c})()")
+        if not ok: return
+        if await s.tap('[data-tez]'): await s.tap('#pop [data-k="fix"]:not([disabled])'); await pg.wait_for_timeout(300)
+
+    async def use_power(s):
+        # yeni oyuncu da öğreticide öğrendiği gibi ara sıra hedef gerektirmeyen bir güç kullanır (KULLAN)
+        pg = s.pg
+        if random.random() > .6: return
+        ids = [i for i in ['curtain', 'frost', 'rain', 'quake', 'magnet', 'airshield'] if await s.has(f'[data-pw="{i}"]:not([disabled])')]
+        if not ids: return
+        await pg.locator(f'[data-pw="{random.choice(ids)}"]').first.click(); await pg.wait_for_timeout(200)
+        await s.tap(SEL['fire']); await pg.wait_for_timeout(1600)
+
     async def aim_fire(s):
         pg = s.pg; wsel = 'boulder'; slots = pg.locator(SEL['ammo_slots']); c = await slots.count()
         if c > 1 and random.random() < .5:
             i = random.randint(1, c - 1); wsel = await slots.nth(i).get_attribute('data-w') or 'boulder'; await slots.nth(i).click(); await pg.wait_for_timeout(150)
         await pg.evaluate(f"window.__w='{wsel}'"); A = await pg.evaluate(AIM_JS, s.a.gurultu)
         box = await pg.locator(SEL['canvas']).bounding_box(); sx, sy = box['x'] + box['width'] * .5, box['y'] + box['height'] * .55
-        base = max(150, (await pg.evaluate("document.querySelector('#stage').clientWidth")) * .18)
+        base = await pg.evaluate("(()=>{const w=document.querySelector('#stage').clientWidth,A=__kd.AIMCFG;return A?Math.max(A.minPull,w*A.pull):Math.max(150,w*.18)})()")
         L = A['pow'] * base; ex = sx - math.cos(A['ang']) * L; ey = sy + math.sin(A['ang']) * L
         await pg.mouse.move(sx, sy); await pg.mouse.down()
         for k in range(1, 9): await pg.mouse.move(sx + (ex - sx) * k / 8, sy + (ey - sy) * k / 8); await pg.wait_for_timeout(15)
@@ -122,6 +138,12 @@ async def series(r, rep):
             if await r.tap(SEL['intro_go']): continue
             if st['turn'] == 0 and not st['busy'] and await r.has(SEL['fire_on']):
                 if st['turnNo'] <= 2: await r.shot(f"nisan_t{st['turnNo']}_r{st['round']}")
+                await r.repair(); await r.use_power()
+                st2 = await pg.evaluate(STATE_JS)
+                if not (st2 and st2['ph'] == 'play' and st2['turn'] == 0): continue
+                for _ in range(20):
+                    if await r.has(SEL['fire_on']): break
+                    await pg.wait_for_timeout(200)
                 await r.aim_fire(); cur['oyuncu_atis'] += 1; await pg.wait_for_timeout(1200); continue
         await pg.wait_for_timeout(250)
     else:

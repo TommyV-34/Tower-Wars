@@ -169,7 +169,7 @@ Faik'in hissi de simülasyonla örtüşüyor: Hava ve Ateş güçlü, Su'nun has
 - `denge.py seri`: 1. raundu kaybeden seriyi %30-40 kazanıyor.
 - "Biriktir" stratejisi "hemen al"dan 10 puandan fazla kötü değil.
 
-## Aşama 4: Bot kalibrasyonu
+## [TAMAM] Aşama 4: Bot kalibrasyonu
 
 Kurallar ve ekonomi oturduktan sonra yap.
 
