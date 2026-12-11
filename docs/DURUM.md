@@ -1,2 +1,2 @@
-Not: Sprint 2 gece çalışması sürüyor (Aşama 0-4 kodlandı, Aşama 5 ölçümde).
-Senden bekleyen: yok.
+Not: Sprint 2 bitti (Aşama 0-7). Özet görüntüler: .qa/sprint2_ozet
+Senden bekleyen: oyunu oynayıp his (öğretici, mağaza kartları); yeni simgeler için Gemini görselleri (img/shop).
