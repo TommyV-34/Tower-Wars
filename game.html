@@ -626,6 +626,8 @@ const CFG={
  second:{hp:8},
  // geri dönüş: seride geride olan oyuncu (1. raundu kaybeden) sonraki raunda bu kadar ek kale canıyla başlar (Faik'e sorulacak)
  comeback:{hp:30},
+ // vuruş hissi: büyük isabet eşiği (hasar), kamera yakınlaşması (oran) ve süreleri (sn), sarsıntı, hasar rakamı. Düşük kalitede efektler 'low' ile çarpılır.
+ feel:{big:30,camZoom:.12,camIn:.1,camHold:.15,camOut:.25,shakeBase:6,shakePerDmg:.5,shakeMax:28,numSmall:28,numBig:58,numPop:.22,low:.6},
  // Ani Ölüm: raundun 'after'. turundan sonra (iki tarafın turları toplam) atış hasarı her tur 'step' kadar artar. after:0 kapalı.
  sd:{after:24,step:.1},
  dome:{overflow:1},
@@ -659,6 +661,7 @@ const PW={
 for(const k in PW)Object.defineProperty(PW[k],'cost',{get(){return CFG.pw[k].cost},set(v){CFG.pw[k].cost=v},enumerable:true});
 const ZONES=['watch','core','vault'];let ZMAX=CFG.castle.zone;
 const ZN={watch:'Gözcü',core:'Çekirdek',vault:'Mahzen'};
+const ZS={watch:['nişan çizgin kısaldı','rakibin nişan çizgisi kısaldı'],core:['güç dolumun yarıya indi','rakibin güç dolumu yarıya indi'],vault:['yeni özel mermi alamazsın','rakip yeni özel mermi alamaz']};
 const ZD={watch:'Kırılırsa nişan önizlemesi kısalır',core:'Kırılırsa güç dolumu yarıya iner',vault:'Her vuruşta 1 özel mermi kaybettirir; kırılırsa yeni mermi alınamaz'};
 const REACT={
  steam:{n:'Buhar Patlaması',c:'#e6f4ff',i:'steam',d:'Rakip sıradaki turunda nişan önizlemesini göremez'},
@@ -1413,7 +1416,7 @@ function consumeSimFx(sim){if(sim.fxi==null)sim.fxi=0;while(sim.fxi<sim.fx.lengt
  if(f.k==='boom'){impactFx(WSTY[f.w]||'stone',f.x,f.y,f.big);if(f.react)reactFx(f.react,f.x,f.y)}
  else if(f.k==='fuse'){const col=REACT[f.r].c;light(f.x,f.y,220,col,.8,.5);Q({kind:'glow',x:f.x,y:f.y,vx:0,vy:0,life:.25,size:50,grow:1.2,col:'#ffffff',a:.9});
   chips(f.x,f.y,14,col,'#ffffff',{cone:6.3,v0:160,v1:420,grav:300,size:7,add:1});for(let i=0;i<16;i++){const a=Math.random()*6.3;Q({kind:'glow',x:f.x+Math.cos(a)*80,y:f.y+Math.sin(a)*80,vx:-Math.cos(a)*300,vy:-Math.sin(a)*300,life:.26,size:5,col,a:1})}ring(f.x,f.y,110,col);sfx('fuse')}
- else if(f.k==='react'){const R=REACT[f.r];light(f.x,f.y,380,R.c,.7,.8);banner(R.n,R.c,R.i);shake=Math.max(shake,14);sfx('react')}
+ else if(f.k==='react'){const R=REACT[f.r];light(f.x,f.y,380,R.c,.7,.8);banner(R.n,R.c,R.i);shake=Math.max(shake,14*feelQ());camHit(f.x,f.y,.8);sfx('react')}
  else if(f.k==='curtain'){flames(f.x,f.y,14,20,{sp:120,vy:-160,hot:1});smoke(f.x,f.y,3,'#1c1210',{size:20,a:.4,vy:-80});light(f.x,f.y,160,'#ff8a3c',.6,.35)}
  else if(f.k==='pup'){light(f.x,f.y,160,f.c,.7,.45);Q({kind:'glow',x:f.x,y:f.y,vx:0,vy:0,life:.3,size:40,grow:1.5,col:f.c,a:.9});embers(f.x,f.y,14,f.c,{grav:-60,life:1.4,spread:24});sparks(f.x,f.y,10,f.c,{grav:0,v0:150,v1:320,life:.4,size:1.6});sfx('pup')}
  else if(f.k==='split'){Q({kind:'glow',x:f.x,y:f.y,vx:0,vy:0,life:.18,size:30,col:'#ffd9a0',a:.9});sparks(f.x,f.y,12,'#ffb347',{v0:120,v1:380,grav:600});smoke(f.x,f.y,3,'#3a3028',{size:16,a:.4})}
@@ -1589,7 +1592,9 @@ function drawPup(c,u,t){const b=Math.sin(t*2+u.id)*6,x=u.x,y=u.y+b,col=PU[u.type
  c.restore()}
 const SUTUN=['','_catlak','_kirik'].map(k=>loadImg('img/kanyon_sutun'+k+'.png'));
 function drawObs(c,ob,st,t){const r=obsRect(ob,st);c.save();
- if(ob.k==='sky'){const cx=r.x+r.w/2,cy=r.y+r.h/2+Math.sin(t*1.5)*6;c.fillStyle='#17110b';c.strokeStyle=EL.earth.c;c.lineWidth=2;c.shadowColor=EL.earth.c;c.shadowBlur=14;c.beginPath();
+ if(ob.k==='sky'&&imgOk(SUTUN[0])){const cx=r.x+r.w/2,cy=r.y+r.h/2+Math.sin(t*1.5)*6,f=(ob.hp??CFG.pw.skystone.hp)/CFG.pw.skystone.hp,im=f>.6?SUTUN[0]:imgOk(SUTUN[1])?SUTUN[1]:SUTUN[0],h=r.h*1.05,w=im.naturalWidth*h/im.naturalHeight;c.shadowColor=EL.earth.c;c.shadowBlur=16;c.drawImage(im,cx-w/2,cy-h/2,w,h);c.shadowBlur=0;
+  if(ob.hp!=null){c.fillStyle='rgba(0,0,0,.7)';c.fillRect(cx-32,cy-h/2-14,64,7);c.fillStyle=EL.earth.c;c.fillRect(cx-31,cy-h/2-13,62*clamp(f,0,1),5)}}
+ else if(ob.k==='sky'){const cx=r.x+r.w/2,cy=r.y+r.h/2+Math.sin(t*1.5)*6;c.fillStyle='#17110b';c.strokeStyle=EL.earth.c;c.lineWidth=2;c.shadowColor=EL.earth.c;c.shadowBlur=14;c.beginPath();
   c.moveTo(cx-30,cy-60);c.lineTo(cx+22,cy-78);c.lineTo(cx+36,cy-10);c.lineTo(cx+26,cy+70);c.lineTo(cx-20,cy+80);c.lineTo(cx-36,cy+10);c.closePath();c.fill();c.stroke();
   if(ob.hp!=null){c.shadowBlur=0;c.fillStyle='rgba(0,0,0,.7)';c.fillRect(cx-32,cy-98,64,7);c.fillStyle=EL.earth.c;c.fillRect(cx-31,cy-97,62*clamp(ob.hp/25,0,1),5)}
   if(st!==null||ob.hp!=null)for(let i=0;i<3;i++)P(cx+(Math.random()-.5)*40,cy+80,0,30,.6,2,'#e0a44088',true)}
@@ -1719,6 +1724,9 @@ function ftEv(pb,from){for(const e of pb.sim.ev.slice(from))if(e.k==='pup'){cons
  if(e.k==='pup'){const u=pb.pre.pups.find(x=>x.id===e.id);if(!u)continue;ft('pup','Küre topladın: mermin değince etkisi senin. Ortadaki küreler her tur yenilenir.');if(u.type==='mystery')ft('mystery','Gizemli Küre: rastgele bir etki. Çift atış ya da bedava güç olabilir… ama lanet de çıkabilir!')}
  else if(e.k==='react'&&String(e.r).startsWith('over_'))ft('over','Aşırı Yükleme! Kendi elementinin haritasında çekirdekten geçen mermi özel bir güç kazanır.')}}
 let freeze=0,punch=0,punchAt={x:W/2,y:H/2},debris=[],streaks=[];
+let cam={t:99,at:{x:W/2,y:H/2},amt:0};const feelQ=()=>QUAL.lv===0?CFG.feel.low:1;
+// büyük isabet, tepkime, zayıf nokta kırılışı: kamera kısa süre çarpma noktasına yaklaşır, sonra döner
+function camHit(x,y,str){const F=CFG.feel,amt=F.camZoom*(str||1)*feelQ();if(cam.t<F.camIn+F.camHold&&cam.amt>=amt)return;cam={t:0,at:{x,y},amt}}
 const hitR=[0,1].map(()=>({castle:{hit:0,flash:0}}));
 
 function react(a,b){if(!a||!a.P||!b.P||a.round!==b.round||!b.el[0])return;
@@ -1727,12 +1735,14 @@ function react(a,b){if(!a||!a.P||!b.P||a.round!==b.round||!b.el[0])return;
   if(da&&!db){for(let i=0;i<70;i++){const an=Math.PI+Math.random()*Math.PI,x=C.x+Math.cos(an)*DOME_R,y=C.y+Math.sin(an)*DOME_R;P(x,y,Math.cos(an)*(60+Math.random()*160),Math.sin(an)*(60+Math.random()*160),.9+Math.random()*.6,2+Math.random()*3,da.k==='ice'?'#cff5ff':'#d9ceff',true,400)}shake=Math.max(shake,12);sfx('crunch',true)}}
  for(const s of[0,1]){const dv=b.P[s].castle-a.P[s].castle,el=b.el[s],r=structRect(s),cx=r.x+r.w/2;
   if(TUT.on&&b.tut===3)for(const z of ZONES)if(b.P[s].z[z]<a.P[s].z[z])fmZone(s,z);
-  for(const z of ZONES){const za=a.P[s].z[z],zb=b.P[s].z[z];if(za>0&&zb===0){if(NET.mode!=='local'||NET.bot)ft(s===meSide()?'zmine':'zopp',(s===meSide()?ZN[z]+' noktan kırıldı: ':'Rakibin '+ZN[z]+' noktası kırıldı: ')+ZD[z].replace('Kırılırsa ','')+'.');impactFx('earth',cx,zoneY(z),true);light(cx,zoneY(z),280,EL[el].c,.8,.7);embers(cx,zoneY(z),16,EL[el].c,{sp:260,life:1.6});debrisBurst(s,'castle',18,el,{x:cx,y:zoneY(z)});banner(ZN[z]+' kırıldı',EL[el].c)}
+  for(const z of ZONES){const za=a.P[s].z[z],zb=b.P[s].z[z];if(za>0&&zb===0){if(NET.mode!=='local'||NET.bot)ft(s===meSide()?'zmine':'zopp',ZN[z]+' kırıldı: '+ZS[z][s===meSide()?0:1]+'.');impactFx('earth',cx,zoneY(z),true);light(cx,zoneY(z),280,EL[el].c,.8,.7);camHit(cx,zoneY(z),1.1);embers(cx,zoneY(z),16,EL[el].c,{sp:260,life:1.6});debrisBurst(s,'castle',18,el,{x:cx,y:zoneY(z)});banner(ZN[z]+' kırıldı',EL[el].c)}
    else if(za===0&&zb>0)floats.push({x:cx,y:zoneY(z),t:0,txt:ZN[z]+' onarıldı',c:'#8dffa9'})}
   if(!dv)continue;
   if(dv<0){const m=-dv,R=hitR[s].castle;R.hit=1;R.flash=1;let zy=r.y;for(const z of ZONES)if(b.P[s].z[z]<a.P[s].z[z]){zy=zoneY(z);break}
-   floats.push({x:cx+(Math.random()-.5)*30,y:zy-24,t:0,txt:'−'+m,c:m>=30?'#ffcf4d':'#ff5d5d',big:m>=30});
-   freeze=Math.max(freeze,Math.min(.16,.045+m/320));shake=Math.max(shake,Math.min(28,6+m*.5));punch=Math.min(1,punch+.25+m/60);punchAt={x:cx,y:zy};
+   floats.push({x:cx+(Math.random()-.5)*30,y:zy-24,t:0,txt:'−'+m,c:m>=CFG.feel.big?'#ffcf4d':'#ff5d5d',big:m>=CFG.feel.big,dmg:1});
+   const F=CFG.feel;freeze=Math.max(freeze,Math.min(.16,.045+m/320));shake=Math.max(shake,Math.min(F.shakeMax,F.shakeBase+m*F.shakePerDmg)*feelQ());if(m>=F.big)camHit(cx,zy,Math.min(1.4,m/F.big*.8+.2));
+   {const cm=b.P[s].cmax||1,fa=a.P[s].castle/cm,fb=b.P[s].castle/cm;if((fa>=.7&&fb<.7)||(fa>=.35&&fb<.35)){debrisBurst(s,'castle',Math.round(30*feelQ()),el,{x:cx,y:r.y+r.h*.15});impactFx('earth',cx,r.y+r.h*.2,true,true);camHit(cx,r.y+r.h*.3,1.1)}}
+punch=Math.min(1,punch+.25+m/60);punchAt={x:cx,y:zy};
    debrisBurst(s,'castle',Math.min(28,6+Math.round(m*.55)),el,{x:cx,y:zy});light(cx,zy,110+m*3,EL[el].c,.35,.35);sfx('crunch',m>=30);haptic(m>=30?'big':'hit');
    if(b.P[s].castle===0&&a.P[s].castle>0){haptic('fall');sfx('fall');for(let i=0;i<6;i++)setTimeout(()=>{impactFx(i%2?'earth':'fire',r.x+Math.random()*r.w,r.y+Math.random()*r.h*.7,true);debrisBurst(s,'castle',14,el)},i*200)}}
   else floats.push({x:cx,y:r.y-16,t:0,txt:'+'+dv,c:'#8dffa9'})}}
@@ -1749,7 +1759,7 @@ function render(d,t,dt){
  const c=ctx;c.setTransform(DPR*K,0,0,DPR*K,0,0);
  const mk=(d&&d.map)||'firtina';
  let sx=0,sy=0;if(shake>0){sx=(Math.random()-.5)*shake;sy=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*40)}
- c.fillStyle='#000';c.fillRect(0,0,W,H);c.save();c.translate(sx,sy);if(punch>0){const z=1+punch*.045;c.translate(punchAt.x,punchAt.y);c.scale(z,z);c.translate(-punchAt.x,-punchAt.y)}if(FM.z>.01&&FM.at){const z=1+FM.z*CFG.fm.zoom;c.translate(FM.at.x,FM.at.y);c.scale(z,z);c.translate(-FM.at.x,-FM.at.y)}c.drawImage(bg(mk),0,0);
+ c.fillStyle='#000';c.fillRect(0,0,W,H);c.save();c.translate(sx,sy);if(punch>0){const z=1+punch*.045;c.translate(punchAt.x,punchAt.y);c.scale(z,z);c.translate(-punchAt.x,-punchAt.y)}{const F=CFG.feel,T=F.camIn+F.camHold+F.camOut;if(cam.t<T){cam.t+=dt;const k=cam.t<F.camIn?cam.t/F.camIn:cam.t<F.camIn+F.camHold?1:Math.max(0,1-(cam.t-F.camIn-F.camHold)/F.camOut),e=k*k*(3-2*k),z=1+cam.amt*e;c.translate(cam.at.x,cam.at.y);c.scale(z,z);c.translate(-cam.at.x,-cam.at.y)}}if(FM.z>.01&&FM.at){const z=1+FM.z*CFG.fm.zoom;c.translate(FM.at.x,FM.at.y);c.scale(z,z);c.translate(-FM.at.x,-FM.at.y)}c.drawImage(bg(mk),0,0);
  // ambient
  const M=MAPS[mk];
  if(mk==='kul'&&Math.random()<.5)P(Math.random()*W,H,(Math.random()-.5)*20,-40-Math.random()*60,4,1.6+Math.random()*2,'#ff7a2a',true,-5);
@@ -1796,7 +1806,7 @@ function render(d,t,dt){
  drawParts(c);
  {const L=(animQ[0]&&animQ[0].sim)||(flying&&flying.sim);if(L&&d&&d.P&&d.el[0]&&d.el[1])for(const pr of L.ps)if(pr.live)drawProj(c,pr,t)}
  drawDebris(c);
- for(const f of floats){const pop=f.t<.18?1+(.18-f.t)*5:1,sz=(f.big?42:32)*pop;c.save();c.globalAlpha=Math.min(1,(1.7-f.t)/.5);c.fillStyle=f.c;c.font=`800 ${sz}px "Nunito Sans",sans-serif`;c.textAlign='center';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(f.txt,f.x,f.y);c.fillText(f.txt,f.x,f.y);c.restore()}
+ for(const f of floats){const F=CFG.feel,pt=F.numPop,pop=f.big?(f.t<pt?.4+.9*Math.sin(Math.min(1,f.t/pt)*Math.PI*.75)/Math.sin(Math.PI*.75):1):(f.t<.18?1+(.18-f.t)*5:1),sz=(f.dmg?(f.big?F.numBig:F.numSmall):f.big?42:32)*pop;if(f.big&&f.dmg){c.save();c.globalAlpha=Math.min(.6,(1.7-f.t)/.8);c.shadowColor=f.c;c.shadowBlur=24;c.fillStyle=f.c;c.font=`900 ${sz}px "Nunito Sans",sans-serif`;c.textAlign='center';c.fillText(f.txt,f.x,f.y);c.restore()}c.save();c.globalAlpha=Math.min(1,(1.7-f.t)/.5);c.fillStyle=f.c;c.font=`800 ${sz}px "Nunito Sans",sans-serif`;c.textAlign='center';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(f.txt,f.x,f.y);c.fillText(f.txt,f.x,f.y);c.restore()}
  if(DEBUG&&d&&d.P&&d.el[0]&&d.el[1])drawDebug(c,d);
  c.restore();
  if(flash>0){c.fillStyle=`rgba(255,246,232,${flash*.42})`;c.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*2)}
@@ -2323,7 +2333,7 @@ function fmGold(a,b){if(TUT.on||NET.mode==='online'||!b.P||b.phase!=='play'){FM.
 // tezgâh hiç açılmadıysa hafifçe parlar (çevrim içi dahil)
 function tezGlow(){try{return!localStorage.getItem('kd-tez-used')}catch(e){return false}}
 window.__kd={KD_VER,QUAL,get parts(){return parts},fxTest(){const x=W/2,y=520;boomFx(x,y,'#ff6a2b',true);reactFx('firestorm',x,y);impactFx('fire',x+80,y,true);impactFx('earth',x-80,y,true);banner('Test','#ff6a2b','rage')},NETCFG,AIMCFG,get lastShot(){return lastShot},DEBUG,get S(){return S},set S(v){S=v},apply,makeSim,simStep,send,commit,NET,EL,WP,PW,MAPS,UPG,RARE,TEZ,PU,CFG,hasR,costOf,newSeries,structRect,applyEvents,valid,botShot,botPower,botScore,BOTL,TUT,ui,get flying(){return flying},get animQ(){return animQ},get aimSet(){return aimSet},get pmode(){return pmode},get oppAim(){return oppAim},BOT};
-Object.assign(window.__kd,{FM,fm,fmClose,fmReset,tutStart,tutAllDone,fmTest(){fmReset();FM.q.push({key:'test',html:'<b>Deneme kartı.</b> İki cümleye kadar açıklama burada durur; sahayı ve kaleleri kapatmaz.',pt:{x:800,y:400},slow:false});fmNext()},toastTest(){tq.length=0;bq.length=0;toast('Deneme bildirimi: rakip bir güç kullandı')}});
+Object.assign(window.__kd,{fire,setW(w){sel.w=w},get cam(){return cam},FM,fm,fmClose,fmReset,tutStart,tutAllDone,fmTest(){fmReset();FM.q.push({key:'test',html:'<b>Deneme kartı.</b> İki cümleye kadar açıklama burada durur; sahayı ve kaleleri kapatmaz.',pt:{x:800,y:400},slow:false});fmNext()},toastTest(){tq.length=0;bq.length=0;toast('Deneme bildirimi: rakip bir güç kullandı')}});
 }
 </script>
 </body>

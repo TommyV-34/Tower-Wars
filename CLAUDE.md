@@ -36,7 +36,8 @@ Claude Code bu repoda çalışmaya başlamadan önce bunu okumalı. Tarihli kara
 - **"İlk kez" anları (`fm()`):** kısa duraklama + ağır çekim + yakınlaşma (`CFG.fm`), sonra oyun durur, kart alt şeritte dokunana kadar kalır; bot bekler, süre işlemez. Öğreticide bölüm başına en fazla 4-5 an. Bota karşı ve aynı cihazda ekonomi anları (tezgâh, altın) cihazda bir kez; mağaza ve element seçimi açıklaması kartın içinde satır olarak. Çevrim içinde kart yok, tezgâh yalnız parlar.
 - **Öğretici (`S.tut` 1-3, `TUT`):** üç bölüm, her biri "Öğretici" bota karşı tek raunt; sen hep Ateş, bot Toprak, haritalar `CFG.tut.map`. 1 Atış (Kaya + 3 özel mermi; rüzgâr, zayıf nokta, güç, çekirdek, küre kapalı; süre işlemez) · 2 Saha ve güçler (küreler en fazla 2, kolay yerlerde; çekirdek ve tepkime; güçler) · 3 Savaş (zayıf noktalar ve kademeli rüzgâr). Öğreticide ekonomi yok (altın, tezgâh, mağaza gizli). Kilitler reducer'da `S.tut` ile; normal maçlarda `S.tut` yok. Bitenler `kd-tut-1..3`, hepsi `kd-tut-done`.
 - **Bot:** `BOTL`, `botAct`, `botShot` (ızgara arama + sapma), `botPower`. Bot her zaman oyuncu 1; nişanını `oppAim` ile canlandırır.
-- **Render:** yapılar offscreen canvas'ta katmanlı; hasar delik/yanık/çökme. Vuruş hissi: enkaz, halka, hit-stop, zoom. İkonlar kodla (`ico()`), mermiler boyalı resim (`img/pr`).
+- **Render:** yapılar offscreen canvas'ta katmanlı; hasar delik/yanık/çökme. Vuruş hissi (`CFG.feel`): büyük isabet, tepkime ve zayıf nokta kırılışında yarım saniyelik kamera yakınlaşması (`camHit`), hasara göre sarsıntı, büyük hasar rakamı, kale %70 ve %35'in altına inince parça kopması; düşük kalitede hafifler. İkonlar kodla (`ico()`), mermiler boyalı resim (`img/pr`).
+- **Görsel yuvaları:** dosya varsa resim, yoksa kod çizimi (`imgOk`). Liste ve stil `docs/SANAT_YONU.md`'de. Kolajlar `art/kaynak/`, kesmek için `python tools/kolaj_kes.py`.
 - **Performans:** `QUAL` 2/1/0, kare hızı 42'nin altına inerse kendiliğinden düşer.
 - **Hata ayıklama:** `window.__kd` (S, apply, makeSim, simStep, CFG, NET, botShot, ...). `?debug=1` isabet alanlarını çizer.
 
@@ -48,6 +49,7 @@ Claude Code bu repoda çalışmaya başlamadan önce bunu okumalı. Tarihli kara
 - Mağaza (kalıcı, her biri en fazla 2 kez): Sur Güçlendirme (+28 can, 120), Geniş Cephanelik (her özelden +2, 110), Odak Taşı (güç −%15, 130), Keskin Mancınık (hasar +%10, 130), Ruh Kaynağı (+4 güç/tur, 120). Kaybeden 120, kazanan 60 altın; başlangıç 80.
 - Nadir teklifler: her raunt arası her oyuncuya havuzdan 2 tane (`rnd(S)`), tek seviye, mor kart. Havuz 11 kart (`CFG.rare`, `off:1` olanlar teklif edilmez): Pazarlıkçı (tezgâh −%25, 90), Öncü Darbe (ilk atış ×2, 90), Fırtına Pusulası (rüzgâr −%30, 80), Şans Sandığı (rastgele bir nadir kart, 60), Son Nefes (raunt başına bir kez 1 canla ayakta, 90), Vampir Taşı (verilen hasarın %15'i onarım, 90), Altın Avcısı (Altın Kesesi ×2, isabet +5 altın, 80) ve 4 element imzası (Kor Mührü, Derin Buz, Çifte Siper, Durgun Göz; yalnız o elementle oynarken işler). Yeni kart havuzu büyütmez, en zayıfın yerine geçer. Mağaza kartı: büyük simge + tek büyük değer (`UPV`), simge resmi `img/shop/<anahtar>.png` konursa kullanılır.
 - Tezgâh (atışta): özel mermi +1 (70), onarım +25 (90), güç iksiri +30 (60).
+- Ani Ölüm (`CFG.sd`): raundun 24. turundan (her oyuncunun 12. turu) sonra atış hasarı her tur +%10; HUD'da "Hasar +%X".
 - Tur 30 sn. Atış: sapan gibi geri çek (tam güç için max(150 px, sahne ×0,18), `AIMCFG`), sonra ATEŞ; ikinci sürükleme ince ayar (×0,4). Kale 200 can. Güç 100'e kadar, tur başına +20.
 
 ### Zayıf noktalar (her biri 45 can)
@@ -68,7 +70,7 @@ Kül Vadisi (ateş, geniş sıçrama, rüzgâr 0.8) · Donmuş Geçit (su, bir k
 - **Ateş:** Lav Topu 14 ×4 (5 parça) · Güneş Patlaması 30 ×4 (komşuya alev) · Magma Bombası 46 ×2 (3 tur yanık). Buz kubbesini 1,5 kat eritir.
 - **Su:** Güç Küresi 28 ×6 (power-up etkisi 2 kat) · Buz Dikenleri 18 ×4 (3 diken) · Gelgit Topu 58 ×2 (bölgeye +10).
 - **Toprak:** Kıvılcım Kaya 15 ×5 (tepede 3'e bölünür) · Taş Mızrak 38 ×3 (siperi deler) · Toprak Yumruğu 44 ×2 (engel parçalar, rüzgâr duvarından geçer).
-- **Hava:** Rüzgâr Bıçağı 28 ×7 (dümdüz, siperi keser) · Hortum Topu 36 ×4 (savunmaları söker) · Yıldırım 48 ×3 (dokununca kırılır).
+- **Hava:** Rüzgâr Bıçağı 22 ×7 (dümdüz, siperi keser) · Hortum Topu 36 ×4 (savunmaları söker) · Yıldırım 48 ×3 (dokununca kırılır).
 
 ### Güçler (çekirdek gücü / savunma / imza)
 - **Ateş:** Çekirdeği Yut (30, sıradaki atış +%25) · Alev Perdesi (45, 2 tur perdeden geçen −%40) · Kızıl Yağmur (50, bölgeye 3 tur 8).
@@ -81,7 +83,7 @@ Alınınca adı küre üstünde yazar. Altın Kesesi (+40), Cephane Sandığı, 
 
 ## Denge
 
-- Ölçüm: `oyun-incelemesi` skill'i, `denge.py insan|bot|seri|yukseltme` (insan modeli), `ilk_oyuncu.py`. Hedef: her element %45-55, hiçbir harita-element %65 üstü değil, ilk atan %50-53, yükseltme/nadir +4..+7 puan, 1. raundu kaybeden seriyi %30-40. Bot (bot kazanır) yaklaşık Kolay %43, Orta %62, Zor %89. Son sonuçlar karar günlüğünde.
+- Ölçüm: `oyun-incelemesi` skill'i, `denge.py insan|bot|seri|yukseltme` (insan modeli), `ilk_oyuncu.py`. Hedef: her element %45-55, hiçbir harita-element %65 üstü değil, ilk atan %50-53, yükseltme/nadir +4..+7 puan, 1. raundu kaybeden seriyi %30-40. Bot (bot kazanır) yaklaşık Kolay %42, Orta %60, Zor %84. Raunt süresi: `denge.py tempo` (hedef Kolay bota karşı raunt 2-3 dk, seri en fazla 8 dk). Son sonuçlar karar günlüğünde.
 - Bot bir vekil; son söz Faik ve Berra'nın oyun hissi.
 
 ## Test araçları (tools/)
