@@ -17,7 +17,7 @@ async def main():
             pg.on("console", lambda m, n=n: errs.append(n + " " + m.text) if m.type == "error" else None)
             await pg.goto(URL)
         await A.wait_for_timeout(600)
-        await A.fill("#nm", "Faik"); await A.click("#host")
+        await A.click("#friend"); await A.wait_for_timeout(200); await A.fill("#nm", "Faik"); await A.click("#host")
         await A.wait_for_timeout(300)
         code = await A.inner_text(".code")
         await A.screenshot(path="r0_waitA.png")

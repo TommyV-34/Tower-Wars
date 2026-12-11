@@ -24,6 +24,20 @@ JS = r"""
    out.push(`${S.map} ${el} ${pw} ${ww} ev=${sim.ev.map(e=>e.k+(e.zone?':'+e.zone:'')+(e.r?':'+e.r:'')).join(',')} hp=${K.S.P?K.S.P.map(x=>x.castle+'['+Object.values(x.z).join('/')+']').join(' '):'-'}`);
   }
  }
+ // Sprint 2: yeni nadir kartlar ve öğretici kilitleri
+ {const chk=(c,m)=>{if(!c){errs++;out.push('KURAL HATASI: '+m)}};
+  let S=K.newSeries(7,['A','B']);S=K.apply(S,{t:'el',p:S.picker,el:'fire'});S=K.apply(S,{t:'el',p:S.picker,el:'water'});const p=S.turn,o=1-p,cp=x=>JSON.parse(JSON.stringify(x));
+  let T=cp(S);T.rare[p].vampire=1;T.P[p].castle=100;T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,zone:'core',d:40}]});chk(T.P[p].castle===106,'vampir');
+  T=cp(S);T.rare[p].hunter=1;let g0=T.gold[p];T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,zone:'core',d:20}]});chk(T.gold[p]-g0===17,'altın avcısı');
+  T=cp(S);T.rare[o].last=1;T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,zone:'core',d:999}]});chk(T.P[o].castle===1&&T.phase==='play','son nefes');
+  T=cp(S);T.phase='shop';T.ready=[false,false];T.offer=[['chance'],[]];T.gold[0]=500;T=K.apply(T,{t:'up',p:0,k:'chance'});chk(Object.keys(T.rare[0]).length===2,'şans sandığı');
+  for(const lv of [1,2,3]){let U=K.newSeries(9,['A','B']);U.tut=lv;U.first=1;U.picker=0;U=K.apply(U,{t:'el',p:0,el:'fire'});U=K.apply(U,{t:'el',p:1,el:'earth'});
+   chk(U.P[0].castle===K.CFG.tut.hp[lv-1],'öğretici can '+lv);chk((U.cores.length>0)===(lv>1),'öğretici çekirdek '+lv);
+   chk(K.valid(U,{t:'power',p:0,id:'curtain'})===(lv>1),'öğretici güç '+lv);chk(!K.valid(U,{t:'buy',p:0,item:'fix'}),'öğretici tezgâh '+lv);
+   if(lv<3)chk(U.wind===0,'öğretici rüzgâr '+lv);
+   let V=K.apply(U,{t:'shot',p:0,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:1,zone:'watch',d:30}]});chk((V.P[1].z.watch<U.P[1].z.watch)===(lv===3),'öğretici zayıf nokta '+lv);
+   V=K.apply(U,{t:'shot',p:0,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:1,zone:'core',d:999}]});chk(V.phase==='over','öğretici tek raunt '+lv)}
+ }
  return {errs,out};})()
 """
 async def main():

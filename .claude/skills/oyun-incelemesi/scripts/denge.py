@@ -36,7 +36,7 @@ async def launch(pw, chrome):
 
 
 def jobs_for(a):
-    H = dict(noise=a.gurultu, naive=True, tez=True)
+    H = dict(noise=a.gurultu, naive=True, tez=True, core=a.cekirdek, windErr=a.ruzgar)
     U = dict(noise=.03, naive=False, tez=True)
     pairs = [(x, y) for x in ELS for y in ELS if x != y]
     J = []
@@ -50,7 +50,7 @@ def jobs_for(a):
             for x, y in pairs: J.append(dict(kind='round', a=x, b=y, map=mp, models=[H, B], opts=dict(map=mp), lvl=a.seviye))
     elif a.mod == 'yukseltme':
         UPS = ['hp', 'ammo', 'cost', 'dmg', 'energy']
-        RARES = ['treasure', 'haggle', 'armor', 'vanguard', 'resonance', 'luck', 'compass', 'sig_fire', 'sig_water', 'sig_earth', 'sig_air']
+        RARES = ['treasure', 'haggle', 'armor', 'vanguard', 'resonance', 'luck', 'compass', 'last', 'vampire', 'hunter', 'sig_fire', 'sig_water', 'sig_earth', 'sig_air']
         items = a.ogeler.split(',') if a.ogeler else ['yok'] + UPS + RARES
         for up in items:
             sig = up.startswith('sig_') and up[4:]
@@ -61,6 +61,12 @@ def jobs_for(a):
                     if up in UPS: o['up'] = [{up: 1}, None]
                     elif up != 'yok': o['rare'] = [{up: 1}, None]
                     J.append(dict(kind='round', a=x, b=y, map=mp, up=up, models=[H, H], opts=o))
+    elif a.mod == 'nadir_seri':
+        # ekonomi kartları tek rauntta ölçülemez: oyuncu 0 seriye kartla başlar, seri kazanma oranı
+        items = a.ogeler.split(',') if a.ogeler else ['yok', 'treasure', 'hunter', 'haggle', 'last', 'vampire']
+        for it in items:
+            for k in range(a.n):
+                J.append(dict(kind='series', grp=it, models=[H, H], opts=dict(policy=['oncelik', 'oncelik'], give=[None if it == 'yok' else it, None])))
     elif a.mod == 'seri':
         for k in range(48):
             J.append(dict(kind='series', grp='esit', models=[H, H], opts=dict(policy=['oncelik', 'oncelik'])))
@@ -71,11 +77,13 @@ def jobs_for(a):
 
 async def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('mod', choices=['insan', 'usta', 'bot', 'seri', 'yukseltme'])
+    ap.add_argument('mod', choices=['insan', 'usta', 'bot', 'seri', 'yukseltme', 'nadir_seri'])
     ap.add_argument('--seviye', default='kolay', choices=['kolay', 'orta', 'zor'])
     ap.add_argument('--n', type=int, default=12)
     ap.add_argument('--ayar', default='')
     ap.add_argument('--gurultu', type=float, default=.11)
+    ap.add_argument('--cekirdek', type=float, default=.3, help='insan modelinin atışların ne kadarında çekirdek/küre aradığı')
+    ap.add_argument('--ruzgar', type=float, default=.06, help='insan modelinin rüzgâr okuma hatası')
     ap.add_argument('--kaydet', action='store_true')
     ap.add_argument('--root', default='.')
     ap.add_argument('--chrome', default=None)
@@ -110,7 +118,8 @@ async def main():
                     if j['kind'] == 'round':
                         js = f"(()=>{{const r=[];for(let s=1;s<={a.n};s++)r.push(kdRound('{j['a']}','{j['b']}',s*17+101,{json.dumps(j['models'])},{json.dumps(j['opts'])}));return r}})()"
                     else:
-                        js = f"(()=>{{const r=[];for(let s=1;s<=Math.max(2,Math.round({a.n}/4));s++)r.push(kdSeries(s*31+{len(res)}*977+7,{json.dumps(j['models'])},{json.dumps(j['opts'])}));return r}})()"
+                        ns = 1 if a.mod == 'nadir_seri' else 'Math.max(2,Math.round(%d/4))' % a.n
+                        js = f"(()=>{{const r=[];for(let s=1;s<={ns};s++)r.push(kdSeries(s*31+{len(res)}*977+7,{json.dumps(j['models'])},{json.dumps(j['opts'])}));return r}})()"
                     res.append((j, await pg.evaluate(js)))
             t0 = time.time()
             await asyncio.gather(*[worker(p) for p in pages])
@@ -153,7 +162,7 @@ def summarize(a, res, gercek_bot):
         for j, rs in res:
             for o in rs: u.setdefault(j['up'], [0, 0]); u[j['up']][1] += 1; u[j['up']][0] += o['winner'] == 0
         out['yukseltme'] = {k: pct(*v) for k, v in u.items()}
-    elif a.mod == 'seri':
+    elif a.mod in ('seri', 'nadir_seri'):
         g = {}
         for j, rs in res:
             for o in rs:

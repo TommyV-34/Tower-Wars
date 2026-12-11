@@ -28,6 +28,7 @@ python .claude/skills/oyun-incelemesi/scripts/denge.py bot --seviye kolay --kayd
 python .claude/skills/oyun-incelemesi/scripts/denge.py seri --kaydet            # tam seri: geri dönüş ve "biriktir" stratejisi
 python .claude/skills/oyun-incelemesi/scripts/denge.py yukseltme --kaydet       # her yükseltmenin 1. seviye değeri
 python .claude/skills/oyun-incelemesi/scripts/ilk_oyuncu.py --seviye kolay      # gerçek arayüzle öğretici + bota karşı seri
+python .claude/skills/oyun-incelemesi/scripts/denge.py nadir_seri --n 120       # ekonomi kartları (Hazine, Altın Avcısı...): seriye kartla başlayan tarafın seri kazanma oranı
 ```
 
 - `--n 12` maç sayısını belirler. Karar vermeden önce en az `--n 12` kullan; hızlı deneme için `--n 4` yeter.
@@ -48,7 +49,9 @@ python .claude/skills/oyun-incelemesi/scripts/ilk_oyuncu.py --seviye kolay      
 | Her yükseltmenin 1. seviyesi | Kazanma oranına +4 ile +7 puan |
 | Raunt uzunluğu (insan modu) | Bugünkünden belirgin uzamasın (bkz. `.qa/denge_insan.json`) |
 
-`ilk_oyuncu.py` için: öğretici baştan sona bütün adımlarıyla bitmeli, hiçbir adımda "TAKILDI" olmamalı, sayfa hatası olmamalı.
+`ilk_oyuncu.py` için: öğreticinin 3 bölümü baştan sona bitmeli, hiçbir adımda "TAKILDI" olmamalı, sayfa hatası olmamalı. Raporda her bölümün süresi, "ilk kez" kartları (`ilk_kez_kartlari`, `arayuz_kartlari`) ve `bildirim_sayisi` yazar; bir bölümde 5'ten fazla kart çıkmamalı.
+
+İnsan modeli (Sprint 2'den beri): atışların `--cekirdek` (varsayılan 0,3) kadarında çekirdek ve küre arar, rüzgârı okurken `--ruzgar` (0,06) kadar hata yapar. Eski modelle karşılaştırmak için `--cekirdek 0 --ruzgar 0` ver; kural değişmediyse tek raunt sonuçları birebir aynı çıkar.
 
 ## Akış
 

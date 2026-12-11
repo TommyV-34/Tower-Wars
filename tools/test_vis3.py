@@ -7,7 +7,7 @@ async def main():
         pg=await b.new_page(viewport={"width":844,"height":390},device_scale_factor=2)
         errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("console",lambda m:m.type=="error" and errs.append(m.text))
         await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
-        await pg.fill("#nm","Faik");await pg.click("#hot");await pg.wait_for_timeout(300)
+        await pg.click("#friend");await pg.wait_for_timeout(200);await pg.fill("#nm","Faik");await pg.click("#hot");await pg.wait_for_timeout(300)
         await pg.screenshot(path="v_draft0.png")
         await pg.click('[data-e="fire"]');await pg.click('#esec');await pg.wait_for_timeout(200);await pg.click('[data-e="water"]');await pg.click('#esec');await pg.wait_for_timeout(700)
         await pg.screenshot(path="v_intro.png")
@@ -18,6 +18,8 @@ async def main():
         W=lambda x,y:(box[0]+x/1600*box[2],box[1]+y/900*box[3])
         # each player's turn: try a targeting power and screenshot
         for step in range(4):
+            for _ in range(3):
+                if await pg.query_selector('#fm.on'): await pg.click('#fm',position={'x':30,'y':30});await pg.wait_for_timeout(300)
             S=await pg.evaluate("({t:__kd.S.turn,el:__kd.S.el[__kd.S.turn],cores:__kd.S.cores.filter(c=>c.on),en:__kd.S.P[__kd.S.turn].energy})")
             el=S['el'];pid={'fire':['devour','crimson','curtain'],'water':['current','frost','rain']}[el][step//2%3]
             btn=await pg.query_selector(f'[data-pw="{pid}"]')

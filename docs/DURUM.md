@@ -1,2 +1,2 @@
-Not: Sprint 2 gece çalışması sürüyor (Aşama 0-1 bitti, Aşama 2 başladı).
+Not: Sprint 2 gece çalışması sürüyor (Aşama 0-4 kodlandı, Aşama 5 ölçümde).
 Senden bekleyen: yok.

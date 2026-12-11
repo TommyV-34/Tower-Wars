@@ -43,7 +43,7 @@ async def launch(pw, chrome):
 
 
 class Run:
-    def __init__(s, pg, out, a): s.pg, s.out, s.a, s.n, s.log = pg, out, a, 0, []
+    def __init__(s, pg, out, a): s.pg, s.out, s.a, s.n, s.log, s.cards = pg, out, a, 0, [], []
 
     async def shot(s, name):
         s.n += 1; p = os.path.join(s.out, f"{s.n:02d}_{name}.png"); await s.pg.screenshot(path=p); return p
@@ -55,6 +55,13 @@ class Run:
     async def tap(s, sel):
         if await s.has(sel): await s.pg.locator(sel).first.click(timeout=5000); await s.pg.wait_for_timeout(350); return True
         return False
+
+    async def close_card(s):
+        # "ilk kez" kartı açıksa kaydedip dokunarak kapatır
+        while await s.has('#fm.on'):
+            txt = (await s.pg.inner_text('#fm .fmc')).split(chr(10))[0]
+            s.cards.append(txt[:90]); await s.shot('ilk_kez')
+            await s.pg.locator('#fm').click(position={'x': 30, 'y': 30}); await s.pg.wait_for_timeout(400)
 
     async def repair(s):
         # canı yarının altındaysa tezgâhtan onarım alır (öğreticide gösterilen)
@@ -69,13 +76,16 @@ class Run:
         if not always and random.random() > .6: return
         ids = [i for i in ['curtain', 'frost', 'rain', 'quake', 'magnet', 'airshield'] if await s.has(f'[data-pw="{i}"]:not([disabled])')]
         if not ids: return
-        await pg.locator(f'[data-pw="{random.choice(ids)}"]').first.click(); await pg.wait_for_timeout(200)
-        await s.tap(SEL['fire']); await pg.wait_for_timeout(1600)
+        await pg.locator(f'[data-pw="{random.choice(ids)}"]').first.click(); await pg.wait_for_timeout(300)
+        await s.close_card()
+        await s.tap('#fire.on:not([disabled])'); await pg.wait_for_timeout(1600)
 
     async def aim_fire(s):
+        await s.close_card()
+        if not await s.has(SEL['fire_on']): return
         pg = s.pg; wsel = 'boulder'; slots = pg.locator(SEL['ammo_slots']); c = await slots.count()
         if c > 1 and random.random() < .5:
-            i = random.randint(1, c - 1); wsel = await slots.nth(i).get_attribute('data-w') or 'boulder'; await slots.nth(i).click(); await pg.wait_for_timeout(150)
+            i = random.randint(1, c - 1); wsel = await slots.nth(i).get_attribute('data-w') or 'boulder'; await slots.nth(i).click(); await pg.wait_for_timeout(400); await s.close_card()
         await pg.evaluate(f"window.__w='{wsel}'"); A = await pg.evaluate(AIM_JS, s.a.gurultu)
         box = await pg.locator(SEL['canvas']).bounding_box(); sx, sy = box['x'] + box['width'] * .5, box['y'] + box['height'] * .55
         base = await pg.evaluate("(()=>{const w=document.querySelector('#stage').clientWidth,A=__kd.AIMCFG;return A?Math.max(A.minPull,w*A.pull):Math.max(150,w*.18)})()")
@@ -85,57 +95,45 @@ class Run:
         await pg.mouse.up(); await pg.wait_for_timeout(120); await s.tap(SEL['fire'])
 
 
-async def train_extras(r):
-    # antrenmanın 3. turunda koçun söylediğini yapar: bir güç kullanır, tezgâhtan bir özel mermi alır
-    pg = r.pg
-    await r.use_power(always=True)
-    sp = pg.locator('#row [data-w]:not([data-w="boulder"]):not([disabled])')
-    if await sp.count():
-        await sp.first.click(); await pg.wait_for_timeout(150)
-        if await r.tap('[data-tez]'): await r.tap('#pop [data-k="ammo"]:not([disabled])'); await pg.wait_for_timeout(300)
-
-
 async def tutorial(r, rep):
-    # Yeni öğretici: A) antrenman (kukla kale, 3 tur, kontrol listesi) -> B) öğretici maç -> C) mağaza -> "Artık hazırsın"
-    pg = r.pg; t0 = time.time(); last = ''; steps = []; stages = []; extras = False
+    # Öğretici: menü -> Öğretici -> 3 bölüm (her biri öğretici bota karşı tek raunt). "İlk kez" kartları dokunarak kapanır.
+    pg = r.pg; t0 = time.time(); cards = []; parts = []
     if not await r.tap(SEL['tut_menu']): rep['hatalar'].append('Öğretici düğmesi bulunamadı'); return
-    await pg.wait_for_timeout(1200); await r.shot('ogretici_baslangic')
-    while time.time() - t0 < 600:
-        stg = await pg.evaluate("__kd.TUT.stage")
-        if not stages or stages[-1] != stg: stages.append(stg)
-        if await r.tap(SEL['intro_go']): continue
-        coach = (await pg.inner_text('#coach')) if await r.has('#coach.on') else ''
-        if coach and coach != last: last = coach; steps.append(coach.split('\n')[0]); await r.shot('ogretici_adim')
-        if await r.has(SEL['coach_done']): await r.shot('ogretici_son'); await r.tap(SEL['coach_done']); break
+    if not await r.tap('[data-tl="1"]'): rep['hatalar'].append('Bölüm 1 düğmesi bulunamadı'); return
+    await pg.wait_for_timeout(1200); await r.shot('ogretici_baslangic'); lv = 1; lvt = time.time(); shots = 0
+    while time.time() - t0 < 900:
+        if await r.has('#fm.on'):
+            txt = (await pg.inner_text('#fm .fmc')).split(chr(10))[0]
+            cards.append([lv, round(time.time() - lvt), txt[:90]]); await r.shot(f'ilk_kez_b{lv}')
+            await pg.locator('#fm').click(position={'x': 30, 'y': 30}); await pg.wait_for_timeout(400); continue
+        if await r.has('#cnextlv') or await r.has(SEL['coach_done']):
+            st = await pg.evaluate(STATE_JS)
+            parts.append({'bolum': lv, 'sure_sn': round(time.time() - lvt), 'skor': st['wins'] if st else None, 'oyuncu_atis': shots})
+            await r.shot(f'bolum{lv}_son')
+            if await r.has('#cnextlv'): await r.tap('#cnextlv'); lv += 1; lvt = time.time(); shots = 0; await pg.wait_for_timeout(1200); continue
+            await r.tap(SEL['coach_done']); break
         st = await pg.evaluate(STATE_JS)
-        if st is None and time.time() - t0 > 5: break
-        if st and st['ph'] == 'shop':
-            if not st['ready'][0] and await r.has(SEL['shop_ready']):
-                await r.shot('ogretici_magaza'); await r.tap(SEL['shop_up'].format(k='hp')); await r.tap(SEL['shop_ready'])
-            await pg.wait_for_timeout(400); continue
         if st and st['ph'] == 'play' and st['turn'] == 0 and not st['busy'] and await r.has(SEL['fire_on']):
-            if await r.has(SEL['coach_next']) and 'ATEŞ' not in coach and 'Nişan' not in coach and 'Çekirdek' not in coach:
-                await r.tap(SEL['coach_next']); continue
-            if stg == 'A' and 'Tur 3' in coach and not extras: extras = True; await train_extras(r)
-            elif stg == 'B': await r.repair(); await r.use_power()
+            if lv >= 2: await r.use_power()
+            if await r.has('#fm.on'): continue
             for _ in range(20):
                 if await r.has(SEL['fire_on']): break
                 await pg.wait_for_timeout(200)
-            await r.aim_fire(); await pg.wait_for_timeout(1500)
-            continue
-        if await r.has(SEL['coach_next']) and not (st and st['ph'] == 'play' and st['turn'] == 0): await r.tap(SEL['coach_next'])
+            if not await r.has(SEL['fire_on']): continue
+            await r.aim_fire(); shots += 1; await pg.wait_for_timeout(1500); continue
         await pg.wait_for_timeout(300)
     else:
-        rep['hatalar'].append('TAKILDI: öğretici 600 sn içinde bitmedi'); await r.shot('TAKILDI_ogretici')
-    chk = await pg.evaluate("JSON.stringify(__kd.TUT.c||{})")
-    rep['ogretici'] = {'sure_sn': round(time.time() - t0), 'asamalar': stages, 'kontrol_listesi': json.loads(chk), 'adimlar': steps}
+        rep['hatalar'].append('TAKILDI: öğretici 900 sn içinde bitmedi'); await r.shot('TAKILDI_ogretici')
+    eco = await pg.evaluate("(()=>{const t=document.body.innerText;return /altın|Tezgâh|mağaza/i.test(t)})()")
+    rep['ogretici'] = {'sure_sn': round(time.time() - t0), 'bolumler': parts, 'ilk_kez_kartlari': cards, 'arayuz_kartlari': r.cards}
 
 
 async def series(r, rep):
     pg = r.pg; a = r.a; t0 = time.time(); lastph = None; rounds = []; cur = None
     if await r.has(SEL['name']): await pg.fill(SEL['name'], 'Yeni')
-    await r.tap(SEL['bot']); await r.tap(SEL['tut_offer_skip']); await r.tap(SEL['level'].format(lv=a.seviye)); await pg.wait_for_timeout(800)
+    await r.tap(SEL['bot']); await r.tap(SEL['level'].format(lv=a.seviye)); await pg.wait_for_timeout(800)
     while time.time() - t0 < 1200:
+        if await r.has('#fm.on'): await r.close_card(); continue
         st = await pg.evaluate(STATE_JS)
         if st is None: await pg.wait_for_timeout(300); continue
         key = st['ph'] + str(st['round'])
@@ -171,7 +169,7 @@ async def series(r, rep):
         await pg.wait_for_timeout(250)
     else:
         rep['hatalar'].append('TAKILDI: seri 20 dk içinde bitmedi'); await r.shot('TAKILDI_seri')
-    rep['rauntlar'] = rounds; rep['seri_sure_sn'] = round(time.time() - t0)
+    rep['rauntlar'] = rounds; rep['seri_sure_sn'] = round(time.time() - t0); rep['seri_kartlari'] = r.cards
 
 
 async def main():
@@ -195,6 +193,7 @@ async def main():
             if a.sadece in (None, 'seri'):
                 await pg.wait_for_timeout(800); await series(r, rep)
             rep['bildirimler'] = await pg.evaluate("window.__toasts||[]")
+            rep['bildirim_sayisi'] = len(rep['bildirimler'])
             await b.close()
     finally:
         srv.terminate()

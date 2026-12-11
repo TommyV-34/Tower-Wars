@@ -16,6 +16,8 @@ async def main():
         for it in range(2000):
             st=await pg.evaluate("({ph:__kd.S.phase,t:__kd.S.turn,a:__kd.S.phase==='draft'?__kd.S.picker:__kd.S.loser,el:__kd.S.el,r:__kd.S.ready,wins:__kd.S.wins,tn:__kd.S.turnNo,busy:!!(__kd.flying||__kd.animQ.length),intro:document.querySelector('#intro').classList.contains('on'),hp:__kd.S.P?__kd.S.P.map(x=>x.castle):null})")
             ph=st['ph']
+            if await pg.query_selector('#fm.on'):
+                await pg.click('#fm',position={'x':30,'y':30});await pg.wait_for_timeout(300);continue  # ilk maçın 'ilk kez' kartı
             if st['intro']:
                 await pg.click('#ingo');await pg.wait_for_timeout(200);continue
             if ph=='draft' and st['a']==0:

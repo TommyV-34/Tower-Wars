@@ -23,6 +23,7 @@ python .claude/skills/telefon-kontrolu/scripts/phone_check.py
 - Betik kendi yerel sunucusunu açar, oyunu bota karşı başlatır.
 - Her cihazda menü, bot seçimi, element seçimi, raund tanıtımı, savaş ve nişan ekranlarının görüntüsünü `.qa/` klasörüne kaydeder.
 - Eşikler: görünen yazı en az 11 px, dokunma alanı en az 44×44 px.
+- **Yasak bölge kontrolü:** savaş ekranında, bir deneme bildirimi ve bir "ilk kez" kartı açıkken ve nişan alırken; kart, bildirim, alt ipucu, menü düğmesi, balon ve alt çubuk şu alanlara biniyor mu diye bakar: iki kale (zayıf nokta işaretleriyle), orta saha ve atış yayının geçtiği gökyüzü (dünya x 200-1400, y 200-590), ATEŞ düğmesi. Çakışma varsa "YASAK BÖLGE ÇAKIŞMASI" yazar ve bulgu sayar. HUD panelleri muaftır.
 - Altında kalanları listeler. Tam rapor `.qa/rapor.json` dosyasına yazılır.
 - Tek cihaz için: `--only i14` (seçenekler: `i14`, `se`, `max`, `dik`).
 
@@ -41,7 +42,8 @@ python .claude/skills/telefon-kontrolu/scripts/phone_check.py
 ## Betik bozulursa
 
 "AKIŞ HATASI" çıkarsa muhtemelen bir buton kimliği değişmiştir. Betik şu seçicileri kullanır:
-- `#nm`, `#bot`, `[data-lv="kolay"]`
+- `#nm`, `#bot`, `#friend`, `[data-lv="kolay"]`
+- `#fm` (ilk kez kartı), `#toasts`, `#corner`, `#hint`
 - `[data-e]`, `#ingo`, `#intro.on`
 - `#cv`, `window.__kd`
 

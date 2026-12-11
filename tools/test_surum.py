@@ -20,7 +20,7 @@ async def main():
             body = re.sub(r"const KD_VER=\d+;", "const KD_VER=999;", body)
             await route.fulfill(response=r, body=body)
         await B.route("**/game.html*", other)
-        await A.goto(URL); await A.wait_for_timeout(800); await A.fill("#nm", "Faik"); await A.click("#host"); await A.wait_for_timeout(1200)
+        await A.goto(URL); await A.wait_for_timeout(800); await A.click("#friend"); await A.wait_for_timeout(200); await A.fill("#nm", "Faik"); await A.click("#host"); await A.wait_for_timeout(1200)
         code = await A.inner_text(".code")
         await B.goto(URL + "#" + code); await B.wait_for_timeout(900); await B.fill("#nm", "Berra"); await B.click("#go"); await B.wait_for_timeout(12000)
         sa = await A.evaluate("!!__kd.S"); sb = await B.evaluate("!!__kd.S")

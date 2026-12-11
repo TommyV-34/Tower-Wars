@@ -1,6 +1,7 @@
 // Kale Düellosu — denge simülasyonu (sayfaya enjekte edilir, window.__kd kullanır).
 // İki oyuncu modeli var:
-//  - "insan": en iyi atışı bilir ama üstüne gürültü ekler ve çekirdek/küre aramaz (naive). Gürültü 0.10-0.12 yeni oyuncuya yakın.
+//  - "insan": en iyi atışı bilir ama üstüne gürültü ekler. Atışların M.core kadarında çekirdek/küre de arar (yoksa naive).
+//    Rüzgârı kusursuz okumaz: rüzgâr arttıkça ayrıca M.windErr kadar hata ekler (Fırtına Pusulası bunu azaltır).
 //  - "usta" : çekirdekten geçen yolu bilerek arar, gürültü düşük (eski tools/sim_bot2.js'in oyuncusu).
 // Gerçek bot: window.__kd.botShot / __kd.botPower varsa (Aşama 1'de dışarı açılacak) bot tarafı (oyuncu 1) onları kullanır.
 // Kurallar değişince (yeni aksiyon, yeni mağaza öğesi, telafi) bu dosyayı da güncelle: hep apply() üzerinden oyna, kuralı burada kopyalama.
@@ -15,16 +16,18 @@ function score(ev,p,naive){let sc=0;for(const e of ev){
  else if(e.k==='strip')sc+=20;else if(e.k==='reflect')sc-=10;
  else if(!naive&&e.k==='react')sc+=e.r==='firestorm'?14:e.r==='magma'?18:16;else if(!naive&&e.k==='fuse')sc+=3}return sc}
 // one player's model decision for one shot
-function modelShot(S,p,M,rand,gauss){const k=K(),el=S.el[p],P=S.P[p];
+function modelShot(S,p,M,rand,gauss){const k=K(),el=S.el[p],P=S.P[p];const naive=M.naive&&!(M.core&&rand()<M.core);
  const specials=k.EL[el].wp.filter(w=>P.ammo[w]>0);
  const w=(specials.length&&rand()<(M.sp??.55))?specials[Math.floor(rand()*specials.length)]:'boulder';
  const redir=k.WP[w].redirect?[34,p?140:1460,600]:null,st=k.WP[w].straight,g=M.grid??9;let best=null;
  for(let i=0;i<g;i++)for(let j=0;j<g;j++){const a0=st?-.3+.45*i/(g-1):.25+1.05*i/(g-1),pow=st?.2+.8*j/(g-1):.4+.6*j/(g-1),ang=p?Math.PI-a0:a0;
-  const sc=score(runSim(S,p,w,ang,pow,redir).ev,p,M.naive);if(!best||sc>best.sc)best={sc,ang,pow}}
+  const sc=score(runSim(S,p,w,ang,pow,redir).ev,p,naive);if(!best||sc>best.sc)best={sc,ang,pow}}
  for(const da of(st?[-.02,0,.02]:[-.05,0,.05]))for(const dp of[-.035,0,.035]){if(!da&&!dp)continue;const ang=best.ang+da,pow=Math.min(1,Math.max(.05,best.pow+dp));
-  const sc=score(runSim(S,p,w,ang,pow,redir).ev,p,M.naive);if(sc>best.sc)best={sc,ang,pow}}
+  const sc=score(runSim(S,p,w,ang,pow,redir).ev,p,naive);if(sc>best.sc)best={sc,ang,pow}}
  const wm=k.hasR?(k.hasR(S,p,'compass')?k.CFG.rare.compass.mul:1):1,nz=(M.noise??.1)*(1+Math.abs(S.wind)*wm)*(P.blind?1.8:P.z.watch<=0?1.3:1)*(P.shake?1.3:1);
- return{w,redir,ang:best.ang+gauss()*nz,pow:Math.min(1,Math.max(.05,best.pow+gauss()*nz))}}
+ const we=(M.windErr||0)*Math.abs(S.wind)*wm*(st?0:1);
+ const ea=we?gauss()*we:0,ep=we?gauss()*we:0;
+ return{w,redir,ang:best.ang+gauss()*nz+ea,pow:Math.min(1,Math.max(.05,best.pow+gauss()*nz+ep))}}
 function modelPower(S,p,M,rand){const k=K(),P=S.P[p],O=S.P[1-p],el=S.el[p],cores=S.cores.filter(c=>c.on);
  if(rand()>=(M.pw??.75)||P.frozen||S.powerUsed)return null;
  const ok=k.EL[el].pw.filter(id=>P.energy>=k.costOf(S,p,id)&&!(['devour','seal','current'].includes(id)&&!cores.length)&&!(id==='frost'&&P.dome&&P.dome.hp>30)&&!(id==='airshield'&&P.windWall)&&!(id==='curtain'&&P.curtain>0)&&!(id==='rain'&&P.heals.length));
@@ -64,7 +67,7 @@ window.kdRound=function(elA,elB,seed,models,opts){const k=K();opts=opts||{};
  return{winner,turns,firstShooter,st}};
 // Tam seri: mağaza, avantaj seçimi, element seçimi dahil. shopPolicy: 'oncelik' (liste sırasıyla alır) ya da 'biriktir' (1. raunt arası hiçbir şey almaz).
 window.kdSeries=function(seed,models,opts){const k=K();opts=opts||{};const rand=lcg(seed*13+5),gauss=gaussOf(rand);
- let S=k.newSeries(seed,['A','B']);const st=newStats();let turns=0,r1loser=null,guard=0;
+ let S=k.newSeries(seed,['A','B']);if(opts.give)for(const p of[0,1])if(opts.give[p])S.rare[p][opts.give[p]]=1;const st=newStats();let turns=0,r1loser=null,guard=0;
  const pol=opts.policy||['oncelik','oncelik'],prio=opts.prio||['hp','energy','dmg','cost','ammo'];
  const pickEl=(S,p)=>{const free=k.EL?Object.keys(k.EL).filter(e=>!S.el.includes(e)):[];const pref=(models[p].pref||[]).filter(e=>free.includes(e));return pref[0]||free[Math.floor(rand()*free.length)]};
  while(S.phase!=='over'&&guard++<2000){

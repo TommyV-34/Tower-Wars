@@ -46,9 +46,9 @@ async def main():
         cB = await b.new_context(viewport={"width": 844, "height": 390}); await cB.add_init_script(INIT)
         A = await cA.new_page(); B = await cB.new_page()
         for n, q in (("A", A), ("B", B)): q.on("pageerror", lambda e, n=n: errs.append(n + " " + str(e)))
-        await A.goto(URL); await A.wait_for_timeout(800); await A.fill("#nm", "Faik"); await A.click("#host"); await A.wait_for_timeout(1200)
+        await A.goto(URL); await A.wait_for_timeout(800); await A.click("#friend"); await A.wait_for_timeout(200); await A.fill("#nm", "Faik"); await A.click("#host"); await A.wait_for_timeout(1200)
         code = await A.inner_text(".code"); print("oda kodu", code)
-        ok = ok and len(code) == 11 and code[6] == "-"
+        ok = ok and len(code) == 6 and "-" not in code
         await B.goto(URL + "#" + code); await B.wait_for_timeout(900); await B.fill("#nm", "Berra"); await B.click("#go"); await B.wait_for_timeout(2500)
         # elementleri seç (ilk dokunuş seçer, ikinci onaylar)
         for e in ("fire", "water"):

@@ -69,6 +69,33 @@ MEASURE_JS = r"""() => {
   return out; }""".replace("%MIN_FONT%", str(MIN_FONT)).replace("%MIN_TAP%", str(MIN_TAP))
 
 
+# Yasak bölgeler: iki kale (zayıf nokta işaretleriyle), orta saha + atış yayının geçtiği gökyüzü (dünya y 200-590,
+# x 200-1400), ATEŞ düğmesi. Hiçbir kart, bildirim, ipucu, düğme ya da balon bunlara binmemeli. HUD panelleri muaf.
+COLLIDE_JS = r"""() => { const k = window.__kd; const cv = document.querySelector('#cv'); if (!k || !cv) return null;
+  const c = cv.getBoundingClientRect(), K = c.width / 1600, out = [];
+  const W = (x, y, w, h) => ({l: c.left + x * K, t: c.top + y * K, r: c.left + (x + w) * K, b: c.top + (y + h) * K});
+  const zones = [];
+  for (const s of [0, 1]) { const r = k.structRect(s); zones.push(['kale ' + (s ? 'sağ' : 'sol'), W(r.x - 12, r.y - 10, r.w + 46, r.h + 10)]); }
+  zones.push(['orta saha / gökyüzü', W(200, 200, 1200, 390)]);
+  const vis = e => { if (!e) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    return r.width > 2 && r.height > 2 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05; };
+  const fb = document.querySelector('#fire'); if (vis(fb) && fb.classList.contains('on')) zones.push(['ATEŞ', fb.getBoundingClientRect()]);
+  const items = [];
+  const add = (n, e) => { if (vis(e)) items.push([n, e.getBoundingClientRect(), e]); };
+  document.querySelectorAll('#toasts > *').forEach(e => add('bildirim', e));
+  add('ilk kez kartı', document.querySelector('#fm.on .fmc'));
+  add('alt ipucu', document.querySelector('#act.on #hint'));
+  add('menü düğmesi', document.querySelector('#corner'));
+  add('balon', document.querySelector('#lp.on')); add('balon', document.querySelector('#hp.on'));
+  add('bağlantı', document.querySelector('#net'));
+  document.querySelectorAll('#act.on #row .grp').forEach(e => add('alt çubuk', e));
+  for (const [n, r, e] of items) for (const [zn, z] of zones) {
+    if (zn === 'ATEŞ' && e.closest && e.closest('#act')) continue;
+    const ox = Math.min(r.right, z.r) - Math.max(r.left, z.l), oy = Math.min(r.bottom, z.b) - Math.max(r.top, z.t);
+    if (ox > 2 && oy > 2) out.push([n, zn, Math.round(ox), Math.round(oy)]); }
+  return out; }"""
+
+
 def free_port():
     s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
 
@@ -151,12 +178,23 @@ async def run_device(pw, key, dev, url, out, chrome, report):
                     break
                 await pg.wait_for_timeout(500)
             await pg.wait_for_timeout(800)
+            for _ in range(4):
+                # ilk maçın "ilk kez" kartı (tezgâh) açıksa dokunarak kapat
+                if await pg.locator("#fm.on").count(): await pg.locator("#fm").click(position={"x": 30, "y": 30}); await pg.wait_for_timeout(400)
             await snap("5_savas")
+            cz = await pg.evaluate(COLLIDE_JS) or []
+            await pg.evaluate("__kd.toastTest&&__kd.toastTest()"); await pg.wait_for_timeout(300)
+            cz += await pg.evaluate(COLLIDE_JS) or []
+            await pg.evaluate("__kd.fmTest&&__kd.fmTest()"); await pg.wait_for_timeout(500)
+            await snap("5b_ilk_kez_karti")
+            cz += await pg.evaluate(COLLIDE_JS) or []
+            await pg.evaluate("__kd.fmClose&&__kd.fmClose()"); await pg.wait_for_timeout(300)
             # nişan alırken
             cv = await pg.eval_on_selector("#cv", "e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
             x0, y0 = cv[0] + cv[2] * .5, cv[1] + cv[3] * .45
             await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.mouse.move(x0 - 70, y0 + 50, steps=6)
-            await pg.wait_for_timeout(200); await snap("6_nisan"); await pg.mouse.up()
+            await pg.wait_for_timeout(200); await snap("6_nisan"); cz += await pg.evaluate(COLLIDE_JS) or []; await pg.mouse.up()
+            rep["cakisma"] = [list(x) for x in {tuple(x[:2]): x for x in cz}.values()]
             # kare hızı: iPhone 11 ekranı (896x414, 2x), işlemci 4 kat yavaş, büyük patlama + tepkime sırasında
             if key == "i14":
                 rep["fps"] = await fps_iphone11(b, url)
@@ -209,6 +247,10 @@ async def main():
             f = rep["fps"]; ok = f["ort"] >= FPS_MIN
             print(f"  kare hızı (4x yavaş işlemci, büyük patlama): ort {f['ort']} · en kötü {f['en_kotu']} · kalite {f['kalite']} {'OK' if ok else '< ' + str(FPS_MIN)}")
             if not ok: bad += 1
+        if rep.get("cakisma"):
+            print("  YASAK BÖLGE ÇAKIŞMASI:"); bad += len(rep["cakisma"])
+            for n, z, ox, oy in rep["cakisma"]: print(f"      {n} -> {z} ({ox}x{oy} px)")
+        elif "cakisma" in rep: print("  yasak bölge çakışması: yok")
         for name, e in rep["ekranlar"].items():
             ks, kd = e["kucuk_yazi"], e["kucuk_dokunma"]
             bad += len(ks) + len(kd)

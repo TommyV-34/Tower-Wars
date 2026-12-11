@@ -9,7 +9,7 @@ async def main():
         await ctx.add_init_script("window.KD_MQTT_URLS=['ws://127.0.0.1:8883/mqtt','ws://127.0.0.1:8899/mqtt'];")
         A=await ctx.new_page();B=await ctx.new_page();errs=[]
         for n,pg in (("A",A),("B",B)): pg.on("pageerror",lambda e,n=n:errs.append(n+str(e)))
-        await A.goto(URL);await A.wait_for_timeout(800);await A.fill("#nm","Faik");await A.click("#host");await A.wait_for_timeout(1200)
+        await A.goto(URL);await A.wait_for_timeout(800);await A.click("#friend");await A.wait_for_timeout(200);await A.fill("#nm","Faik");await A.click("#host");await A.wait_for_timeout(1200)
         code=await A.inner_text(".code")
         async def join():
             await B.goto(URL+"#"+code);await B.wait_for_timeout(900);await B.fill("#nm","Berra");await B.click("#go");await B.wait_for_timeout(2500)
