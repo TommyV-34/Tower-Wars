@@ -609,7 +609,7 @@ const CFG={
  wind:{acc:210,headwind:.9},
  ammo:{fire:[4,4,2],water:[6,4,2],earth:[5,3,2],air:[7,4,3]},
  wp:{boulder:{dmg:22},lava:{dmg:14,chunk:8},flare:{dmg:30,flare:16},magma:{dmg:46,burn:7,burnT:3},orb:{dmg:28},spikes:{dmg:18},tidal:{dmg:58,tidal:10},
-  spark:{dmg:15},lance:{dmg:38},fist:{dmg:44},blade:{dmg:28},tornado:{dmg:36},bolt:{dmg:48}},
+  spark:{dmg:15},lance:{dmg:38},fist:{dmg:44},blade:{dmg:22},tornado:{dmg:36},bolt:{dmg:48}},
  pw:{devour:{cost:30,mul:1.25},curtain:{cost:45,turns:2,mul:.6},crimson:{cost:50,dmg:8,turns:3},current:{cost:30},frost:{cost:55,hp:40,max:60},rain:{cost:50,hp:10,turns:3,zone:15},
   seal:{cost:30},skystone:{cost:45,hp:25},quake:{cost:55,dmg:8},magnet:{cost:30,r:115},airshield:{cost:55,mul:.25,turns:0,pass:['fist','lance']},tailwind:{cost:30}},
  react:{needHit:['magma'],overWater:'one',magma:{dmg:5,turns:3},firestorm:.25,mud:.8,overFire:1.5,iceMelt:1.5},
@@ -629,7 +629,7 @@ const CFG={
  // Ani Ölüm: raundun 'after'. turundan sonra (iki tarafın turları toplam) atış hasarı her tur 'step' kadar artar. after:0 kapalı.
  sd:{after:24,step:.1},
  dome:{overflow:1},
- bot:{kolay:{noise:.105,grid:6,pw:.42,core:.3,pup:.3,miss:.18},orta:{noise:.095,grid:7,pw:.7,core:.5,pup:.6,miss:.08},zor:{noise:.05,grid:10,pw:.85,core:1,pup:1,miss:0},egitim:{noise:.12,grid:5,pw:.25,core:0,pup:0,miss:.3}}
+ bot:{kolay:{noise:.09,grid:6,pw:.42,core:.3,pup:.3,miss:.1},orta:{noise:.08,grid:7,pw:.7,core:.5,pup:.6,miss:.03},zor:{noise:.04,grid:10,pw:.85,core:1,pup:1,miss:0},egitim:{noise:.12,grid:5,pw:.25,core:0,pup:0,miss:.3}}
 };
 const W=1600,H=900,G=900,DT=1/60;
 // Oyun sürümü: kural/aksiyon değişen her yayında bir artır. Çevrim içi iki taraf farklıysa maç başlamaz.
@@ -685,7 +685,7 @@ const WP={
  spark:{n:'Kıvılcım Kaya',dmg:14,r:10,split:'apex',d:'Tepe noktasında 3 kayaya bölünür'},
  lance:{n:'Taş Mızrak',dmg:36,r:8,pierce:1,d:'Kaya siperini deler; kalkana yarısını verip yarısıyla içeri girer'},
  fist:{n:'Toprak Yumruğu',dmg:44,r:15,smash:1,d:'Engelleri parçalar, rüzgâr duvarından geçer; kalkana yarı yarıya'},
- blade:{n:'Rüzgâr Bıçağı',dmg:28,r:9,straight:1,pierce:1,d:'Dümdüz gider, kaya siperini keser geçer; rüzgâr ve yerçekimi yok'},
+ blade:{n:'Rüzgâr Bıçağı',dmg:22,r:9,straight:1,pierce:1,d:'Dümdüz gider, kaya siperini keser geçer; rüzgâr ve yerçekimi yok'},
  tornado:{n:'Hortum Topu',dmg:36,r:13,strip:1,d:'Rakibin kubbesini, duvarını, perdesini ve siperini söker'},
  bolt:{n:'Yıldırım',dmg:48,r:9,redirect:1,d:'Uçarken ekrana bir kez dokun: o noktaya dümdüz kırılır'}
 };
