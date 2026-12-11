@@ -542,7 +542,7 @@ const CFG={
  hit:{castle:{x0:28,x1:187,y0:530,y1:770},core:34,pup:30,vis:{boulder:20,lava:21,chunk:11,flare:22,magma:26,orb:21,spikes:14,tidal:28,spark:17,lance:20,fist:25,blade:21,tornado:27,bolt:20},visMul:1},
  second:{hp:8},
  // geri dönüş: seride geride olan oyuncu (1. raundu kaybeden) sonraki raunda bu kadar ek kale canıyla başlar (Faik'e sorulacak)
- comeback:{hp:40},
+ comeback:{hp:30},
  dome:{overflow:1},
  // kıl payı: mermi rakip kaleyi bu kadar (dünya px) yakından kaçırırsa "Kıl payı!" yazar. on:0 kapatır
  nearMiss:{on:1,px:32},
@@ -1762,7 +1762,7 @@ cv.addEventListener('pointerdown',e=>{audio();closePop();tap={x:e.clientX,y:e.cl
  if(busy()&&pmode)return;
  if(pmode&&pmode.id==='skystone'){const w=toWorld(e),q=clampSky(d.turn,w.x,w.y);pmode.x=q.x;pmode.y=q.y;drag={place:1};cv.setPointerCapture(e.pointerId);bar();return}
  if(pmode&&(pmode.id==='devour'||pmode.id==='seal'||pmode.id==='current')){const w=toWorld(e);let best=null,bd=95;for(const co of d.cores)if(co.on){const dd=Math.hypot(co.x-w.x,co.y-w.y);if(dd<bd){bd=dd;best=co}}
-  if(best&&(pmode.id!=='current'||!pmode.cid||best.id!==pmode.cid&&pmode.x==null)){pmode.cid=best.id;if(pmode.id==='current'){pmode.x=null;pmode.y=null}}
+  if(best&&(pmode.id!=='current'||!pmode.cid||best.id!==pmode.cid&&pmode.x==null&&bd<34)){pmode.cid=best.id;if(pmode.id==='current'){pmode.x=null;pmode.y=null}}
   else if(pmode.id==='current'&&pmode.cid){const q=clampCore(w.x,w.y);pmode.x=q.x;pmode.y=q.y;drag={place:2};cv.setPointerCapture(e.pointerId)}
   bar();return}
  if(pmode&&pmode.id==='crimson'){const w=toWorld(e),r=hitRect(1-d.turn);if(inRect(w.x,w.y,r,30)){pmode.zone=zoneAt(w.y);bar()}return}

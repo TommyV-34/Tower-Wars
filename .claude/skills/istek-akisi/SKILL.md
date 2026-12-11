@@ -29,7 +29,7 @@ Faik'in yazılım geçmişi yok. Sadece ne istediğini söyler, gerisini sen yü
    - Kurallara, atışa ya da aksiyonlara dokunduysan şu testler geçmeli: `tools/test_bot.py`, `tools/test_relay.py`, `tools/test_relay_rejoin.py`. Kurulum için `CLAUDE.md`'deki test bölümüne bak.
    - Denge etkileniyorsa `tools/run_sim2.py` ile simülasyon koş ve sonucu bir satırda özetle.
 6. **Göster.** Önemli ekran görüntülerini aç ve Faik'e kısaca ne değiştiğini anlat. Ne görmesi gerektiğini söyle ("alttaki çubukta artık seçili merminin adı var" gibi).
-7. **Onay al.** Faik açıkça onay vermeden commit etme ve GitHub'a gönderme. Onay gelince:
+7. **Onay al.** Tek tek isteklerde Faik açıkça onay vermeden commit etme ve GitHub'a gönderme. **Sprint çalışmasında** (ör. `SPRINT_2_PLANI.md`) kural farklı: her aşama bitip testler geçince yerel commit serbest; GitHub'a gönderme sprint sonunda ve yalnız Faik'in açık onayıyla. Onay gelince:
    - Commit mesajı kısa ve Türkçe olsun.
    - Gönder.
    - Faik'e linki `?v=` ekiyle ver ki önbellek eski sürümü göstermesin: `https://tommyv-34.github.io/Tower-Wars/game.html?v=<kısa commit kodu>`.
