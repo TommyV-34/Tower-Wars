@@ -67,6 +67,11 @@ def jobs_for(a):
         for it in items:
             for k in range(a.n):
                 J.append(dict(kind='series', grp=it, models=[H, H], opts=dict(policy=['oncelik', 'oncelik'], give=[None if it == 'yok' else it, None])))
+    elif a.mod == 'tempo':
+        # raunt süresi: insan modeli bota karşı tam seri (mağaza dahil); her raunt tur sayısı, harita ve raunt numarasıyla
+        B = dict(BOTMODEL[a.seviye], naive=False, bot=True)
+        for k in range(a.n * 4):
+            J.append(dict(kind='series', grp='tempo', models=[H, B], opts=dict(policy=['oncelik', 'oncelik']), lvl=a.seviye))
     elif a.mod == 'seri':
         for k in range(48):
             J.append(dict(kind='series', grp='esit', models=[H, H], opts=dict(policy=['oncelik', 'oncelik'])))
@@ -77,7 +82,7 @@ def jobs_for(a):
 
 async def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('mod', choices=['insan', 'usta', 'bot', 'seri', 'yukseltme', 'nadir_seri'])
+    ap.add_argument('mod', choices=['insan', 'usta', 'bot', 'seri', 'yukseltme', 'nadir_seri', 'tempo'])
     ap.add_argument('--seviye', default='kolay', choices=['kolay', 'orta', 'zor'])
     ap.add_argument('--n', type=int, default=12)
     ap.add_argument('--ayar', default='')
@@ -162,6 +167,22 @@ def summarize(a, res, gercek_bot):
         for j, rs in res:
             for o in rs: u.setdefault(j['up'], [0, 0]); u[j['up']][1] += 1; u[j['up']][0] += o['winner'] == 0
         out['yukseltme'] = {k: pct(*v) for k, v in u.items()}
+    elif a.mod == 'tempo':
+        R = {}; M = {}; S = []
+        for j, rs in res:
+            for o in rs:
+                S.append(o['turns'])
+                for r in o.get('rl', []):
+                    R.setdefault(r['round'], []).append(r['turns']); M.setdefault(r['map'], []).append(r['turns'])
+                    M.setdefault((r['map'], r['round']), []).append(r['turns'])
+        av = lambda v: round(sum(v) / len(v), 1) if v else None
+        out['tempo'] = {'seri_tur': av(S), 'raunt': {k: av(v) for k, v in sorted(R.items())},
+                        'harita': {m: av(M.get(m, [])) for m in MAPS},
+                        'harita_raunt': {f'{m}/{r}': av(M.get((m, r), [])) for m in MAPS for r in (1, 2, 3)},
+                        'en_uzun_raunt': max((t for v in R.values() for t in v), default=None),
+                        'p90_raunt': {k: sorted(v)[int(len(v) * .9)] for k, v in sorted(R.items())},
+                        'p90_harita': {m: sorted(M[m])[int(len(M[m]) * .9)] for m in MAPS if M.get(m)},
+                        'uzun_oran': round(100 * sum(t > 36 for v in R.values() for t in v) / max(1, sum(len(v) for v in R.values())), 1)}
     elif a.mod in ('seri', 'nadir_seri'):
         g = {}
         for j, rs in res:
@@ -184,6 +205,11 @@ def show(a, o):
         y = o['yukseltme']; b = y.get('yok')
         print("Yükseltmeli taraf kazanır" + (f" (yükseltmesiz %{b})" if b is not None else "") + ":")
         for k, v in y.items(): print(f"  {k:10} %{v}" + (f"  ({v-b:+.1f})" if b is not None and k != 'yok' else ''))
+    if 'tempo' in o:
+        t = o['tempo']; print(f"Seri ort. {t['seri_tur']} tur (iki taraf toplam) · raunt no'ya göre {t['raunt']} · en uzun {t['en_uzun_raunt']}")
+        print("Harita: " + "  ".join(f"{TR[m]} {t['harita'][m]}" for m in MAPS))
+        print(f"%90 raunt: {t['p90_raunt']} · %90 harita: {t['p90_harita']} · 36 turdan uzun raunt %{t['uzun_oran']}")
+        print("Harita/raunt: " + "  ".join(f"{k} {v}" for k, v in t['harita_raunt'].items() if v))
     if 'seri' in o:
         for k, v in o['seri'].items(): print(f"  {k}: {v}")
 

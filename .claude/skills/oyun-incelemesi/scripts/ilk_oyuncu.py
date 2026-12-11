@@ -58,9 +58,13 @@ class Run:
 
     async def close_card(s):
         # "ilk kez" kartı açıksa kaydedip dokunarak kapatır
+        last = None
         while await s.has('#fm.on'):
+            await s.pg.wait_for_timeout(300)  # kart 250 ms dokunuşa kapalı (yanlışlıkla geçmesin)
+            if not await s.has('#fm.on'): break
             txt = (await s.pg.inner_text('#fm .fmc')).split(chr(10))[0]
-            s.cards.append(txt[:90]); await s.shot('ilk_kez')
+            if txt != last: s.cards.append(txt[:90]); await s.shot('ilk_kez')
+            last = txt
             await s.pg.locator('#fm').click(position={'x': 30, 'y': 30}); await s.pg.wait_for_timeout(400)
 
     async def repair(s):

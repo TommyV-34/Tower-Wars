@@ -67,7 +67,7 @@ window.kdRound=function(elA,elB,seed,models,opts){const k=K();opts=opts||{};
  return{winner,turns,firstShooter,st}};
 // Tam seri: mağaza, avantaj seçimi, element seçimi dahil. shopPolicy: 'oncelik' (liste sırasıyla alır) ya da 'biriktir' (1. raunt arası hiçbir şey almaz).
 window.kdSeries=function(seed,models,opts){const k=K();opts=opts||{};const rand=lcg(seed*13+5),gauss=gaussOf(rand);
- let S=k.newSeries(seed,['A','B']);if(opts.give)for(const p of[0,1])if(opts.give[p])S.rare[p][opts.give[p]]=1;const st=newStats();let turns=0,r1loser=null,guard=0;
+ let S=k.newSeries(seed,['A','B']);if(opts.give)for(const p of[0,1])if(opts.give[p])S.rare[p][opts.give[p]]=1;const st=newStats();let turns=0,r1loser=null,guard=0,cur=null;const rl=[];
  const pol=opts.policy||['oncelik','oncelik'],prio=opts.prio||['hp','energy','dmg','cost','ammo'];
  const pickEl=(S,p)=>{const free=k.EL?Object.keys(k.EL).filter(e=>!S.el.includes(e)):[];const pref=(models[p].pref||[]).filter(e=>free.includes(e));return pref[0]||free[Math.floor(rand()*free.length)]};
  while(S.phase!=='over'&&guard++<2000){
@@ -78,8 +78,8 @@ window.kdSeries=function(seed,models,opts){const k=K();opts=opts||{};const rand=
    for(const p of[0,1]){if(S.ready[p])continue;
     if(!(pol[p]==='biriktir'&&S.round===1)){const pr=(opts.rares===false?[]:(S.offer?S.offer[p]:[])).concat(prio);for(let n=0;n<8;n++){const k2=pr.find(x=>k.apply(S,{t:'up',p,k:x})!==S);if(!k2)break;S=k.apply(S,{t:'up',p,k:k2});st.buys[p]++}}
     S=k.apply(S,{t:'ready',p})}continue}
-  if(S.phase==='play'){turns++;S=playTurn(S,S.turn,models[S.turn],rand,gauss,st);continue}
+  if(S.phase==='play'){if(!cur||cur.round!==S.round){cur={round:S.round,map:S.map,turns:0,cmax:[S.P[0].cmax,S.P[1].cmax],el:S.el.slice()};rl.push(cur)}turns++;cur.turns++;S=playTurn(S,S.turn,models[S.turn],rand,gauss,st);if(S.phase!=='play')cur.winner=S.rw;continue}
   break}
  const winner=S.wins[0]>S.wins[1]?0:1;
- return{winner,rounds:S.round,turns,r1loser,st,rare:S.rare}};
+ return{winner,rounds:S.round,turns,r1loser,st,rare:S.rare,rl}};
 })();
