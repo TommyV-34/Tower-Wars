@@ -15,7 +15,9 @@ Her yeni görsel promptu bu nota dayanır. Kaynak: mevcut kaleler, haritalar, me
 
 ## Teknik
 - Tek nesne görselleri: düz pembe zemin #FF00FF, nesneler aralıklı ve birbirine değmiyor, yazı ve çerçeve yok.
-- Birden çok nesne kolajla tek seferde üretilir; `tools/kolaj_kes.py` keser, pembeyi temizler, yerine koyar. Kaynaklar `art/kaynak/`.
+- Birden çok nesne kolajla tek seferde üretilir; `tools/kolaj_kes.py` keser, pembeyi temizler, yerine koyar ve WebP'ye çevirir. Kaynaklar `art/kaynak/`.
+- Oyun WebP kullanır (gösterim boyutunun ~2 katı). Orijinaller `art/kaynak/img/`. Tek bir PNG/JPG'yi `img/`'ye koyduysan: `python tools/webp_yap.py`.
+- Yarı saydam nesneler (Buz Kubbesi) pembe değil **siyah** zeminde üretilir; oyun ekran (screen) karışımıyla çizer, siyah görünmez.
 - Bir nesnenin halleri (sağlam, hasarlı, kırık) aynı resimde yan yana üretilir; ölçek ve ışık tutarlı kalır.
 - Kale hasar halleri asıl kale resmi eklenerek üretilir.
 - Sahne görselleri (harita, menü) pembesiz, 16:9; ortası sakin ve koyu, üstüne yazı oturabilsin.
@@ -26,12 +28,15 @@ Her yeni görsel promptu bu nota dayanır. Kaynak: mevcut kaleler, haritalar, me
 ## Görsel yuvaları (dosya yoksa kod çizimi kullanılır)
 | Ne | Dosya |
 |---|---|
-| Mağaza simgeleri | `img/shop/<anahtar>.png` |
-| Power-up küreleri | `img/pu/<tür>.png` |
-| Zayıf nokta işaretleri | `img/zone/<watch,core,vault>{,_kirik}.png` |
-| Kanyon sütunu (ve Kaya Siperi) | `img/kanyon_sutun{,_catlak,_kirik}.png` |
-| Kale hasar halleri | `img/castle_<el>_{hasar,yikik}.png` |
-| Menü arka planı | `img/menu_bg.jpg` |
+| Mağaza simgeleri | `img/shop/<anahtar>.webp` |
+| Power-up küreleri | `img/pu/<tür>.webp` |
+| Zayıf nokta işaretleri | `img/zone/<watch,core,vault>{,_kirik}.webp` |
+| Kanyon sütunu (ve Kaya Siperi) | `img/kanyon_sutun{,_catlak,_kirik}.webp` |
+| Kale hasar halleri | `img/castle_<el>_{hasar,yikik}.webp` |
+| Menü arka planı | `img/menu_bg.webp` |
+| Mancınık (tek, element rengi kodla) | `img/parca/mancinik_{govde,kol}.webp` (kaynak `art/kaynak/mancinik`) |
+| Çekirdek kristalleri | `img/parca/kristal_<el>.webp` (kaynak `art/kaynak/kristal`) |
+| Buz Kubbesi ve 3 çatlak | `img/parca/kubbe{,_catlak1..3}.webp` (kaynak `art/kaynak/kubbe`, siyah zemin) |
 
 ## Sıradaki adaylar
-Çekirdek kristalleri, buz kubbesi, mancınık kolu, arayüz çerçeveleri. Hepsi bugün kodla çiziliyor.
+Arayüz çerçeveleri. (Mancınık, kristal ve kubbe yuvaları hazır; görsel bekliyor.)

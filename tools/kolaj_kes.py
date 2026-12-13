@@ -1,5 +1,5 @@
 # Pembe zeminli kolajları (art/kaynak) kesip oyunun görsel yuvalarına koyar. Gerekli: pip install pillow numpy scipy
-# Kullanım: python tools/kolaj_kes.py   (hangi kaynak varsa onu işler)
+# Kullanım: python tools/kolaj_kes.py   (hangi kaynak varsa onu işler; sonunda WebP'ye çevirir)
 import os, sys
 import numpy as np
 from PIL import Image
@@ -81,11 +81,32 @@ def main():
         for k, t in zip(['kanyon_sutun', 'kanyon_sutun_catlak', 'kanyon_sutun_kirik'], parts):
             t = t.resize((max(1, int(t.size[0] * sc)), max(1, int(t.size[1] * sc))), Image.LANCZOS)
             c = Image.new('RGBA', (W, 512), (0, 0, 0, 0)); c.paste(t, ((W - t.size[0]) // 2, 512 - t.size[1])); save(c, k + '.png')
+    im = load('mancinik')
+    if im is not None:
+        # yan yana iki parça: gövde (solda), kol (sağda, yatay; dönme göbeği sol ucunda, kepçe sağda)
+        print('mancinik'); g, k = [cut(im, b) for b in grid(im, 2, 1)]
+        save(g.resize((256, max(1, int(256 * g.size[1] / g.size[0]))), Image.LANCZOS), 'parca', 'mancinik_govde.png')
+        save(k.resize((384, max(1, int(384 * k.size[1] / k.size[0]))), Image.LANCZOS), 'parca', 'mancinik_kol.png')
+    im = load('kristal')
+    if im is not None:
+        # yan yana dört kristal: Ateş, Su, Toprak, Hava; hepsi aynı yüksekliğe
+        print('kristal')
+        for e, b in zip(('fire', 'water', 'earth', 'air'), grid(im, 4, 1)):
+            t = cut(im, b); save(t.resize((max(1, int(t.size[0] * 192 / t.size[1])), 192), Image.LANCZOS), 'parca', 'kristal_' + e + '.png')
+    im = load('kubbe')
+    if im is not None:
+        # siyah zemin, 2x2: kubbe dokusu, çatlak 1 / çatlak 2, çatlak 3. Oyunda ekran karışımıyla çizilir (siyah görünmez).
+        print('kubbe')
+        for name, (x0, y0, x1, y1) in zip(('kubbe', 'kubbe_catlak1', 'kubbe_catlak2', 'kubbe_catlak3'), grid(im, 2, 2)):
+            sub = im[y0 + 4:y1 - 4, x0 + 4:x1 - 4]; m = sub.max(axis=2) > 18
+            ys, xs = np.where(m)
+            t = Image.fromarray(sub[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(np.uint8), 'RGB')
+            save(t.resize((512, 256), Image.LANCZOS), 'parca', name + '.png')
     for el in ('fire', 'water', 'earth', 'air'):
         im = load('kale_' + el)
         if im is None: continue
         # hasarlı haller asıl kale resmiyle aynı çerçeveye oturur: genişlik ve taban hizası asıl resimden
-        print('kale_' + el); base = Image.open(os.path.join(IMG, 'castle_' + el + '.png')).convert('RGBA')
+        print('kale_' + el); bp = os.path.join(SRC, 'img', 'castle_' + el + '.png'); base = Image.open(bp if os.path.exists(bp) else os.path.join(IMG, 'castle_' + el + '.png')).convert('RGBA')
         bb = base.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()
         parts = [cut(im, b, 2000, 60) for b in grid(im, 2, 1)]
         sc = (bb[2] - bb[0]) / parts[0].size[0]
@@ -102,3 +123,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+    # oyun WebP kullanır: yeni kesilenleri dönüştür, orijinaller art/kaynak/img'ye
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import webp_yap; webp_yap.convert_all()
