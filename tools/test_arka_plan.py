@@ -24,7 +24,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": 844, "height": 390})
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append("solo " + str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(700)
-        await pg.fill("#nm", "Faik")
+        if await pg.locator("#nm").count(): await pg.fill("#nm", "Faik")
         if await pg.locator("#fskip").count(): await pg.click("#fskip")
         await pg.click("#bot")
         if await pg.locator("#tskip").count(): await pg.click("#tskip")

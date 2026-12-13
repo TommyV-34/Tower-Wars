@@ -105,7 +105,7 @@ async def fps_iphone11(b, url):
     pg = await ctx.new_page(); await pg.goto(url); await pg.wait_for_timeout(1000)
     try:
         if await pg.locator("#fskip").count(): await pg.click("#fskip")
-        await pg.fill("#nm", "Test"); await pg.click("#bot")
+        await pg.click("#bot")
         if await pg.locator("#tskip").count(): await pg.click("#tskip")
         await pg.click('[data-lv="kolay"]'); await pg.wait_for_timeout(500)
         await pg.evaluate("()=>{const k=__kd;let S=k.S;for(let i=0;i<3&&S.phase==='draft';i++){const e=Object.keys(k.EL).find(x=>!S.el.includes(x));S=k.apply(S,{t:'el',p:S.picker,el:e})}k.S=S;k.ui()}")
