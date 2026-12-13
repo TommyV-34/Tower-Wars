@@ -4,8 +4,20 @@
 
 | Dosya | Kaynak | Orijinal ad | Lisans |
 |---|---|---|---|
+| `snd/launch_1.mp3` | Kenney Impact Sounds | impactPlank_medium_000.ogg | CC0 |
+| `snd/launch_2.mp3` | Kenney Impact Sounds | impactPlank_medium_001.ogg | CC0 |
+| `snd/launch_3.mp3` | Kenney Impact Sounds | impactPlank_medium_002.ogg | CC0 |
 | `snd/whoosh.mp3` | Kendi üretimi (tools/ses_uret.py) | whoosh.wav | CC0 |
+| `snd/ground_1.mp3` | Kenney Sci-fi Sounds | explosionCrunch_000.ogg | CC0 |
+| `snd/ground_2.mp3` | Kenney Sci-fi Sounds | explosionCrunch_001.ogg | CC0 |
+| `snd/ground_3.mp3` | Kenney Sci-fi Sounds | explosionCrunch_002.ogg | CC0 |
+| `snd/hit_1.mp3` | Kenney Impact Sounds | impactMining_000.ogg | CC0 |
+| `snd/hit_2.mp3` | Kenney Impact Sounds | impactMining_001.ogg | CC0 |
+| `snd/hit_3.mp3` | Kenney Impact Sounds | impactMining_002.ogg | CC0 |
+| `snd/big_1.mp3` | Kenney Sci-fi Sounds | lowFrequency_explosion_000.ogg | CC0 |
+| `snd/big_2.mp3` | Kenney Sci-fi Sounds | explosionCrunch_004.ogg | CC0 |
 | `snd/zone.mp3` | Kendi üretimi (tools/ses_uret.py) | zone.wav | CC0 |
+| `snd/fall.mp3` | Kenney Sci-fi Sounds | lowFrequency_explosion_001.ogg | CC0 |
 | `snd/react_steam.mp3` | Kendi üretimi (tools/ses_uret.py) | steam.wav | CC0 |
 | `snd/react_magma.mp3` | Kendi üretimi (tools/ses_uret.py) | magma.wav | CC0 |
 | `snd/react_firestorm.mp3` | Kendi üretimi (tools/ses_uret.py) | firestorm.wav | CC0 |
@@ -13,6 +25,26 @@
 | `snd/react_freeze.mp3` | Kendi üretimi (tools/ses_uret.py) | freeze.wav | CC0 |
 | `snd/react_sand.mp3` | Kendi üretimi (tools/ses_uret.py) | sand.wav | CC0 |
 | `snd/over.mp3` | Kendi üretimi (tools/ses_uret.py) | over.wav | CC0 |
+| `snd/fuse_1.mp3` | Kenney Sci-fi Sounds | forceField_000.ogg | CC0 |
+| `snd/fuse_2.mp3` | Kenney Sci-fi Sounds | forceField_001.ogg | CC0 |
+| `snd/pup_1.mp3` | Kenney Interface Sounds | confirmation_001.ogg | CC0 |
+| `snd/pup_2.mp3` | Kenney Interface Sounds | confirmation_002.ogg | CC0 |
+| `snd/shield_1.mp3` | Kenney Impact Sounds | impactGlass_medium_000.ogg | CC0 |
+| `snd/shield_2.mp3` | Kenney Impact Sounds | impactGlass_medium_001.ogg | CC0 |
+| `snd/zap_1.mp3` | Kenney Sci-fi Sounds | laserSmall_000.ogg | CC0 |
+| `snd/zap_2.mp3` | Kenney Sci-fi Sounds | laserSmall_001.ogg | CC0 |
+| `snd/pw_fire.mp3` | Kenney Sci-fi Sounds | thrusterFire_000.ogg | CC0 |
+| `snd/pw_water.mp3` | Kenney Sci-fi Sounds | slime_000.ogg | CC0 |
+| `snd/pw_earth.mp3` | Kenney Impact Sounds | impactPunch_heavy_000.ogg | CC0 |
+| `snd/pw_air.mp3` | Kenney Sci-fi Sounds | forceField_002.ogg | CC0 |
+| `snd/buy_1.mp3` | Kenney RPG Audio | handleCoins.ogg | CC0 |
+| `snd/buy_2.mp3` | Kenney RPG Audio | handleCoins2.ogg | CC0 |
+| `snd/turn.mp3` | Kenney Interface Sounds | bong_001.ogg | CC0 |
+| `snd/win.mp3` | Kenney Music Jingles | jingles_HIT10.ogg | CC0 |
+| `snd/lose.mp3` | Kenney Music Jingles | jingles_HIT09.ogg | CC0 |
+| `snd/series.mp3` | Kenney Music Jingles | jingles_HIT11.ogg | CC0 |
+| `snd/ui_1.mp3` | Kenney Interface Sounds | click_002.ogg | CC0 |
+| `snd/ui_2.mp3` | Kenney Interface Sounds | click_003.ogg | CC0 |
 | `snd/live_warn.mp3` | Kendi üretimi (tools/ses_uret.py) | warn.wav | CC0 |
 | `snd/live_kul.mp3` | Kendi üretimi (tools/ses_uret.py) | volcano.wav | CC0 |
 | `snd/live_kanyon.mp3` | Kendi üretimi (tools/ses_uret.py) | quake.wav | CC0 |

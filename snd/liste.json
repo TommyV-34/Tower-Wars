@@ -1,9 +1,31 @@
 {
+ "launch": [
+  "launch_1.mp3",
+  "launch_2.mp3",
+  "launch_3.mp3"
+ ],
  "whoosh": [
   "whoosh.mp3"
  ],
+ "ground": [
+  "ground_1.mp3",
+  "ground_2.mp3",
+  "ground_3.mp3"
+ ],
+ "hit": [
+  "hit_1.mp3",
+  "hit_2.mp3",
+  "hit_3.mp3"
+ ],
+ "big": [
+  "big_1.mp3",
+  "big_2.mp3"
+ ],
  "zone": [
   "zone.mp3"
+ ],
+ "fall": [
+  "fall.mp3"
  ],
  "react_steam": [
   "react_steam.mp3"
@@ -25,6 +47,54 @@
  ],
  "over": [
   "over.mp3"
+ ],
+ "fuse": [
+  "fuse_1.mp3",
+  "fuse_2.mp3"
+ ],
+ "pup": [
+  "pup_1.mp3",
+  "pup_2.mp3"
+ ],
+ "shield": [
+  "shield_1.mp3",
+  "shield_2.mp3"
+ ],
+ "zap": [
+  "zap_1.mp3",
+  "zap_2.mp3"
+ ],
+ "pw_fire": [
+  "pw_fire.mp3"
+ ],
+ "pw_water": [
+  "pw_water.mp3"
+ ],
+ "pw_earth": [
+  "pw_earth.mp3"
+ ],
+ "pw_air": [
+  "pw_air.mp3"
+ ],
+ "buy": [
+  "buy_1.mp3",
+  "buy_2.mp3"
+ ],
+ "turn": [
+  "turn.mp3"
+ ],
+ "win": [
+  "win.mp3"
+ ],
+ "lose": [
+  "lose.mp3"
+ ],
+ "series": [
+  "series.mp3"
+ ],
+ "ui": [
+  "ui_1.mp3",
+  "ui_2.mp3"
  ],
  "live_warn": [
   "live_warn.mp3"

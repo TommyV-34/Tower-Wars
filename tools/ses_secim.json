@@ -1,5 +1,22 @@
 {
  "_not": "Anahtarlar game.html SND ile aynı. src art/ses/ altına göre. Değiştirince: python tools/ses_hazirla.py",
+ "launch": [
+  {
+   "src": "kenney_impact-sounds/Audio/impactPlank_medium_000.ogg",
+   "kaynak": "Kenney Impact Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_impact-sounds/Audio/impactPlank_medium_001.ogg",
+   "kaynak": "Kenney Impact Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_impact-sounds/Audio/impactPlank_medium_002.ogg",
+   "kaynak": "Kenney Impact Sounds",
+   "lisans": "CC0"
+  }
+ ],
  "whoosh": [
   {
    "src": "uretim/whoosh.wav",
@@ -7,10 +24,63 @@
    "lisans": "CC0"
   }
  ],
+ "ground": [
+  {
+   "src": "kenney_sci-fi-sounds/Audio/explosionCrunch_000.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_sci-fi-sounds/Audio/explosionCrunch_001.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_sci-fi-sounds/Audio/explosionCrunch_002.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  }
+ ],
+ "hit": [
+  {
+   "src": "kenney_impact-sounds/Audio/impactMining_000.ogg",
+   "kaynak": "Kenney Impact Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_impact-sounds/Audio/impactMining_001.ogg",
+   "kaynak": "Kenney Impact Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_impact-sounds/Audio/impactMining_002.ogg",
+   "kaynak": "Kenney Impact Sounds",
+   "lisans": "CC0"
+  }
+ ],
+ "big": [
+  {
+   "src": "kenney_sci-fi-sounds/Audio/lowFrequency_explosion_000.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_sci-fi-sounds/Audio/explosionCrunch_004.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  }
+ ],
  "zone": [
   {
    "src": "uretim/zone.wav",
    "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "fall": [
+  {
+   "src": "kenney_sci-fi-sounds/Audio/lowFrequency_explosion_001.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
    "lisans": "CC0"
   }
  ],
@@ -60,6 +130,134 @@
   {
    "src": "uretim/over.wav",
    "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "fuse": [
+  {
+   "src": "kenney_sci-fi-sounds/Audio/forceField_000.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_sci-fi-sounds/Audio/forceField_001.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  }
+ ],
+ "pup": [
+  {
+   "src": "kenney_interface-sounds/Audio/confirmation_001.ogg",
+   "kaynak": "Kenney Interface Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_interface-sounds/Audio/confirmation_002.ogg",
+   "kaynak": "Kenney Interface Sounds",
+   "lisans": "CC0"
+  }
+ ],
+ "shield": [
+  {
+   "src": "kenney_impact-sounds/Audio/impactGlass_medium_000.ogg",
+   "kaynak": "Kenney Impact Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_impact-sounds/Audio/impactGlass_medium_001.ogg",
+   "kaynak": "Kenney Impact Sounds",
+   "lisans": "CC0"
+  }
+ ],
+ "zap": [
+  {
+   "src": "kenney_sci-fi-sounds/Audio/laserSmall_000.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_sci-fi-sounds/Audio/laserSmall_001.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  }
+ ],
+ "pw_fire": [
+  {
+   "src": "kenney_sci-fi-sounds/Audio/thrusterFire_000.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  }
+ ],
+ "pw_water": [
+  {
+   "src": "kenney_sci-fi-sounds/Audio/slime_000.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  }
+ ],
+ "pw_earth": [
+  {
+   "src": "kenney_impact-sounds/Audio/impactPunch_heavy_000.ogg",
+   "kaynak": "Kenney Impact Sounds",
+   "lisans": "CC0"
+  }
+ ],
+ "pw_air": [
+  {
+   "src": "kenney_sci-fi-sounds/Audio/forceField_002.ogg",
+   "kaynak": "Kenney Sci-fi Sounds",
+   "lisans": "CC0"
+  }
+ ],
+ "buy": [
+  {
+   "src": "kenney_rpg-audio/Audio/handleCoins.ogg",
+   "kaynak": "Kenney RPG Audio",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_rpg-audio/Audio/handleCoins2.ogg",
+   "kaynak": "Kenney RPG Audio",
+   "lisans": "CC0"
+  }
+ ],
+ "turn": [
+  {
+   "src": "kenney_interface-sounds/Audio/bong_001.ogg",
+   "kaynak": "Kenney Interface Sounds",
+   "lisans": "CC0"
+  }
+ ],
+ "win": [
+  {
+   "src": "kenney_music-jingles/Audio/Hit jingles/jingles_HIT10.ogg",
+   "kaynak": "Kenney Music Jingles",
+   "lisans": "CC0"
+  }
+ ],
+ "lose": [
+  {
+   "src": "kenney_music-jingles/Audio/Hit jingles/jingles_HIT09.ogg",
+   "kaynak": "Kenney Music Jingles",
+   "lisans": "CC0"
+  }
+ ],
+ "series": [
+  {
+   "src": "kenney_music-jingles/Audio/Hit jingles/jingles_HIT11.ogg",
+   "kaynak": "Kenney Music Jingles",
+   "lisans": "CC0"
+  }
+ ],
+ "ui": [
+  {
+   "src": "kenney_interface-sounds/Audio/click_002.ogg",
+   "kaynak": "Kenney Interface Sounds",
+   "lisans": "CC0"
+  },
+  {
+   "src": "kenney_interface-sounds/Audio/click_003.ogg",
+   "kaynak": "Kenney Interface Sounds",
    "lisans": "CC0"
   }
  ],
