@@ -1,0 +1,101 @@
+{
+ "_not": "Anahtarlar game.html SND ile aynı. src art/ses/ altına göre. Değiştirince: python tools/ses_hazirla.py",
+ "whoosh": [
+  {
+   "src": "uretim/whoosh.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "zone": [
+  {
+   "src": "uretim/zone.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "react_steam": [
+  {
+   "src": "uretim/steam.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "react_magma": [
+  {
+   "src": "uretim/magma.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "react_firestorm": [
+  {
+   "src": "uretim/firestorm.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "react_mud": [
+  {
+   "src": "uretim/mud.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "react_freeze": [
+  {
+   "src": "uretim/freeze.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "react_sand": [
+  {
+   "src": "uretim/sand.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "over": [
+  {
+   "src": "uretim/over.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "live_warn": [
+  {
+   "src": "uretim/warn.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "live_kul": [
+  {
+   "src": "uretim/volcano.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "live_kanyon": [
+  {
+   "src": "uretim/quake.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "live_buz": [
+  {
+   "src": "uretim/wave.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ],
+ "live_firtina": [
+  {
+   "src": "uretim/thunder.wav",
+   "kaynak": "Kendi üretimi (tools/ses_uret.py)",
+   "lisans": "CC0"
+  }
+ ]
+}

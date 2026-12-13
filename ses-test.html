@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kale Düellosu · Ses testi</title>
+<style>
+body{margin:0;background:#120e0b;color:#efe3c8;font:16px/1.4 system-ui,-apple-system,sans-serif;padding:14px 14px 40px}
+h1{font-size:20px;margin:4px 0 2px}p.s{color:#a99b82;margin:0 0 14px;font-size:14px}
+h2{font-size:15px;color:#d8b46a;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.r{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #2a221b}
+.r b{flex:1;font-weight:600}.r i{color:#7d705c;font-style:normal;font-size:13px}
+button{min-width:48px;min-height:44px;border-radius:8px;border:1px solid #6b5636;background:#2a2017;color:#f3e2b8;font-size:15px}
+button:active{background:#4a3824}button.on{background:#7a4a1c}
+</style></head><body>
+<h1>Ses testi</h1><p class="s">Her olayın yanındaki düğmeye bas. Birden çok düğme varsa her biri bir varyasyon. Beğenmediğini adıyla söyle.</p>
+<div id="l">Yükleniyor…</div>
+<script>
+let AC=null;const buf={};
+function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+async function load(u){if(buf[u])return buf[u];const b=await(await fetch('snd/'+u)).arrayBuffer();return buf[u]=await new Promise((ok,no)=>ac().decodeAudioData(b,ok,no))}
+async function play(u,v){const a=ac(),n=a.createBufferSource(),g=a.createGain();n.buffer=await load(u);g.gain.value=v;n.connect(g);g.connect(a.destination);n.start()}
+let mus=null;
+function music(u,b){if(mus){mus.a.pause();mus.b.classList.remove('on');const same=mus.u===u;mus=null;if(same)return}const a=new Audio('snd/'+u);a.loop=true;a.play();b.classList.add('on');mus={a,b,u}}
+(async()=>{
+ const src=await(await fetch('game.html')).text();const m=src.match(/const SND=(\{[\s\S]*?\}\});/);const SND=Function('return '+m[1])();
+ let L={};try{L=await(await fetch('snd/liste.json')).json()}catch(e){}
+ const row=(nm,files,v,isMus)=>`<div class="r"><b>${nm}</b>${files&&files.length?files.map((f,i)=>`<button data-u="${f}" data-v="${v}" ${isMus?'data-m="1"':''}>${isMus?'▶':i+1}</button>`).join(''):'<i>dosya yok (kod sesi)</i>'}</div>`;
+ const MN={menu:'Menü',kul:'Kül Vadisi',buz:'Donmuş Geçit',kanyon:'Kırık Kanyon',firtina:'Fırtına Zirvesi'};
+ document.getElementById('l').innerHTML='<h2>Efektler</h2>'+Object.entries(SND).map(([k,D])=>row(D.n,L[k],D.v)).join('')+
+  '<h2>Müzik</h2>'+Object.keys(MN).map(k=>row(MN[k],L['muzik_'+k],1,1)).join('');
+ document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ac();b.dataset.m?music(b.dataset.u,b):play(b.dataset.u,+b.dataset.v)});
+})();
+</script></body></html>
