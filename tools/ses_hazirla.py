@@ -2,7 +2,7 @@
 # Seçim tools/ses_secim.json'da: {"hit": [{"src": "kenney_impact/Audio/impactPlank_medium_000.ogg", "kaynak": "Kenney Impact Sounds", "lisans": "CC0"}], ...}
 # Anahtarlar oyundaki SND listesiyle aynı; müzik için muzik_menu, muzik_kul, muzik_buz, muzik_kanyon, muzik_firtina.
 # Her efekt: baş/son sessizliği kırpılır, mono 44.1 kHz MP3 (80 kbps), ortalama seviye -20 dB'ye çekilir (tepe en fazla -1 dB).
-# Müzik: stereo MP3 (128 kbps), ortalama -22 dB. Sonra snd/liste.json ve docs/SES_KAYNAKLARI.md yazılır.
+# Müzik: sessizlik kırpılır, son 5 sn başla karışır (dikişsiz döngü), stereo MP3 (96 kbps), ortalama -22 dB. Sonra snd/liste.json ve docs/SES_KAYNAKLARI.md yazılır.
 # Kullanım: python tools/ses_hazirla.py   (ffmpeg: pip install imageio-ffmpeg)
 import json, os, re, subprocess, sys
 
@@ -25,15 +25,38 @@ def mean_db(path, extra=()):
     return (float(m.group(1)) if m else -30.0), (float(x.group(1)) if x else 0.0)
 
 
+LOOP_X = 5.0  # müzik: sonun son LOOP_X saniyesi başın ilk LOOP_X saniyesiyle karışır, döngü dikişsiz olur
+
+
+def duration(path):
+    r = subprocess.run([FF, '-hide_banner', '-i', path, '-f', 'null', '-'], capture_output=True, text=True, encoding='utf-8', errors='ignore')
+    t = re.findall(r'time=(\d+):(\d+):([\d.]+)', r.stderr)[-1]
+    return int(t[0]) * 3600 + int(t[1]) * 60 + float(t[2])
+
+
+def loopify(tmp):
+    # [X, L) gövde; son X saniyesi söner, üstüne [0, X) baş açılır. Döngü başa (X) dönünce akış kesintisiz.
+    L, X = duration(tmp), LOOP_X
+    out = tmp + '.loop.wav'
+    fc = (f'[0]asplit=2[a][b];'
+          f'[a]atrim=start={X},asetpts=PTS-STARTPTS,afade=t=out:st={L - 2 * X:.3f}:d={X}:curve=qsin[body];'
+          f'[b]atrim=0:{X},asetpts=PTS-STARTPTS,afade=t=in:d={X}:curve=qsin,adelay={(L - 2 * X) * 1000:.0f}:all=1[head];'
+          f'[body][head]amix=inputs=2:duration=first:normalize=0')
+    subprocess.run([FF, '-y', '-hide_banner', '-loglevel', 'error', '-i', tmp, '-filter_complex', fc, out], check=True)
+    os.replace(out, tmp)
+
+
 def conv(src, dst, music):
-    trim = [] if music else ['-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse']
+    trim = ['-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse']
     tmp = dst + '.wav'
     subprocess.run([FF, '-y', '-hide_banner', '-loglevel', 'error', '-i', src, *trim, '-ac', '1' if not music else '2', '-ar', '44100', tmp], check=True)
+    if music:
+        loopify(tmp)
     mean, peak = mean_db(tmp)
     gain = (-22.0 if music else -20.0) - mean
     gain = min(gain, -1.0 - peak)  # tepe -1 dB'yi geçmesin
     subprocess.run([FF, '-y', '-hide_banner', '-loglevel', 'error', '-i', tmp, '-af', f'volume={gain:.2f}dB',
-                    '-codec:a', 'libmp3lame', '-b:a', '128k' if music else '80k', dst], check=True)
+                    '-codec:a', 'libmp3lame', '-b:a', '96k' if music else '80k', dst], check=True)
     os.remove(tmp)
 
 

@@ -295,5 +295,40 @@
    "kaynak": "Kendi üretimi (tools/ses_uret.py)",
    "lisans": "CC0"
   }
+ ],
+ "muzik_menu": [
+  {
+   "src": "muzik_menu.mp3",
+   "kaynak": "Suno (Faik'in üretimi)",
+   "lisans": "Suno, Faik'in hesabı"
+  }
+ ],
+ "muzik_kul": [
+  {
+   "src": "muzik_kul.mp3",
+   "kaynak": "Suno (Faik'in üretimi)",
+   "lisans": "Suno, Faik'in hesabı"
+  }
+ ],
+ "muzik_buz": [
+  {
+   "src": "muzik_buz.mp3",
+   "kaynak": "Suno (Faik'in üretimi)",
+   "lisans": "Suno, Faik'in hesabı"
+  }
+ ],
+ "muzik_kanyon": [
+  {
+   "src": "muzik_kanyon.mp3",
+   "kaynak": "Suno (Faik'in üretimi)",
+   "lisans": "Suno, Faik'in hesabı"
+  }
+ ],
+ "muzik_firtina": [
+  {
+   "src": "muzik_firtina.mp3",
+   "kaynak": "Suno (Faik'in üretimi)",
+   "lisans": "Suno, Faik'in hesabı"
+  }
  ]
 }

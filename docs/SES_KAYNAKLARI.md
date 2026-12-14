@@ -50,3 +50,8 @@
 | `snd/live_kanyon.mp3` | Kendi üretimi (tools/ses_uret.py) | quake.wav | CC0 |
 | `snd/live_buz.mp3` | Kendi üretimi (tools/ses_uret.py) | wave.wav | CC0 |
 | `snd/live_firtina.mp3` | Kendi üretimi (tools/ses_uret.py) | thunder.wav | CC0 |
+| `snd/muzik_menu.mp3` | Suno (Faik'in üretimi) | muzik_menu.mp3 | Suno, Faik'in hesabı |
+| `snd/muzik_kul.mp3` | Suno (Faik'in üretimi) | muzik_kul.mp3 | Suno, Faik'in hesabı |
+| `snd/muzik_buz.mp3` | Suno (Faik'in üretimi) | muzik_buz.mp3 | Suno, Faik'in hesabı |
+| `snd/muzik_kanyon.mp3` | Suno (Faik'in üretimi) | muzik_kanyon.mp3 | Suno, Faik'in hesabı |
+| `snd/muzik_firtina.mp3` | Suno (Faik'in üretimi) | muzik_firtina.mp3 | Suno, Faik'in hesabı |
