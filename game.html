@@ -1945,14 +1945,12 @@ function render(d,t,dt){
 // parmak çemberi (yalnız parmak ekrandayken): kenar = tam güç; merkezden parmağa güç barı (yeşilden kırmızıya); merkezden ileri yön oku
 function drawStick(c){const r=cv.getBoundingClientRect(),px=1/K,cx=(drag.sx-r.left)/K,cy=(drag.sy-r.top)/K,R=aimBase()/K,A=aimSet,pow=A?A.pow:0,ang=A?A.ang:0,col=EL[S.el[S.turn]].c,hot=`hsl(${lerp(120,6,pow)},85%,${lerp(55,58,pow)}%)`;
  c.save();c.lineCap='round';
- c.fillStyle='rgba(8,8,12,.28)';c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
- c.strokeStyle=pow>=.995?hot:'rgba(255,240,220,.45)';c.lineWidth=Math.max(2,1.6*px)*(pow>=.995?2:1);if(pow>=.995){c.shadowColor=hot;c.shadowBlur=14}c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.shadowBlur=0;
- c.strokeStyle='rgba(255,240,220,.18)';c.lineWidth=Math.max(1,px);c.beginPath();c.arc(cx,cy,R*.5,0,7);c.stroke();
+ c.fillStyle='rgba(8,8,12,.08)';c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
+ c.strokeStyle=pow>=.995?hot:'rgba(255,240,220,.14)';c.globalAlpha=pow>=.995?.45:1;c.lineWidth=Math.max(1.5,1.2*px)*(pow>=.995?1.6:1);if(pow>=.995){c.shadowColor=hot;c.shadowBlur=8}c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.shadowBlur=0;c.globalAlpha=1;
+ c.strokeStyle='rgba(255,240,220,.06)';c.lineWidth=Math.max(1,px);c.beginPath();c.arc(cx,cy,R*.5,0,7);c.stroke();
  if(A&&pow>.01){const kx=cx-Math.cos(ang)*pow*R,ky=cy+Math.sin(ang)*pow*R;
-  c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=Math.max(11,9*px);c.beginPath();c.moveTo(cx,cy);c.lineTo(kx,ky);c.stroke();
-  c.strokeStyle=hot;c.lineWidth=Math.max(7,6*px);c.shadowColor=hot;c.shadowBlur=10;c.beginPath();c.moveTo(cx,cy);c.lineTo(kx,ky);c.stroke();c.shadowBlur=0;
-  const al=R*AIMCFG.arrow,ax=cx+Math.cos(ang)*al,ay=cy-Math.sin(ang)*al,hs=Math.max(14,11*px),bx=Math.cos(ang),by=-Math.sin(ang);
-  c.strokeStyle=col;c.lineWidth=Math.max(4,3*px);c.shadowColor=col;c.shadowBlur=8;c.beginPath();c.moveTo(cx,cy);c.lineTo(ax,ay);c.stroke();
+  const al=R*AIMCFG.arrow,ax=cx+Math.cos(ang)*al,ay=cy-Math.sin(ang)*al,hs=Math.max(30,24*px),bx=Math.cos(ang),by=-Math.sin(ang);
+  c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=Math.max(13,10*px);c.beginPath();c.moveTo(cx,cy);c.lineTo(ax-bx*hs*.3,ay-by*hs*.3);c.stroke();c.strokeStyle=col;c.lineWidth=Math.max(9,7*px);c.shadowColor=col;c.shadowBlur=10;c.beginPath();c.moveTo(cx,cy);c.lineTo(ax-bx*hs*.3,ay-by*hs*.3);c.stroke();
   c.fillStyle=col;c.beginPath();c.moveTo(ax+bx*hs*.6,ay+by*hs*.6);c.lineTo(ax-bx*hs*.5-by*hs*.6,ay-by*hs*.5+bx*hs*.6);c.lineTo(ax-bx*hs*.5+by*hs*.6,ay-by*hs*.5-bx*hs*.6);c.closePath();c.fill();c.shadowBlur=0;
   c.fillStyle='#1a120c';c.strokeStyle=hot;c.lineWidth=Math.max(3,2.4*px);c.beginPath();c.arc(kx,ky,Math.max(13,11*px),0,7);c.fill();c.stroke()}
  c.fillStyle='rgba(255,240,220,.8)';c.beginPath();c.arc(cx,cy,Math.max(4,3.5*px),0,7);c.fill();
@@ -2024,7 +2022,7 @@ function timerTick(d,rdt){const key=d.round+'.'+d.turnNo+'.'+d.shotsLeft;if(key!
 function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/K,y:(e.clientY-r.top)/K,cx:e.clientX,cy:e.clientY}}
 let drag=null,aimSet=null,pmode=null;
 // nişan: tam güç için sürükleme mesafesi (en az minPull px ya da sahne genişliğinin pull katı) = parmak çemberinin yarıçapı; arrow: yön okunun boyu (yarıçapa oranla)
-const AIMCFG={minPull:150,pull:.18,arrow:.5};
+const AIMCFG={minPull:150,pull:.18,arrow:.32};
 const aimBase=()=>Math.max(AIMCFG.minPull,stage.clientWidth*AIMCFG.pull);
 // önceki atış çentiği: tur başına kendi son atışın (yalnız bu cihazda, ekranda)
 const lastShot={};
