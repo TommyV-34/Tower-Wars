@@ -635,7 +635,7 @@ const CFG={
  // vuruş hissi: büyük isabet eşiği (hasar), kamera yakınlaşması (oran) ve süreleri (sn), sarsıntı, hasar rakamı. Düşük kalitede efektler 'low' ile çarpılır.
  // parçalı görseller (img/parca/). Dosya yoksa kod çizimi. Mancınık: tek mancınık, element rengi kodla parıltı.
  // gövde: genişlik ve taban noktası (resmin oranı, 0-1); kol: uzunluk, dönme noktası (resim oranı), dinlenme açısı.
- parts:{cat:{baseW:58,baseAx:.5,baseAy:1,baseDy:22,armLen:52,armPx:.1,armPy:.5},
+ parts:{cat:{baseW:64,baseAx:.449,baseAy:.19,baseDy:0,armLen:56,armPx:.106,armPy:.55},
   core:{size:58,pulse:.06,wobble:.25},
   dome:{blend:'screen',crack:[.75,.5,.25]}},
  feel:{big:30,camZoom:.12,camIn:.1,camHold:.15,camOut:.25,shakeBase:6,shakePerDmg:.5,shakeMax:28,numSmall:28,numBig:58,numPop:.22,low:.6},
@@ -1926,7 +1926,7 @@ function render(d,t,dt){
   const showAim=d.phase==='play'&&!flying&&((aim&&canAct(d.turn)&&S&&S.turn===d.turn)||(oppAim&&!canAct(d.turn)&&!animQ.length));
   if(!showAim&&!flying&&!pmode&&d.phase==='play'&&canAct(d.turn)&&lastShot[d.round+'|'+d.turn])drawNotch(c,d,d.turn,null);
   if(!showAim&&pmode&&pmode.id==='tailwind'&&canAct(d.turn)&&!flying)drawAim(c,d,d.turn,{ang:d.turn?Math.PI-.8:.8,pow:.68,w:'boulder'});
-  if(showAim){const A=aim&&canAct(d.turn)?aim:{ang:oppAim[0],pow:oppAim[1],w:oppAim[2]||'boulder'};drawAim(c,d,d.turn,A)}
+  if(showAim){const A=aim&&canAct(d.turn)?{...aim,w:sel.w}:{ang:oppAim[0],pow:oppAim[1],w:oppAim[2]||'boulder'};drawAim(c,d,d.turn,A)}
  }
  if(d&&d.tut===1&&d.phase==='play'&&canAct(d.turn)&&!aimSet&&!flying&&!TUT.aimed&&!paused)ghostDrag(c,t);
  for(const o of cos)o.draw(c,o.t/o.dur);
@@ -1940,7 +1940,23 @@ function render(d,t,dt){
  c.restore();
  if(flash>0){c.fillStyle=`rgba(255,246,232,${flash*.42})`;c.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*2)}
  const vg=c.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,H);vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=vg;c.fillRect(0,0,W,H);
+ if(drag&&drag.sx!=null&&S&&S.phase==='play'&&!flying)drawStick(c);
 }
+// parmak çemberi (yalnız parmak ekrandayken): kenar = tam güç; merkezden parmağa güç barı (yeşilden kırmızıya); merkezden ileri yön oku
+function drawStick(c){const r=cv.getBoundingClientRect(),px=1/K,cx=(drag.sx-r.left)/K,cy=(drag.sy-r.top)/K,R=aimBase()/K,A=aimSet,pow=A?A.pow:0,ang=A?A.ang:0,col=EL[S.el[S.turn]].c,hot=`hsl(${lerp(120,6,pow)},85%,${lerp(55,58,pow)}%)`;
+ c.save();c.lineCap='round';
+ c.fillStyle='rgba(8,8,12,.28)';c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
+ c.strokeStyle=pow>=.995?hot:'rgba(255,240,220,.45)';c.lineWidth=Math.max(2,1.6*px)*(pow>=.995?2:1);if(pow>=.995){c.shadowColor=hot;c.shadowBlur=14}c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.shadowBlur=0;
+ c.strokeStyle='rgba(255,240,220,.18)';c.lineWidth=Math.max(1,px);c.beginPath();c.arc(cx,cy,R*.5,0,7);c.stroke();
+ if(A&&pow>.01){const kx=cx-Math.cos(ang)*pow*R,ky=cy+Math.sin(ang)*pow*R;
+  c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=Math.max(11,9*px);c.beginPath();c.moveTo(cx,cy);c.lineTo(kx,ky);c.stroke();
+  c.strokeStyle=hot;c.lineWidth=Math.max(7,6*px);c.shadowColor=hot;c.shadowBlur=10;c.beginPath();c.moveTo(cx,cy);c.lineTo(kx,ky);c.stroke();c.shadowBlur=0;
+  const al=R*AIMCFG.arrow,ax=cx+Math.cos(ang)*al,ay=cy-Math.sin(ang)*al,hs=Math.max(14,11*px),bx=Math.cos(ang),by=-Math.sin(ang);
+  c.strokeStyle=col;c.lineWidth=Math.max(4,3*px);c.shadowColor=col;c.shadowBlur=8;c.beginPath();c.moveTo(cx,cy);c.lineTo(ax,ay);c.stroke();
+  c.fillStyle=col;c.beginPath();c.moveTo(ax+bx*hs*.6,ay+by*hs*.6);c.lineTo(ax-bx*hs*.5-by*hs*.6,ay-by*hs*.5+bx*hs*.6);c.lineTo(ax-bx*hs*.5+by*hs*.6,ay-by*hs*.5-bx*hs*.6);c.closePath();c.fill();c.shadowBlur=0;
+  c.fillStyle='#1a120c';c.strokeStyle=hot;c.lineWidth=Math.max(3,2.4*px);c.beginPath();c.arc(kx,ky,Math.max(13,11*px),0,7);c.fill();c.stroke()}
+ c.fillStyle='rgba(255,240,220,.8)';c.beginPath();c.arc(cx,cy,Math.max(4,3.5*px),0,7);c.fill();
+ c.restore()}
 // ?debug=1: isabet alanları (kırmızı kale, sarı çekirdek, yeşil küre, turuncu engel, mavi kubbe, beyaz mermi, mor mermi resmi)
 function drawDebug(c,d){c.save();c.lineWidth=2;c.setLineDash([6,4]);
  for(const s of[0,1]){const r=hitRect(s);c.strokeStyle='#ff3b3b';c.strokeRect(r.x,r.y,r.w,r.h);for(let i=1;i<3;i++){const y=r.y+r.h*i/3;c.beginPath();c.moveTo(r.x,y);c.lineTo(r.x+r.w,y);c.stroke()}
@@ -2007,8 +2023,9 @@ function timerTick(d,rdt){const key=d.round+'.'+d.turnNo+'.'+d.shotsLeft;if(key!
 // ================= INPUT =================
 function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/K,y:(e.clientY-r.top)/K,cx:e.clientX,cy:e.clientY}}
 let drag=null,aimSet=null,pmode=null;
-// nişan: tam güç için sürükleme mesafesi (en az minPull px ya da sahne genişliğinin pull katı), ince ayar katsayısı, baştan nişan yarıçapı (dünya px)
-const AIMCFG={minPull:150,pull:.18,fine:.4,restartR:120};
+// nişan: tam güç için sürükleme mesafesi (en az minPull px ya da sahne genişliğinin pull katı) = parmak çemberinin yarıçapı; arrow: yön okunun boyu (yarıçapa oranla)
+const AIMCFG={minPull:150,pull:.18,arrow:.5};
+const aimBase=()=>Math.max(AIMCFG.minPull,stage.clientWidth*AIMCFG.pull);
 // önceki atış çentiği: tur başına kendi son atışın (yalnız bu cihazda, ekranda)
 const lastShot={};
 function setAim(A){aim=A;aimSet=A;if(A&&TUT.on)TUT.aimed=true;const now=performance.now();if(NET.mode==='online'&&now-presT>110){presT=now;presAim=A?[+A.ang.toFixed(3),+A.pow.toFixed(3),sel.w]:null;pres()}}
@@ -2026,15 +2043,15 @@ cv.addEventListener('pointerdown',e=>{audio();closePop();tap={x:e.clientX,y:e.cl
  if(pmode&&pmode.id==='crimson'){const w=toWorld(e),r=hitRect(1-d.turn);if(inRect(w.x,w.y,r,30)){pmode.zone=zoneAt(w.y);bar()}return}
  if(pmode&&pmode.simple){pmode=null;bar()}
  if(pmode)return;
- // ikinci sürükleme ince ayardır (aynı mesafe daha küçük değişim); mancınığın yakınından başlayan sürükleme baştan nişan alır
- const w0=toWorld(e),L0=launchPt(d.turn),near=Math.hypot(w0.x-L0.x,w0.y-L0.y)<AIMCFG.restartR;
- drag={sx:e.clientX,sy:e.clientY,fine:aimSet&&!near?{ang:aimSet.ang,pow:aimSet.pow}:null,step:aimSet?Math.round(aimSet.pow*10):-1};cv.setPointerCapture(e.pointerId)});
+ // parmak çemberi: merkez (sx,sy), parmak güç barının ucu. Nişan varsa çember, parmak eski nişanın ucuna gelecek şekilde açılır; sürükleme kaldığı yerden sürer (1:1).
+ const b0=aimBase(),f0=aimSet?aimSet.pow*b0:0;
+ drag={sx:e.clientX+(aimSet?Math.cos(aimSet.ang)*f0:0),sy:e.clientY-(aimSet?Math.sin(aimSet.ang)*f0:0),fx:e.clientX,fy:e.clientY,cont:!!aimSet,moved:false,step:aimSet?Math.round(aimSet.pow*10):-1};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;
  if(drag.place===2){const w=toWorld(e),q=clampCore(w.x,w.y);pmode.x=q.x;pmode.y=q.y;return}
  if(drag.place){const w=toWorld(e),q=clampSky(S.turn,w.x,w.y);pmode.x=q.x;pmode.y=q.y;return}
- const dx=drag.sx-e.clientX,dy=drag.sy-e.clientY,len=Math.hypot(dx,dy);if(len<6)return;const base=Math.max(AIMCFG.minPull,stage.clientWidth*AIMCFG.pull);
- let A;if(drag.fine){const f=drag.fine,vx=Math.cos(f.ang)*f.pow*base+dx*AIMCFG.fine,vy=Math.sin(f.ang)*f.pow*base-dy*AIMCFG.fine;A={ang:Math.atan2(vy,vx),pow:clamp(Math.hypot(vx,vy)/base,0,1),w:sel.w}}
- else A={ang:Math.atan2(-dy,dx),pow:clamp(len/base,0,1),w:sel.w};
+ drag.fx=e.clientX;drag.fy=e.clientY;if(!drag.moved&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<6)return;drag.moved=true;
+ const dx=drag.sx-e.clientX,dy=drag.sy-e.clientY,len=Math.hypot(dx,dy),base=aimBase();if(len<2)return;
+ const A={ang:Math.atan2(-dy,dx),pow:clamp(len/base,0,1),w:sel.w};
  const st=Math.round(A.pow*10);if(st!==drag.step){drag.step=st;haptic('tick')}
  setAim(A)});
 cv.addEventListener('pointerup',e=>{const was=drag;drag=null;
@@ -2277,7 +2294,7 @@ function screens(){
   $('#mm').onclick=()=>{audio();goMenu()};if($('#dif'))$('#dif').onclick=()=>{audio();goMenu(true);menuView='bot';lastOvKey='';screens()};if(host)$('#rm').onclick=()=>send({t:'rematch',seed:(Math.random()*4294967295)>>>0,p:0});return}}
 function howHtml(){const T=(i,h,t)=>`<div class="ht">${i}<div><b>${h}</b><span>${t}</span></div></div>`;
  return`<h2>Nasıl oynanır?</h2><div class="hgrid">
-   ${T(pic('boulder'),'Atış','Sapan gibi geri çek: yön ve güç ayarlanır, ATEŞ’e bas. İkinci sürükleme ince ayardır. Önizleme rüzgârı göstermez; üstteki oka ve bayraklara bak.')}
+   ${T(pic('boulder'),'Atış','Sapan gibi geri çek: yön ve güç ayarlanır, ATEŞ’e bas. Parmağının altındaki çemberin kenarı tam güçtür. Yeniden dokunursan nişanın kaldığı yerden sürer. Önizleme rüzgârı göstermez; üstteki oka ve bayraklara bak.')}
    ${T(pic('gem'),'Çekirdekler','Ortadaki kristallerden mermini geçir: elementler birleşir, tepkime olur.')}
    ${T(pic('eye'),'Zayıf noktalar','Gözcü, Çekirdek ve Mahzen. Kırılınca rakip zayıflar.')}
    ${T(pic('devour'),'Güçler','Her elementin 3 gücü var. Her tur bir tane kullanabilirsin.')}
