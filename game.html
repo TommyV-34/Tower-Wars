@@ -1195,6 +1195,79 @@ body:has(> #stage.lean){background:#070b13}
  #stage #bm .opts button b{margin-left:2px}
 }
 
+/* Oyuncu profili ve seri arşivi */
+#profile,.journal button{cursor:pointer;color:#efd6a3;border:1px solid #ab8a5566;background:#0c1420eb;font:800 1em "Nunito Sans",sans-serif;min-height:44px;touch-action:manipulation}
+#profile{position:absolute;right:calc(max(13px,var(--edge)) + 51px);top:12px;border-color:var(--tone);border-radius:24px;display:flex;align-items:center;gap:4px;font-size:13px;padding:2px 13px 2px 4px;box-shadow:0 2px 8px #0009}
+#profile .crest{width:34px;filter:drop-shadow(0 0 4px var(--tone))}
+body.port #profile{top:max(14px,var(--safeT));right:68px}
+#stage #ov.on:has(.journal){padding:0;background:linear-gradient(120deg,#0308109c,#060c17ec 56%,#020712f5),url(img/taht.webp) center/cover;overflow:hidden}
+.journal{width:min(100%,960px);height:100%;display:flex;flex-direction:column;padding:5px calc(14px + var(--edge));font-size:clamp(13px,calc(1.92*var(--u)),18px);font-weight:700;color:#eadfcd;font-variant-numeric:tabular-nums}
+body.port .journal{padding:max(6px,var(--safeT)) 12px max(8px,var(--safeB));font-size:14px}
+#stage.readable .journal{font-size:clamp(15px,calc(2.2*var(--u)),20px)}
+.journal header,.journal nav,.jrow,.record,.jscore,.jround h3 span{display:flex;align-items:center;gap:8px}
+.journal header{border-bottom:1px solid #e7be8059;justify-content:space-between;padding-bottom:4px;flex:none}
+.journal header strong{padding-right:8px;color:#ffda92;font:800 1.4em Cinzel,serif}
+.journal nav{flex:1;max-width:690px;gap:1px}
+.journal nav button{flex:1;padding:0 2px;border:none;color:#c4c9d1;background:transparent}
+.journal button[aria-pressed=true],.journal .jcta{color:#ffdfa1;background:linear-gradient(#c4985720,#ac6e2744);box-shadow:inset 0 -2px #f6c475}
+.journal button:active:not(:disabled),#profile:active{filter:brightness(1.35)}
+#jback{border:0;min-width:56px;background:none;padding:0 4px;text-align:left}
+.journal .pages{min-height:0;flex:auto;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:10px 2px;scrollbar-width:thin;scrollbar-color:#be9961 transparent}
+.jgrid{display:grid;grid-template-columns:35fr 65fr;gap:3%;align-items:center}
+.journal .sigil{text-align:center;display:grid;justify-items:center;padding:1em .5em .6em;color:var(--tone);background:radial-gradient(ellipse at 50% 32%,#0001,#020711df),linear-gradient(#07152644,#050d18cb),url(img/sahne/kanyon_ufuk.webp) center/cover;border:1px solid var(--tone);box-shadow:inset 0 0 22px #020817}
+.medal{width:clamp(76px,min(21vh,29vw),164px);border:1px solid;border-radius:50%;background:radial-gradient(#070a12,#0e141cdb);box-shadow:0 0 0 4px #040d16,0 0 0 5px var(--tone),0 4px 22px #000;position:relative;margin:.35em 0 .8em}
+.medal:after,.medal:before{position:absolute;content:'';height:13%;width:13%;top:43%;background:currentColor;transform:rotate(45deg);left:-12%;box-shadow:0 0 6px #000}
+.medal:after{left:auto;right:-12%}
+.medal .crest{width:100%;filter:drop-shadow(0 0 6px var(--tone))}
+.sigil strong{font-size:1.5em;color:white;text-shadow:0 1px 4px black;overflow-wrap:anywhere}
+.sigil b{letter-spacing:.05em;text-shadow:0 1px 4px black}
+#editProfile{width:95%;margin-top:.7em}
+.journal h3{margin:0;padding:.56em 0 .75em;text-align:center;font:800 1.14em Cinzel,serif;color:#f9d693}
+.numbers,.jmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;text-align:center;background:#060f1ce0}
+.numbers>div,.jmodes>div{background:linear-gradient(145deg,#263746ab,#141d28ad);padding:.5em .1em;color:#cad4da}
+.numbers b,.jmodes b{display:block;font-size:1.6em;line-height:1.3;color:#ffdea5}
+.jmodes b{font-size:1.24em;margin:.3em 0}
+.record,.journal footer,.jempty,.journal [role=alert]{justify-content:center;text-align:center;padding:1em .1em;color:#c3cfd9;text-shadow:0 2px 4px #000}
+.jrow,.journal button.jrow{width:100%;padding:.7em 1em;border:1px solid #c8934344;background:linear-gradient(100deg,#182535f5,#08101df2);color:#f5e7ce;text-align:left;justify-content:space-between;margin:0 0 5px;gap:.7em}
+.jrow span{flex:1;overflow-wrap:anywhere}
+.jrow b,.jprize{color:#ffda95}
+.jrow .win{color:#9ce0cb}.jrow .loss{color:#ffac98}
+.journal small{font-size:max(12px,.91em);color:#c1cbd6;display:block;font-weight:650}
+.jrow .crest{width:2.6em}
+.awards{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.journal .awards button{position:relative;margin:0;padding:.75em;opacity:1}
+.awards button::after{content:'';position:absolute;bottom:0;left:0;width:var(--progress);height:2px;background:var(--tone)}
+.journal .awards i{color:var(--tone);font:normal 2em Georgia,serif;width:1em;text-align:center;text-shadow:0 0 .5em var(--tone)}
+.journal .awards button:disabled{cursor:default;background:#0a1421eb;color:#cfd4db}
+.journal .awards button:disabled i{filter:grayscale(1);opacity:.55}
+.journal .awards button[aria-pressed=true]{border-color:var(--tone);box-shadow:inset 0 0 20px #ebb76929}
+#jedit{max-width:600px;margin:auto;display:grid;gap:12px;grid-template-columns:1fr 1fr}
+#jedit input{display:block;width:100%;font:700 16px "Nunito Sans",sans-serif;color:#fff;background:#050e18;border:1px solid #977a50;padding:8px;min-height:44px;user-select:text;touch-action:manipulation;-webkit-user-select:text}
+#jedit label{color:#ffdc9c;line-height:2}
+.jcrests,#jedit .jcta{grid-column:1/-1;display:flex;gap:6px;align-items:center;justify-content:center}
+.jcrests button{flex:1;padding:7px 0}
+.jcrests .crest{width:min(60px,14vh);margin:auto}
+.jscore,.jround>div,.journal .jround h3{display:grid;grid-template-columns:1fr 32% 1fr;text-align:center;align-items:center;overflow-wrap:anywhere;gap:0}
+.jscore{background:#0c1928;position:sticky;top:0;z-index:1;border-block:1px solid #d09e57;padding:.42em .1em;font-size:1.14em}
+.jscore strong{color:#ffd083;font-size:1.3em}
+.jprize{text-align:center;background:#221b16;padding:.45em 0}
+.journal .jround h3{font:800 1em "Nunito Sans",sans-serif;background:#283341;padding:.4em 0}
+.journal .jround h3:not(:has(span)){display:block}
+.jround h3 span{justify-content:center;gap:.25em}
+.jround em{font-style:normal}.jround .crest{width:1.9em}
+.jround{background:#060e19ee;margin:.55em 0}
+.jround>div{padding:.32em 0;color:#bccbd9;border-bottom:1px solid #bba06e2b}
+.jround b{color:white}
+@media(max-width:560px),(orientation:portrait){
+ .jgrid,.awards,#jedit{grid-template-columns:1fr;gap:10px}
+ .journal header{gap:2px}
+ .journal nav button{font-size:max(12px,.9em)}
+ .jrow,.journal button.jrow{padding:.65em .55em;gap:.38em}
+ .journal .jround h3 span{flex-direction:column}
+ .jround>div{grid-template-columns:1fr 29% 1fr;font-size:.95em}
+ .journal .sigil{padding:1.65em .6em 1em}
+ #editProfile{width:70%}
+}
 </style>
 </head>
 <body>
@@ -1828,6 +1901,7 @@ function commit(a,animated){
  // Karşı taraf önce geçtiyse onun ilk hamlesini tanıtımın arkasında bırakma.
  if(pre?.phase==='play'&&NET.mode==='online'&&['shot','power','timeout'].includes(a.t)&&$('#intro.on'))$('#ingo')?.click();
  S=post;
+ observeSeries(pre,post,a);
  if(TUT.on&&a.p===0){const c=TUT.c||(TUT.c={});if(a.t==='shot'){TUT.shots++;c.aim=1;if(pre.wind)c.wind=1;if(Array.isArray(a.out)&&a.out.some(e=>e.k==='fuse'))TUT.fused=c.core=1}if(a.t==='power')TUT.powered=c.power=1;if(a.t==='buy')c.tez=1}
  if(animated&&pre&&pre.phase==='play'&&post.phase!=='play')delayOverlay();
  if(a.t==='shot')pendingView=null;
@@ -1918,7 +1992,7 @@ async function goOnline(role,code,key,resume){
   catch(e){if(role===0&&String(e&&e.message)==='taken'&&tries<5){code=newCode();NET.code=code;NET.key=key=code;lastOvKey='';ui();continue}
    NET.mode='local';lastOvKey='';ui();toast('Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.');return}}
  NET.log=[];S=null;NET.lostAt=0;
- if(resume&&role===0&&Array.isArray(resume.log)&&resume.log.length){for(const a of resume.log){const n2=apply(S,a);if(n2!==S){S=n2;NET.log.push(a);if(a.rid)NET.rids.add(a.rid)}}shown=null;feedShown=0;animQ=[];flying=null;toast('Maça geri dönüldü')}
+ if(resume&&role===0&&Array.isArray(resume.log)&&resume.log.length){for(const a of resume.log){const n2=apply(S,a);if(n2!==S){observeSeries(S,n2,a);S=n2;NET.log.push(a);if(a.rid)NET.rids.add(a.rid)}}shown=null;feedShown=0;animQ=[];flying=null;toast('Maça geri dönüldü')}
  roomSave();
  NET.nr.on('act',m=>{if(m.isMe&&m.sameTab)return;if(NET.role===1&&m.data&&m.data.a)gotAct(m.data.seq|0,m.data.a)});
  NET.nr.on('req',m=>{if(m.isMe&&m.sameTab)return;if(NET.role===0&&m.data&&m.data.a){const a=m.data.a;if(a.t==='init'||a.t==='rematch'||a.p!==1)return;hostAppend(a)}});
@@ -2993,43 +3067,28 @@ function wardRibbon(c,x,y,dx,dy,bend,width,ink){
  c.bezierCurveTo(x+dx-bend+width,y+.72*dy,x+bend+width,y+.33*dy,x,y);
  c.fillStyle=ink;c.fill()
 }
+const veilArt=battleImage('img/alev_perdesi.webp');
 function drawCurtain(c,s,t){
- const x=XS(s,520),bottom=gy(x),T=t*(gentle?.24:1),w=clamp(dWind(),-1,1)*(s?-1:1);
- c.save();c.translate(x,bottom);if(s)c.scale(-1,1);
- const fire=c.createLinearGradient(0,0,0,-583);
- for(const [u,ink] of [[0,'#ffe064'],[.21,'#ff8b17'],[.52,'#f13809'],[.87,'#bf190c9e'],[1,'#700e0000']])fire.addColorStop(u,ink);
- // Önce arkadaki duman ve daha koyu yanma bölgesi.
- for(let i=0;i<(QUAL.lv?8:4);i++){
-  const u=(T*.29+i*.618)%1,r=38+63*u;
-  c.globalAlpha=.65*Math.sin(Math.PI*u);
-  c.drawImage(spr('#47120b',1+i%3),w*29*u-r+14*Math.sin(i+T*4),-586*u-r,r*2,r*2)
- }
- c.globalAlpha=.45;wardRibbon(c,0,0,16*w,-606,13,19,fire);
- const embers=plume(0);
- if(embers)for(let i=0;i<(QUAL.lv?9:6);i++){
-  const u=(T*.32+i*.618)%1,r=55+18*Math.sin(u*16+i);
-  c.globalAlpha=(drag||aimSet? .50:.77)*Math.sin(u*3.14)**.82;
-  c.drawImage(embers,w*u*22+Math.sin(i+T*3)*14-r,-u*519-r*1.92,r*2,r*3.51)
- }
+ const x=XS(s,520),T=gentle?0:t,w=clamp(dWind(),-1,1)*(s?-1:1),alpha=drag||aimSet?.62:.93;
+ c.save();c.translate(x,gy(x));if(s)c.scale(-1,1);
+ // Mühür zeminde sabit, yalnızca üstteki alev ve közler rüzgâra açılır.
+ c.save();c.transform(1,0,-.057*w,1,0,0);
+ const f=Math.floor(T*20)%32;
+ c.globalAlpha=alpha;
+ if(imgOk(veilArt))c.drawImage(veilArt,f%8*96,Math.floor(f/8)*320,96,320,-90,-603,180,610);
+ else for(let i=-1;i<=1;i++)wardRibbon(c,18*i,0,-14*i,-570,16*i,16,i?'#ff5b1a99':'#ffd265bb');
  c.globalCompositeOperation='screen';
- haze(c,'#ec3209',0,-227,181,674,.64);
- for(let i=0;i<(QUAL.lv?16:9);i++){
-  const u=(T*(.49+hrand(i)*.23)+i*.618)%1,a=Math.sin(Math.PI*u);
-  const X=(hrand(i*9)-.5)*72+Math.sin(9*u+i)*12+w*u*21,Y=21-u*512;
-  const twist=18*Math.sin(i*3.4+T*5)+12*w,H=122+94*hrand(i);
-  c.globalAlpha=a*.66;
-  wardRibbon(c,X,Y,twist,-H,twist*1.6,12+a*6,fire);
-  if(i%2)cinder(c,X,Y,H*.67,12,T*6+i)
+ haze(c,'#ff4309',0,-175,156,504,alpha*.42);
+ for(let i=0;i<(QUAL.lv?24:10);i++){
+  const u=(i*.618+T*(.28+hrand(i)*.34))%1,X=(hrand(i*42)-.5)*(72+76*u)+Math.sin(i+u*12)*13;
+  c.globalAlpha=alpha*Math.sin(Math.PI*u);c.strokeStyle=i%3?'#ff9325':'#ffeb97';c.lineWidth=1.8+hrand(i+10)*2;
+  c.beginPath();c.moveTo(X,-u*587);c.lineTo(X+w*5,-u*587-5-hrand(i*34)*12);c.stroke()
  }
- for(let i=0;i<(QUAL.lv?38:16);i++){
-  const u=(i*.618+T*(.38+hrand(i)*.36))%1,k=Math.sin(u*Math.PI);
-  const X=(hrand(i*42)-.5)*(94+85*u)+Math.sin(T*3+u*11+i)*17+w*u*34;
-  c.globalAlpha=k;c.strokeStyle=i%4?'#ff9532':'#ffe696';c.lineWidth=1.6+hrand(i+10)*3;
-  c.beginPath();c.moveTo(X,-u*570);c.quadraticCurveTo(X-4,-u*570-7,X+w*9,-u*570-8-hrand(i*34)*21);c.stroke()
- }
- texture(c,0,0,-46,173,162,.71);
- haze(c,'#ff941a',0,-10,219,64,.88);
- haze(c,'#ffe770',0,-106,46,306,.74);c.restore()
+ c.restore();c.globalCompositeOperation='screen';
+ haze(c,'#ff6309',0,-5,244,74,.86);haze(c,'#ffb232',0,-18,82,116,.81);
+ c.strokeStyle='#ffcf71';c.globalAlpha=.87;c.lineWidth=2.5;
+ for(let i=0;i<2;i++){c.beginPath();c.ellipse(0,-4,63+i*18,9+i*4,0,.21+i,5.8+i);c.stroke()}
+ c.restore()
 }
 function drawWall(c,s,t){
  const T=t*(gentle?.22:1),x=XS(s,480),bottom=gy(x);
@@ -4485,6 +4544,165 @@ function focusPreview(d,p){
  <p class="sub">${i<2?'Bir sonraki seviyede güç bedelleri':'En yüksek seviyedeki güç bedelleri'}</p>
  <div class="focusGrid">${ELS.map(e=>`<section style="--c:${EL[e].c}"><b>${EL[e].n}</b>${EL[e].pw.map(id=>`<div>${pic(id)}<span>${powerLabel(id)}<strong>${i<2?prices(id).join(' → '):prices(id)[0]}</strong></span></div>`).join('')}</section>`).join('')}</div></div>`
 }
+// Yerel seyirci. Kayıt yalnızca tamamlanan seriden üretilir, S ve ağ günlüğüne yazılmaz.
+const careerKey='kd-career-v1',modes={bot:'Bota karşı',hot:'Aynı cihaz',online:'Çevrim içi'};
+const honours=[
+ ['Düellocu','İlk serini tamamla','#eab878',c=>c.all.n,1],
+ ['Kale Fatihi','Bir seri kazan','#ffa566',c=>c.all.w,1],
+ ['Simyacı','5 tepkime tetikle','#acddff',c=>c.all.react,5],
+ ['Sur Kıran','Tek atışla 50 hasar ver','#ff8572',c=>c.all.big,50],
+ ['Küllerinden Doğan','İlk raundu kaybedip seriyi kazan','#deabff',c=>c.back,1],
+ ['Dört Taç','Her elementle bir raunt kazan','#8fe7cb',c=>c.crowns.length,4]
+];
+const tally=()=>({n:0,w:0,dmg:0,shots:0,hits:0,big:0,react:0});
+const emptyCareer=()=>({all:tally(),bot:tally(),hot:tally(),online:tally(),past:[],seen:[],rivals:[],crowns:[],back:0,crest:'fire',title:-1});
+let book=emptyCareer(),recording=null,lastReport=null,storageIssue=false;
+function readCareer(){
+ try{
+  const v=JSON.parse(localStorage.getItem(careerKey));
+  if(v&&v.all&&Array.isArray(v.past)&&Array.isArray(v.rivals)&&Array.isArray(v.seen)&&Array.isArray(v.crowns))book=v
+ }catch(e){storageIssue=true}
+}
+readCareer();
+function saveCareer(){
+ try{localStorage.setItem(careerKey,JSON.stringify(book));storageIssue=false}catch(e){storageIssue=true}
+}
+function rivalName(v){
+ const r=book.partner||'Oyuncu 2';
+ return r!==v?r:v==='Oyuncu 2'?'Oyuncu 1':'Oyuncu 2'
+}
+function scoreStats(rows,p){
+ const v=tally();
+ for(const st of rows){
+  for(const k of ['shots','hits','dmg','react'])v[k]+=st[k][p];
+  v.big=Math.max(v.big,st.big[p])
+ }
+ return v
+}
+const earned=(i)=>i>=0&&honours[i]&&honours[i][3](book)>=honours[i][4];
+function recordMatch(pre,d,a){
+ if(a.t==='init'||a.t==='rematch'){
+  const mode=NET.mode==='online'?'online':NET.bot?'bot':'hot',p=meSide();
+  recording={id:[mode,p,a.seed>>>0].join('-'),mode,p,rows:[]};lastReport=null;return
+ }
+ if(!recording||pre?.phase!=='play'||!['over','shop'].includes(d.phase)||d.tut||d.train||TUT.on)return;
+ const m=recording,{id,mode,p,rows}=m;
+ rows[d.round-1]={...d.stats[d.round-1],map:d.map,el:d.el.slice(),hp:d.P.map(x=>Math.max(0,x.castle)),win:d.rw};
+ if(d.phase!=='over'||Math.max(...d.wins)!==2)return;
+ if(!storageIssue)readCareer();
+ const won=d.wins[p]===2,other=d.names[1-p],st=scoreStats(rows,p);
+ lastReport={...m,names:d.names.slice(),wins:d.wins.slice(),at:Date.now(),won,newTitles:[]};
+ if(book.seen.includes(id)){lastReport=book.past.find(x=>x.id===id)||lastReport;return}
+ const locked=honours.map((_,i)=>i).filter(i=>!earned(i));
+ for(const v of [book.all,book[mode]]){
+  v.n++;v.w+=+won;v.big=Math.max(v.big,st.big);
+  for(const k of ['shots','hits','dmg','react'])v[k]+=st[k]
+ }
+ const key=other.trim().toLocaleLowerCase('tr');
+ const rival=book.rivals.find(r=>r.mode===mode&&r.key===key)||{mode,key,name:other,w:0,n:0};
+ rival.n++;rival.w+=+won;rival.score=d.wins[p]+' – '+d.wins[1-p];
+ book.rivals=[rival,...book.rivals.filter(r=>r!==rival)].slice(0,100);
+ if(won&&rows[0].win!==p)book.back++;
+ for(const r of rows)if(r.win===p&&!book.crowns.includes(r.el[p]))book.crowns.push(r.el[p]);
+ lastReport.newTitles=locked.filter(earned);
+ book.past.unshift(lastReport);book.past.length=Math.min(book.past.length,40);
+ book.seen.unshift(id);book.seen.length=Math.min(book.seen.length,1000);
+ saveCareer()
+}
+function observeSeries(pre,d,a){
+ try{recordMatch(pre,d,a)}catch(e){storageIssue=true;recording=null;console.warn('Maç kaydı oluşturulamadı',e)}
+}
+const percent=(a,b)=>b?Math.round(100*a/b)+'%':'—';
+const markOf=el=>`<i class="crest crest-${EL[el]?.n?el:'fire'}" aria-hidden="true"></i>`;
+const titleOf=()=>earned(book.title)?honours[book.title]:['Kale Muhafızı','','#f1c681'];
+const dateOf=m=>new Date(m.at).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function bookPage(head,body,back){
+ ov(`<section class="journal"><header><button id="jback">‹ ${back}</button>${head}</header>
+ <div class="pages">${storageIssue?'<div role="alert">Cihaz kaydına erişilemiyor. Yeni sonuçlar kaybolabilir.</div>':''}${body}</div></section>`)
+}
+function closeBook(){menuView='main';lastOvKey='';screens()}
+function journalStats(v){
+ return `<div class="numbers">${[[v.n,'Seri'],[v.w,'Galibiyet'],[percent(v.w,v.n),'Kazanma'],[percent(v.hits,v.shots),'İsabet'],[v.big,'En sert vuruş'],[v.react,'Tepkime']].map(([val,label])=>`<div><b>${val}</b>${label}</div>`).join('')}</div>`
+}
+function editProfile(name){
+ let choice=book.crest;
+ bookPage('<strong>Profili düzenle</strong>',`<form id="jedit">
+ <label>Oyuncu adın<input id="jname" autocomplete="off" maxlength="16" placeholder="Adını yaz" value="${esc(name)}"></label>
+ <label>Aynı cihazda rakibin<input id="jpartner" autocomplete="off" maxlength="16" placeholder="Oyuncu 2" value="${esc(book.partner)}"></label>
+ <div class="jcrests">${Object.keys(EL).map(el=>`<button type="button" data-crest="${el}" aria-pressed="${el===choice}">${markOf(el)}${EL[el].n}</button>`).join('')}</div>
+ <button class="jcta">Kaydet</button></form>`,'Profil');
+ $('#jback').onclick=()=>drawJournal();
+ const buttons=document.querySelectorAll('[data-crest]');
+ buttons.forEach(b=>b.onclick=()=>{choice=b.dataset.crest;buttons.forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ $('#jedit').onsubmit=e=>{
+  e.preventDefault();NET.me=$('#jname').value.trim().slice(0,16);
+  book.partner=$('#jpartner').value.trim().slice(0,16);book.crest=choice;
+  saveCareer();try{localStorage.setItem('kd-name',NET.me)}catch(e){storageIssue=true}
+  drawJournal()
+ }
+}
+function drawJournal(tab=0,scroll=0){
+ let name=NET.me;try{name=localStorage.getItem('kd-name')||name}catch(e){}
+ const head=`<nav>${['Profil','Geçmiş','Rekabet','Ödüller'].map((n,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">${n}</button>`).join('')}</nav>`;
+ const empty='<div class="jempty">İlk serini bitirdiğinde sonuçların burada görünecek.</div>';
+ const past=book.past,all=book.all;
+ let body='';
+ if(tab===0){
+  const [title,,tone]=titleOf();
+  body=`<div class="jgrid"><div class="sigil" style="--tone:${tone}">
+  <div class="medal">${markOf(book.crest)}</div><strong>${esc(name||'Sen')}</strong>
+  <b>${title}</b><button id="editProfile">Profili düzenle</button></div>
+  <div class="jdata"><h3>Seri karnesi</h3>${journalStats(all)}
+  <div class="record">${all.shots?`${all.hits} / ${all.shots} isabet · ${all.dmg} kale hasarı`:'Öğretici ve yarım kalan seriler sayılmaz.'}</div>
+  <button class="jrow" data-tab="3">Başarımlar <b>${honours.filter((_,i)=>earned(i)).length} / ${honours.length}　›</b></button></div></div>
+  <footer>Bu tarayıcıda saklanır. Aynı cihazda ilk oyuncunun sonuçları sayılır.</footer>`
+ }else if(tab===1){
+  body=`<h3>Son 40 seri</h3>${past.map((m,i)=>`<button class="jrow" data-match="${i}">
+   ${markOf(m.rows[0].el[m.p])}<span>${esc(m.names[1-m.p])}<small>${modes[m.mode]} · ${dateOf(m)}</small></span>
+   <b class="${m.won?'win':'loss'}">${m.won?'Zafer':'Yenilgi'}　${m.wins[m.p]} – ${m.wins[1-m.p]}</b> ›</button>`).join('')||empty}`
+ }else if(tab===2){
+  body=`<div class="jmodes">${Object.entries(modes).map(([k,n])=>{
+   const v=book[k];return `<div>${n}<b>${v.w} G · ${v.n-v.w} M</b>${percent(v.w,v.n)}</div>`
+  }).join('')}</div><h3>Rakipler</h3>${book.rivals.map(r=>`<div class="jrow"><span>${esc(r.name)}<small>${modes[r.mode]} · Son maç ${r.score}</small></span>
+  <b>${r.w} G · ${r.n-r.w} M</b> ${percent(r.w,r.n)}</div>`).join('')||empty}
+  <footer>G galibiyet, M mağlubiyet. Aynı moddaki aynı isimler birlikte sayılır.</footer>`
+ }else{
+  body=`<h3>Başarımlar · Profil unvanları</h3><div class="awards">${honours.map(([n,label,c,get,max],i)=>{
+   const done=earned(i),val=Math.min(get(book),max),active=book.title===i;
+   return `<button class="jrow" data-award="${i}" style="--tone:${c};--progress:${100*val/max}%" ${done?'':'disabled'} aria-pressed="${active}">
+   <i>${['✧','♛','✦','◆','✴','❖'][i]}</i><span>${n}<small>${label}</small></span>
+   <b>${done?active?'Seçili':'Kullan':val+' / '+max}</b></button>`
+  }).join('')}</div><footer>Unvan ve arma rengi yalnızca profilini süsler. Seçili unvana dokunarak çıkarabilirsin.</footer>`
+ }
+ bookPage(head,body,'Menü');
+ $('.pages').scrollTop=scroll;$('#jback').onclick=closeBook;
+ if(!tab)$('#editProfile').onclick=()=>editProfile(name);
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>drawJournal(+b.dataset.tab));
+ document.querySelectorAll('[data-match]').forEach(b=>b.onclick=()=>{
+  const top=$('.pages').scrollTop;showReport(past[+b.dataset.match],()=>drawJournal(1,top))
+ });
+ document.querySelectorAll('[data-award]').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.award;if(!earned(i))return;
+  book.title=book.title===i?-1:i;saveCareer();drawJournal(3,$('.pages').scrollTop)
+ })
+}
+function showReport(m,back){
+ const {rows,names,wins,p}=m,q=1-p;
+ const panel=(label,v,w)=>`<div class="jround"><h3>${label}</h3>${[
+  ['Kale hasarı',a=>a.dmg],['İsabet',a=>a.hits+' / '+a.shots+' · '+percent(a.hits,a.shots)],
+  ['Tepkime',a=>a.react],['En sert vuruş',a=>a.big],...(v.hp!=null?[['Kalan can',a=>a.hp]]:[])
+ ].map(([n,f])=>`<div><b>${f(v)}</b>${n}<b>${f(w)}</b></div>`).join('')}</div>`;
+ const hero=i=>`<span>${esc(names[i])}</span>`;
+ bookPage(`<strong>Maç raporu</strong>`,`<div class="jscore">${hero(p)}<strong>${wins[p]} – ${wins[q]}</strong>${hero(q)}</div>
+ ${m.newTitles.length?`<div class="jprize">Yeni unvan · ${m.newTitles.map(i=>honours[i][0]).join(' · ')}<small>Profil → Ödüller’den seçebilirsin.</small></div>`:''}
+ ${panel(modes[m.mode]+' · '+dateOf(m),scoreStats(rows,p),scoreStats(rows,q))}
+ ${rows.map((r,i)=>{
+  const side=s=>`<span>${markOf(r.el[s])}${EL[r.el[s]].n}${r.win===s?' · Zafer':''}</span>`;
+  const values=s=>({...scoreStats([r],s),hp:r.hp[s]});
+  return panel(`${side(p)}<em>${i+1}. ${MAPS[r.map].n}</em>${side(q)}`,values(p),values(q))
+ }).join('')}`,back?'Geçmiş':'Sonuç');
+ $('#jback').onclick=back||closeBook
+}
 function screens(){
  const d=S;
  if(NET.mode==='online'&&NET.verBad){if(lastOvKey==='ver')return;lastOvKey='ver';
@@ -4499,13 +4717,14 @@ function screens(){
    $('#cancel').onclick=()=>{location.href=location.href.split('#')[0]};return}
   if(NET.mode==='online')return;const key='menu'+menuView+(NET.room?'r':'n')+(roomLoad()?'R':'');if(lastOvKey===key)return;lastOvKey=key;
   let nm='';try{nm=localStorage.getItem('kd-name')||''}catch(e){}
+  if(menuView==='profile'){drawJournal();return}
   if(menuView==='invite'){ov(`<div class="card" style="max-width:560px"><button class="back" id="back">‹ Ana menü</button><h1>Kale Düellosu</h1><p class="sub">Bir düelloya davet edildin. Oda kodu: <b style="color:var(--gold);letter-spacing:.15em">${esc(INV.code)}</b></p><label style="font-weight:800;font-size:14px">Adın</label><br><input class="tx" id="nm" maxlength="16" value="${esc(nm)}" placeholder="Adını yaz"><div class="btns"><button class="btn pri" id="go" ${NET.room?'':'disabled'}>Düelloya katıl</button></div>${NET.room?'':'<p class="sub" style="margin-top:8px;font-size:13px">Bağlantı hazırlanıyor…</p>'}<p class="sub" style="margin-top:10px;font-size:13px">İpucu: oyun yan çevrilmiş telefonda oynanır.</p></div>`);
    $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};$('#go').onclick=()=>{audio();const v=($('#nm').value||'').trim().slice(0,16);if(!v)return toast('Önce adını yaz');NET.me=v;try{localStorage.setItem('kd-name',v)}catch(e){}goOnline(1,INV.code,INV.key)};return}
   if(menuView==='bot'&&false){ov(`<div class="card" style="max-width:520px;text-align:center"><h2>İlk kez mi oynuyorsun?</h2><p class="sub">Kısa öğretici seni kolay bota karşı adım adım oynatır: nişan, rüzgâr, çekirdekler, güçler. 2-3 dakika sürer.</p><div class="btns" style="justify-content:center"><button class="btn pri" id="tgo">Öğreticiyi başlat</button><button class="btn" id="tskip">Atla</button></div></div>`);
    const seen=()=>{try{localStorage.setItem('kd-tut-offer','1')}catch(e){}};$('#tgo').onclick=()=>{audio();seen();tutStart()};$('#tskip').onclick=()=>{seen();lastOvKey='';screens()};return}
   if(menuView==='bot'){ov(`<div class="card chapter trials" style="max-width:540px"><button class="back" id="back">‹ Geri</button><h2>Bota karşı</h2><div class="vbtns">${Object.entries(BOTL).filter(([k])=>k!=='egitim').map(([k,v],i)=>`<button class="btn tlv ${k==='orta'?'pri':''}" data-lv="${k}"><span class="ranks">${'◆'.repeat(i+1)}</span><span>${v.n}<small>${['Nişan ve güçleri denemek için.','Rekabetçi oynar, ara sıra ıskalar.','Rüzgârı okur, kristalleri kovalar.'][i]}</small></span></button>`).join('')}</div></div>`);
    $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};
-   document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{audio();BOT.lvl=b.dataset.lv;const v=NET.me||'Sen';NET.mode='local';NET.bot=1;commit({t:'init',seed:(Math.random()*4294967295)>>>0,names:[v,'Bot ('+BOTL[BOT.lvl].n+')']})});return}
+   document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{audio();BOT.lvl=b.dataset.lv;const v=nm||NET.me||'Sen';NET.mode='local';NET.bot=1;commit({t:'init',seed:(Math.random()*4294967295)>>>0,names:[v,'Bot ('+BOTL[BOT.lvl].n+')']})});return}
   if(menuView==='oldinv'){ov(`<div class="card" style="max-width:520px;text-align:center"><h2>Bu davet linki eski</h2><p class="sub">Link oyunun eski sürümünden kalmış. Rakibinden yeni bir davet linki iste.</p><div class="btns" style="justify-content:center"><button class="btn pri" id="back">Ana menü</button></div></div>`);
    $('#back').onclick=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}OLDINV=false;menuView='main';lastOvKey='';screens()};return}
   if(menuView==='join'){ov(`<div class="card" style="max-width:520px"><button class="back" id="back">‹ Geri</button><h2>Koda katıl</h2><p class="sub">Rakibinin ekranındaki 6 karakterlik kodu yaz.</p><div class="jrow"><input class="tx" id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7MPRW" style="text-transform:uppercase;letter-spacing:.3em;font-size:22px;text-align:center"><button class="btn" id="paste">Yapıştır</button></div><div class="btns"><button class="btn pri" id="go">Bağlan</button></div></div>`);
@@ -4518,7 +4737,7 @@ function screens(){
    ${NET.room?'':'<p class="sub" style="margin-top:8px;font-size:13px">Çevrim içi bağlantı hazırlanıyor…</p>'}</div>`);
    const save=()=>{const v=($('#nm').value||'').trim().slice(0,16);NET.me=v;try{localStorage.setItem('kd-name',v)}catch(e){}return v};
    $('#back').onclick=()=>{save();menuView='main';lastOvKey='';screens()};
-   $('#hot').onclick=()=>{audio();const v=save()||'Oyuncu 1';NET.mode='local';commit({t:'init',seed:(Math.random()*4294967295)>>>0,names:[v,v==='Oyuncu 2'?'Oyuncu 1':'Oyuncu 2']})};
+   $('#hot').onclick=()=>{audio();const v=save()||'Oyuncu 1';NET.mode='local';commit({t:'init',seed:(Math.random()*4294967295)>>>0,names:[v,rivalName(v)]})};
    $('#host').onclick=()=>{audio();save();if(!NET.me)return toast('Önce adını yaz');goOnline(0,newCode())};
    $('#join').onclick=()=>{audio();save();if(!NET.me)return toast('Önce adını yaz');menuView='join';lastOvKey='';screens()};return}
   if(menuView==='tut'){const L=TUTL.map((t,i)=>{const dn=tutDoneLv(i+1),open=i===0||tutDoneLv(i);return`<button class="btn tlv ${dn?'done':''} ${open&&!dn&&i>0?'pri':''}" data-tl="${i+1}" ${open?'':'disabled'}><span class="tn">${dn?'✓':i+1}</span><span><b>${t.n}</b><small>${t.d}</small></span></button>`}).join('');
@@ -4540,7 +4759,8 @@ function screens(){
    ${mode('bot','Bota karşı','Kolay · Orta · Zor')}
    ${mode('friend','Arkadaşınla','Oda kur · Katıl · Aynı cihaz')}</div>
   <div class="lnks">${tutDone?'<button class="lnk" id="tutb">Akademi</button>':''}<button class="lnk" id="howb">Nasıl oynanır?</button>${showA2hs()?'<button class="lnk" id="a2go">Tam ekran</button>':''}</div>
-  </div><button id="soundMenu" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M2 6H6M10 6H22M2 12H14M18 12H22M2 18H8M12 18H22"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>`);
+  </div><button id="profile" style="--tone:${titleOf()[2]}">${markOf(book.crest)}Profil</button><button id="soundMenu" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M2 6H6M10 6H22M2 12H14M18 12H22M2 18H8M12 18H22"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>`);
+  $('#profile').onclick=()=>{audio();menuView='profile';lastOvKey='';screens()};
   $('#soundMenu').onclick=()=>{audio();bmOpen('sound')};
   const save=()=>NET.me;
   $('#howb').onclick=()=>{audio();save();menuView='how';lastOvKey='';screens()};
@@ -4611,8 +4831,6 @@ function screens(){
  if(ph==='over'&&TUT.on){if(TUT.quick)lessonComplete();else tutOverCard(d);return}
  if(ph==='over'){const w=d.wins[0]>d.wins[1]?0:1;const host=NET.mode==='local'||NET.role===0;
   const sts=(d.stats||[]).filter(Boolean),pc=(h,n)=>n?Math.round(100*h/n)+'%':'—';
-  const tbl=sts.length?`<table class="sumt"><tr><th></th>${sts.map((x,i)=>`<th colspan="2">Raunt ${i+1}</th>`).join('')}</tr><tr><th></th>${sts.map(()=>`<th>${esc(d.names[0])}</th><th>${esc(d.names[1])}</th>`).join('')}</tr>
-   ${[['Kale hasarı',x=>x.dmg],['İsabet',x=>[pc(x.hits[0],x.shots[0]),pc(x.hits[1],x.shots[1])]],['Tepkime',x=>x.react],['En büyük vuruş',x=>x.big]].map(([n,f])=>`<tr><td>${n}</td>${sts.map(x=>{const v=f(x);return`<td>${v[0]}</td><td>${v[1]}</td>`}).join('')}</tr>`).join('')}</table>`:'';
   const total=(k,s)=>sts.reduce((n,r)=>n+r[k][s],0);
   const ids=[0,1],peak=s=>Math.max(0,...sts.map(r=>r.big[s]));
   const summary=sts.length?`<table class="sumt">${[['Kale hasarı',s=>total('dmg',s)],['İsabet',s=>pc(total('hits',s),total('shots',s))],['Tepkime',s=>total('react',s)],['En büyük vuruş',peak]].map(([name,fn])=>{
@@ -4621,7 +4839,8 @@ function screens(){
   }).join('')}</table>`:'';
   const hero=s=>`<span>${esc(d.names[s])}<i class="crest crest-${d.el[s]}"></i></span>`;
   ov(`<div class="card finale"><h1>${esc(d.names[w])} kazandı!</h1><div class="lineup">${hero(0)}<b>${d.wins[0]} – ${d.wins[1]}</b>${hero(1)}</div>
-  ${summary}<div class="review">${highlight?'<button id="watch" class="lnk">▶ En güçlü atış</button>':''}${tbl?'<details><summary>Rauntlar</summary>'+tbl+'</details>':''}</div><div class="btns" style="justify-content:center">${host?'<button class="btn pri" id="rm">Rövanş</button>':'<p class="sub">Rövanşı oda sahibi başlatır.</p>'}${NET.bot?'<button class="btn" id="dif">Zorluğu değiştir</button>':''}<button class="btn" id="mm">Ana menü</button></div></div>`);
+  ${summary}<div class="review">${highlight?'<button id="watch" class="lnk">▶ En güçlü atış</button>':''}${lastReport?`<button class="lnk" id="report">Maç raporu${lastReport.newTitles.length?' ✦':''}</button>`:''}</div><div class="btns" style="justify-content:center">${host?'<button class="btn pri" id="rm">Rövanş</button>':'<p class="sub">Rövanşı oda sahibi başlatır.</p>'}${NET.bot?'<button class="btn" id="dif">Zorluğu değiştir</button>':''}<button class="btn" id="mm">Ana menü</button></div></div>`);
+  if($('#report'))$('#report').onclick=()=>showReport(lastReport);
   if($('#watch'))$('#watch').onclick=startHighlight;
   $('#mm').onclick=()=>{audio();goMenu()};if($('#dif'))$('#dif').onclick=()=>{audio();goMenu(true);menuView='bot';lastOvKey='';screens()};if(host)$('#rm').onclick=()=>send({t:'rematch',seed:(Math.random()*4294967295)>>>0,p:0});return}}
 function howHtml(){const T=(i,h,t)=>`<div class="ht">${i}<div><b>${h}</b><span>${t}</span></div></div>`;
