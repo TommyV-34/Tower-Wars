@@ -1768,8 +1768,38 @@ let oppAim=null;
 const VOL=(()=>{const g=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:Math.max(0,Math.min(100,+v||0))}catch(e){return d}};let m0=false;try{m0=localStorage.getItem('kd-mute')==='1'}catch(e){}return{s:g('kd-vol-s',m0?0:100),m:g('kd-vol-m',m0?0:100)}})();
 let AC=null,muted=VOL.s===0,GS=null,GM=null;
 // ses kanalları: efekt (GS) ve müzik (GM) ayrı; ☰'deki iki kaydırıcı seviyelerini ayarlar (setVol)
-let duck,master,decoder;
+let duck,master,iosTrack=null,sessionHeld=false;
+// Eski WebKit'te medya oturumunu açık tut. Tek bir sessiz PCM döngüsü, oynayan
+// müzikten bağımsızdır. Müzik sıfırken de efektler aynı çıkışa ulaşır.
+function mediaSessionForGame(){
+ if(document.hidden||(!VOL.s&&!VOL.m)){
+  iosTrack?.pause();
+  if(sessionHeld)try{navigator.audioSession.type='auto'}catch{}
+  sessionHeld=false;return
+ }
+ try{
+  const session=navigator.audioSession;
+  if(session){
+   if(session.type!=='playback')session.type='playback';
+   if(session.type==='playback'){sessionHeld=true;iosTrack?.pause();return}
+  }
+ }catch{}
+ if(!/iPhone|iPad|iPod/.test(navigator.platform)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;
+ if(!iosTrack){
+  const pcm=new Uint8Array(8044),v=new DataView(pcm.buffer);
+  function tag(i,str){for(const ch of str)pcm[i++]=ch.charCodeAt(0)}
+  tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data');
+  for(const [i,n] of [[4,8036],[16,16],[24,8000],[28,8000],[40,8000]])v.setUint32(i,n,true);
+  for(const [i,n] of [[20,1],[22,1],[32,1],[34,8]])v.setUint16(i,n,true);
+  pcm.fill(128,44);
+  iosTrack=new Audio();iosTrack.loop=true;iosTrack.setAttribute('playsinline','');
+  iosTrack.src='data:audio/wav;base64,'+btoa(String.fromCharCode(...pcm))
+ }
+ if(iosTrack.paused)iosTrack.play()?.catch(()=>{})
+}
 function audio(){
+ if(document.hidden)return;
+ mediaSessionForGame();
  if(!window.AudioContext&&!window.webkitAudioContext)return;
  if(!AC){try{
   AC=new(window.AudioContext||window.webkitAudioContext)();
@@ -1783,14 +1813,14 @@ function audio(){
  musicTick()
 }
 document.addEventListener('pointerdown',audio,true);
-document.addEventListener('touchend',()=>{if(!AC||AC.state!=='running')audio()},{passive:true,capture:true});
+document.addEventListener('touchend',()=>{if(!AC||AC.state!=='running'||iosTrack?.paused)audio()},{passive:true,capture:true});
 document.addEventListener('visibilitychange',()=>{
  if(!AC)return;
- if(document.hidden)AC.suspend().catch(()=>{});else audio()
+ if(document.hidden){mediaSessionForGame();AC.suspend().catch(()=>{})}else audio()
 });
 addEventListener('pageshow',()=>{if(AC)audio()});
 function setVol(s,m){if(s!=null)VOL.s=s;if(m!=null)VOL.m=m;muted=VOL.s===0;try{localStorage.setItem('kd-vol-s',VOL.s);localStorage.setItem('kd-vol-m',VOL.m);localStorage.removeItem('kd-mute')}catch(e){}
- if(GS){GS.gain.value=(VOL.s/100)**2;GM.gain.value=(VOL.m/100)**2}musicTick()}
+ if(GS){mediaSessionForGame();GS.gain.value=(VOL.s/100)**2;GM.gain.value=(VOL.m/100)**2}musicTick()}
 // titreşim kancası: tarayıcıda bir şey yapmaz; uygulama sürümünde Capacitor Haptics'e bağlanır. tür: tick (gerilme adımı), hit (isabet), big (büyük isabet), fall (kale yıkıldı)
 function haptic(kind){if(film)return;try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(!H)return;
  if(kind==='tick')H.selectionChanged&&H.selectionChanged();else H.impact&&H.impact({style:kind==='fall'?'HEAVY':kind==='big'?'MEDIUM':'LIGHT'})}catch(e){}}
@@ -1903,12 +1933,11 @@ async function musicTick(){
  try{
   const res=await fetch('snd/'+file);if(!res.ok)throw Error(file);
   const raw=await res.arrayBuffer();
-  if(!decoder){try{decoder=new OfflineAudioContext(2,1,24000)}catch{decoder=AC}}
-  const buf=await new Promise((ok,no)=>decoder.decodeAudioData(raw,ok,no));
+  const buf=await new Promise((ok,no)=>AC.decodeAudioData(raw,ok,no));
   if(musWant()!==k||!VOL.m||document.hidden)return;
   const n=AC.createBufferSource(),g=AC.createGain();
   n.buffer=buf;n.loop=true;[n.loopStart,n.loopEnd]=loopEdges(buf);
-  n.connect(g);g.connect(GM);n.onended=()=>{n.disconnect();g.disconnect()};
+  n.connect(g);g.connect(GM);n.onended=()=>{n.disconnect();g.disconnect();n.buffer=null};
   const start=AC.currentTime,offset=MUS.positions[k]||.04;
   const fade=MUS.active?MUS.fade:.65;
   g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(CFG.snd.music*(k==='menu'?1:.9),start+fade);
