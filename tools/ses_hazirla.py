@@ -33,6 +33,8 @@ def saha_lisanslari():
            "Bu miksleri `python tools/ses_saha.py` üretir. Kaynaklar CC0 lisanslıdır.", ""]
     for archive, (artist, slug) in FIELD_SOURCES.items():
         out.append(f"- [{archive}](https://opengameart.org/content/{slug}) · {artist}")
+    out.append("- Kenney · RPG Audio · `dropLeather.ogg`, `cloth2.ogg`, `cloth3.ogg` "
+               "(deri, kumaş ve hava katmanları, `art/ses/kenney_rpg-audio/License.txt`)")
     return "\n".join(out) + "\n\n## Temel seçki ve müzik\n\n"
 
 

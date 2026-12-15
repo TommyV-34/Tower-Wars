@@ -30,8 +30,11 @@ def check(page, url):
     if read("!!(window.AudioContext || window.webkitAudioContext)"):
         wait("__kd.soundState === 'running' && __kd.MUS.cur === 'kul'")
         wait("""Object.entries({pull:3, launch:3, whoosh:1, ground:3, hit:3, big:3,
-             zone:1, fall:1, over:1, fuse:1, pup:1, buy:2, ui:2}).every(([k,n]) =>
+             zone:1, fall:1, over:1, fuse:1, pup:1, buy:2, ui:2, shield:2, zap:2,
+             pw_fire:1, pw_earth:1, pw_air:1, pw_water:1, sky_kul:1, react_magma:1,
+             react_sand:1, react_freeze:1, react_firestorm:1, react_mud:1, react_steam:1}).every(([k,n]) =>
              __kd.SBUF[k]?.length===n && __kd.SBUF[k].every(b=>b.duration>0))""")
+        assert read("Object.keys(__kd.SBUF).filter(k=>k.startsWith('sky_'))") == ["sky_kul"]
     else:
         print("Web Audio desteklenmiyor. Ses kontrolü atlandı.")
     assert read("__kd.S.tut===1 && __kd.TUT.quick && !__kd.FM.cur")

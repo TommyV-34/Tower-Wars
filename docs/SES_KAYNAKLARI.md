@@ -10,6 +10,7 @@ Oyun, `FIELD` listesindeki efektler için `snd/field/` kayıtlarını kullanır.
 - [100-CC0-wood-metal-SFX.zip](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck
 - [sfx_breaking_and_falling.zip](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) · rubberduck
 - [25-CC0-bang-sfx.zip](https://opengameart.org/content/25-cc0-bang-firework-sfx) · rubberduck
+- Kenney · RPG Audio · `dropLeather.ogg`, `cloth2.ogg`, `cloth3.ogg` (deri, kumaş ve hava katmanları, `art/ses/kenney_rpg-audio/License.txt`)
 
 ## Temel seçki ve müzik
 

@@ -24,7 +24,7 @@ function music(u,b){if(mus){mus.a.pause();mus.b.classList.remove('on');const sam
  let L={};try{L=await(await fetch('snd/liste.json')).json()}catch(e){}
  const field=src.match(/const FIELD=\{([^}]+)\}/)?.[1]||'';
  for(const [,key,n] of field.matchAll(/(\w+)\s*:\s*(\d+)/g)){
-  L[key]=Array.from({length:Number(n)},(_,i)=>'field/'+key+(i+1)+'.mp3')
+  L[key]=Array.from({length:Number(n)},(_,i)=>'field/'+key+(i+1)+'.mp3'+(key==='ui'?'?soft=2':''))
  }
  const row=(nm,files,v,isMus)=>`<div class="r"><b>${nm}</b>${files&&files.length?files.map((f,i)=>`<button data-u="${f}" data-v="${v}" ${isMus?'data-m="1"':''}>${isMus?'▶':i+1}</button>`).join(''):'<i>dosya yok (kod sesi)</i>'}</div>`;
  const MN={menu:'Menü',kul:'Kül Vadisi',buz:'Donmuş Geçit',kanyon:'Kırık Kanyon',firtina:'Fırtına Zirvesi'};
