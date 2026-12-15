@@ -1059,6 +1059,22 @@ body:not(.port) #stage #ov .shop .ugrid:has(.ut:nth-child(7):last-child) .ut{gri
 body:not(.port) #stage #ov .shop .ugrid:has(.ut:nth-child(7):last-child) .ut:nth-child(n+5){grid-column:span 4}
 #stage #ov .shop .ut.rare .ub{color:#f4d4ff}
 #stage #ov .shop .ut:not(.rare){background:radial-gradient(ellipse at 50% -18%,#57432c,#17181a 56%,#0a1019)}
+/* Küçük tuvali her karede yeniden birleştirirken tüm ekranı boyayan
+   gölge ve geçişleri düşük kademede devreden çıkar. */
+body:has(> #stage.lean){background:#070b13}
+#stage.lean{border-radius:0;box-shadow:none}
+#stage.lean #cv{background:#070b13}
+#stage.lean .ashfield{display:none}
+#stage.lean #ov.on:has(.m2)::before{animation:none;opacity:.4}
+#stage.lean #ov .m2 .btn.big::before{transition:none}
+#stage.lean #hud{isolation:isolate}
+#stage.lean #hud .dial::before{background:#171219}
+#stage.lean #act .slot,#stage.lean #hud .mid{box-shadow:none}
+#stage.lean #hud *,#stage.lean #act *{text-shadow:none!important}
+@media (min-resolution:2dppx){
+ #stage.lean.fastBlit #cv{image-rendering:pixelated}
+}
+#stage #bm h2 .fps{font:700 12px 'Nunito Sans',sans-serif;font-variant-numeric:tabular-nums;margin-left:1em;color:#cfdfeb;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1683,7 +1699,7 @@ function D(){if(flying)return flying.view;if(animQ.length)return animQ[0].view;i
 function commit(a,animated){
  const pre=S;const post=apply(S,a);if(post===pre)return;
  if(film)stopHighlight();
- if(a.t==='init'||a.t==='rematch')highlight=null;
+ if(a.t==='init'||a.t==='rematch'){highlight=null;QUAL.battleFps=null;stage.classList.remove('fastBlit')}
  if(a.t==='shot')rememberShot(pre,a);
  // Karşı taraf önce geçtiyse onun ilk hamlesini tanıtımın arkasında bırakma.
  if(pre?.phase==='play'&&NET.mode==='online'&&['shot','power','timeout'].includes(a.t)&&$('#intro.on'))$('#ingo')?.click();
@@ -2157,8 +2173,23 @@ function bg(mk){if(bgCache[mk])return bgCache[mk];const M=MAPS[mk],c=document.cr
 // Particles have kinds: dot (legacy), glow (soft additive light), flame (additive, yellow→red as it ages),
 // smoke (soft irregular puff, normal blend, grows), spark (additive streak), drop (liquid streak), shard (spinning chip).
 // kalite seviyesi: 2 tam, 1 orta, 0 hafif. Kare hızı düşerse kendiliğinden iner (parçacık, gölge, duman azalır)
-function qualTick(rdt){if(!QUAL.auto)return;QUAL.acc+=rdt;QUAL.n++;if(QUAL.acc<1)return;const fps=QUAL.n/QUAL.acc;QUAL.acc=0;QUAL.n=0;QUAL.fps=Math.round(fps);
- if(fps<42){if((fps<32||++QUAL.low>=2)&&QUAL.lv>0){QUAL.lv--;QUAL.low=0;bgCache={};resize()}}else QUAL.low=0}
+function qualTick(rdt){
+ // Kullanıcı düşük grafiği seçtiğinde de gerçek kare hızını ölç.
+ QUAL.acc+=rdt;QUAL.n++;if(QUAL.acc<1)return;
+ const fps=QUAL.n/QUAL.acc;QUAL.acc=0;QUAL.n=0;QUAL.fps=Math.round(fps);
+ const playing=inBattle()&&!paused&&!film&&!$('#intro.on')&&!$('#bm.on');
+ if(playing)QUAL.battleFps=QUAL.fps;
+ if(!QUAL.lv){
+  // Düşükte dahi kare süresi uzunsa yalnız sahnenin büyütme filtresini sadeleştir.
+  if(playing&&fps<29)stage.classList.add('fastBlit');
+  return
+ }
+ if(QUAL.auto&&fps<42){
+  if(fps<32||++QUAL.low>=2){
+   QUAL.lv=fps<21?0:QUAL.lv-1;QUAL.low=0;bgCache={};resize()
+  }
+ }else QUAL.low=0
+}
 const qSkip=()=>QUAL.lv<2&&Math.random()>QUAL.keep[QUAL.lv];
 function P(x,y,vx,vy,life,size,col,add,grav){if(qSkip())return;parts.push({kind:'dot',x,y,vx,vy,life,max:life,size,col,add,grav:grav||0})}
 function Q(o){if(qSkip()||(QUAL.lv===0&&o.kind==='smoke'&&Math.random()<.6))return o;o.max=o.life;o.grav=o.grav||0;if(o.rot==null)o.rot=Math.random()*6.3;o.vr=o.vr||0;parts.push(o);return o}
@@ -3343,7 +3374,7 @@ function currents(c,m,t,w,flow,q){
  }
  c.restore()
 }
-function vista(c,d,dt){
+function vista(c,d,dt,steady){
  if(d.phase!=='play')return;
  const a=climate,m=d.map,w=d.wind||0,q=QUAL.lv,calm=gentle;
  const dim=q===0?Math.min(448,cv.width):q===1?800:1152;
@@ -3396,14 +3427,28 @@ function vista(c,d,dt){
  }else{
   if(!a.plate)a.plate=document.createElement('canvas');
   const v=a.plate,bw=Math.min(W,cv.width),bh=Math.min(H,cv.height);
-  if(a.rebuild||a.newPlate!==m+d.el.join()||v.width!==bw||v.height!==bh){
+  const rebuild=a.rebuild||a.newPlate!==m+d.el.join()||v.width!==bw||v.height!==bh;
+  if(rebuild){
    if(v.width!==bw||v.height!==bh){v.width=bw;v.height=bh}
    const layer=v.getContext('2d',{alpha:false});
    layer.setTransform(bw/W,0,0,bh/H,0,0);
-   distant(layer);ridge(layer,m,t,w,false,0);district(layer,d,{remaining:0},t,0);stoneFloor(layer,m,false);a.newPlate=m+d.el.join();a.rebuild=false;
+   distant(layer);ridge(layer,m,t,w,false,0);district(layer,d,{remaining:0},t,0);stoneFloor(layer,m,false);
+   a.newPlate=m+d.el.join();a.rebuild=false
   }
-  c.drawImage(v,0,0,W,H);
-  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=opacity*.78;c.drawImage(a.sky,0,0,W,H);c.restore()
+  // Atmosfer 12 Hz yenilenir. Sonraki karelerde tekrar karıştırma.
+  const flat=a.flat||(a.flat=document.createElement('canvas'));
+  if(refresh||rebuild||flat.width!==bw||flat.height!==bh){
+   if(flat.width!==bw||flat.height!==bh){flat.width=bw;flat.height=bh}
+   const g=flat.getContext('2d',{alpha:false});
+   g.drawImage(v,0,0);
+   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=opacity*.78;
+   g.drawImage(a.sky,0,0,bw,bh);g.restore()
+  }
+  // Sabit kamerada tamponu piksel piksel kopyala. Kamera efektlerinde
+  // ise diğer katmanlarla birlikte dönüşümden geçir.
+  if(steady&&bw===cv.width&&bh===cv.height){
+   c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(flat,0,0);c.restore()
+  }else c.drawImage(flat,0,0,W,H)
  }
  if(m==='kanyon')birds(c,t);
  if(q)currents(c,m,t,w,a.flow,q)
@@ -3429,7 +3474,7 @@ function render(d,t,dt,realDt){
   const z=1-.267*trip;
   c.translate(W/2+Math.sin(trip*Math.PI)*38,H/2+trip*52);c.scale(z,z);c.translate(-W/2,-H/2)
  }
- if(d?.phase==='play'){liveAmb(d,dt);vista(c,d,realDt)}else backdrop(c,mk);
+ if(d?.phase==='play'){liveAmb(d,dt);vista(c,d,realDt,!sx&&!sy&&!tracking&&!punch&&cam.t>=CFG.feel.camIn+CFG.feel.camHold+CFG.feel.camOut&&FM.z<=.01)}else backdrop(c,mk);
  const M=MAPS[mk];
  c.save();c.lineCap='round';for(const q of streaks){const a=Math.min(.21,.07+Math.abs(q.v)/3400);c.strokeStyle=`rgba(220,240,255,${a})`;c.lineWidth=1.6;c.beginPath();c.moveTo(q.x,q.y);c.lineTo(q.x-Math.sign(q.v)*q.l,q.y);c.stroke()}c.restore();
  if(d&&d.P&&d.el[0]&&d.el[1]){
@@ -3628,7 +3673,10 @@ const TURN_S=CFG.turnSec;
 function timerTick(d,rdt){const key=d.round+'.'+d.turnNo+'.'+d.shotsLeft;if(key!==clockKey){clockKey=key;clockStart=performance.now();clearAim();bar()}
  if($('#intro.on')&&d.round===1&&!d.tut&&d.turnNo<=1){clockStart=performance.now();return}
  if(busy()||(TUT.on&&TUT.lv===1)||paused){clockStart+=rdt*1000;if(TUT.on&&TUT.lv===1){const tt=$('#tmt');if(tt)tt.textContent='—'}return}
- const el=(performance.now()-clockStart)/1000,left=Math.max(0,TURN_S-el);const b=$('#tmb');if(b)b.style.setProperty('--left',Math.ceil(left/TURN_S*100)+'%');const tt=$('#tmt');if(tt&&tt.seconds!==Math.ceil(left)){
+ const el=(performance.now()-clockStart)/1000,left=Math.max(0,TURN_S-el);
+ const b=$('#tmb'),percent=Math.ceil(left/TURN_S*100);
+ if(b&&b.remaining!==percent){b.remaining=percent;b.style.setProperty('--left',percent+'%')}
+ const tt=$('#tmt');if(tt&&tt.seconds!==Math.ceil(left)){
   if(tt.seconds!=null&&Math.ceil(left)===5&&canAct(d.turn)&&AC&&!muted&&!document.hidden){
    tone(AC.currentTime,784,740,.085,.23);tone(AC.currentTime+.16,587,565,.078,.29);
    duck.gain.setTargetAtTime(.6,AC.currentTime,.035);duck.gain.setTargetAtTime(1,AC.currentTime+.36,.27)
@@ -3967,6 +4015,10 @@ let paused=false;
 function bmOpen(why){const bm=$('#bm'),solo=NET.mode!=='online'&&!!S;paused=solo;closePop();bm.classList.add('on');
  bm.innerHTML=`<div class="card"><h2>${why==='sound'?'Ayarlar':why==='hidden'?'Devam edelim mi?':solo?'Duraklatıldı':'Menü'}</h2>${NET.mode==='online'?'<p class="sub">Çevrim içi maç durmaz; süre işlemeye devam eder.</p>':''}<div class="vbtns"><button class="btn pri" id="bmc">${why==='sound'?'Tamam':'Devam'}</button>${why==='hidden'?'':`<div class="vols">${[['s','Efektler','snd'],['m','Müzik','music']].map(([k,n])=>`<label class="vol"><span>${n}</span><input type="range" min="0" max="100" step="5" value="${VOL[k]}" data-k="${k}"><b>${VOL[k]}%</b></label>`).join('')}</div>${fsAvail()?'<button class="btn" id="bmf">Tam ekran</button>':''}<button class="btn" id="bmh">Nasıl oynanır</button><button class="btn" id="bmm">Menüye dön</button>`}</div></div>`;
  $('#bmc').onclick=()=>{audio();bmClose()};if(why==='hidden')return;
+ if(inBattle()&&QUAL.battleFps){
+  const meter=document.createElement('span');meter.className='fps';meter.textContent=QUAL.battleFps+' FPS';
+  bm.querySelector('h2').append(meter)
+ }
  const opts=document.createElement('div');opts.className='opts';bm.querySelector('.vols').append(opts);
  function toggle(key,label,active,change,on,off){
   const btn=document.createElement('button');opts.append(btn);
@@ -3974,7 +4026,7 @@ function bmOpen(why){const bm=$('#bm'),solo=NET.mode!=='online'&&!!S;paused=solo
   update();btn.onclick=()=>{active=!active;change(active);update();try{localStorage.setItem(key,String(active))}catch{}}
  }
  toggle('kd-gentle','Hareket',gentle,v=>gentle=v,'Az','Tam');
- toggle('kd-lean','Grafik',!QUAL.auto,v=>{QUAL.auto=!v;QUAL.lv=v?0:2;QUAL.low=QUAL.n=QUAL.acc=0;climate.key='';resize()},'Düşük','Otomatik');
+ toggle('kd-lean','Grafik',!QUAL.auto,v=>{QUAL.auto=!v;QUAL.lv=v?0:2;QUAL.low=QUAL.n=QUAL.acc=0;if(!v)stage.classList.remove('fastBlit');climate.key='';resize()},'Düşük','Otomatik');
  bm.querySelectorAll('.vol input').forEach(r=>{r.oninput=()=>{audio();const v=+r.value;r.nextElementSibling.textContent=v+'%';r.dataset.k==='s'?setVol(v,null):setVol(null,v)};r.onchange=()=>{if(r.dataset.k==='s')sfx('ui')}});if($('#bmf'))$('#bmf').onclick=()=>{audio();goFS()};
  if(why==='sound'){$('#bmh').remove();$('#bmm').remove();bm.querySelector('.vbtns').append($('#bmc'));return}
  $('#bmh').onclick=()=>{bm.innerHTML=`<div class="card how2">${howHtml()}<div class="btns" style="justify-content:center"><button class="btn pri" id="bmb">Geri</button></div></div>`;$('#bmb').onclick=()=>bmOpen()};
