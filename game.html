@@ -1019,6 +1019,9 @@ body.port #stage #edet .ei .pic{width:22px;height:22px}
 #stage .fmc[data-step="3"]{--three:#ffdc8e}
 @media(orientation:portrait){#stage .opts{grid-template-columns:1fr}#stage #bm .vols{gap:12px}#stage #bm .vol{grid-template-columns:56px 1fr 40px;font-size:13px}}
 @media(max-height:390px) and (orientation:landscape){#stage #bm .card:has(.vols){padding:6px 12px}#stage #bm .vbtns:has(.vols){margin-top:2px;gap:4px}#stage #bm .card:has(.vols) h2{font-size:18px}#stage #bm .card:has(.vols) .sub{font-size:12px;margin:0}}
+#stage.discover:has(#intro.on) :is(#act,#hud,#toasts,#mnu,#corner,#intro>.card){visibility:hidden;pointer-events:none}
+#stage.discover #intro.on{background:linear-gradient(#04071199,transparent 17%,transparent 83%,#04071199);backdrop-filter:none;-webkit-backdrop-filter:none}
+#skipVista{position:absolute;right:max(var(--edge),12px);bottom:12px;height:44px;min-width:70px;color:#ffe5ba;letter-spacing:.04em;background:#0a1019be;border:1px solid #c0945b;border-radius:3px;font-weight:700}
 </style>
 </head>
 <body>
@@ -1989,18 +1992,94 @@ function hrand(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor
 // ---- görsel ve ses yuvaları (sanat oturumu için). Bütün resimler loadImg'den geçer; eksik ya da bozuk resimde kod çizimine düşülür.
 // Yeni dosya eklenince yalnız ASSETS'e yolunu yaz. İsabet alanları CFG.hit'te, resimden bağımsızdır.
 const ASSETS={
- // Resimdeki kaya sırtının üst kenarı. Sahnenin oyun içi zemini gy() ile belirlenir.
- lip:{kanyon:.883,buz:.85,kul:.85,firtina:.87},
  castle:k=>'img/sur_'+k+'.webp',
- scene:k=>'img/'+k+'_vadi.webp'
+ scene:k=>'img/sahne/'+k+'_ufuk.webp'
 };
 // mağaza simgeleri: img/shop/<anahtar>.webp (hp, ammo, cost, dmg, energy, haggle, vanguard, compass, chance, last, vampire, hunter, sig_fire, sig_water, sig_earth, sig_air).
 // Dosya konunca kod kendiliğinden kullanır (SHOPIMG); yoksa kodla çizilmiş simge görünür. Kare, saydam zeminli PNG, 256x256.
 function loadImg(src,onload){const im=new Image();im.onerror=()=>{im.bad=1};if(onload)im.onload=onload;im.src=src;return im}
 const imgOk=im=>!!(im&&!im.bad&&im.complete&&im.naturalWidth);
 const MIMG={};
+// Sahne • Blender'ın görünür alanı x=-320..1920, y=-240..1020.
+// Saydam boşlukları kırpılmış katmanlar aynı koordinat sistemine geri konur.
+const depths=new Map();
+function sceneLayer(m,k){
+ const pack=depths.get(m);
+ if(!pack)return null;
+ if(!pack[k])pack[k]=loadImg('img/sahne/'+m+'_'+k+'.webp',()=>{climate.last=-1});
+ return pack[k]
+}
 function loadVista(k){
- if(k&&!MIMG[k])MIMG[k]=loadImg(ASSETS.scene(k),()=>{delete bgCache[k]})
+ if(!k)return;
+ if(!depths.has(k)){
+  // Önceki tur ve güncel tur dışında büyük decoded görüntü tutma.
+  if(depths.size>=2){
+   const prev=depths.keys().next().value;
+   depths.delete(prev);delete MIMG[prev];delete bgCache[prev]
+  }
+  depths.set(k,{});
+  MIMG[k]=loadImg(ASSETS.scene(k),()=>{delete bgCache[k];climate.last=-1});
+  for(const layer of ['zemin','vadi','on'])sceneLayer(k,layer)
+ }
+}
+const travel={start:0,duration:2580,remaining:0};
+function travelFrame(){
+ if(!travel.start)return 0;
+ const age=(performance.now()-travel.start)/travel.duration;
+ if(age>=1||!$('#intro.on')||gentle){
+  travel.start=0;stage.classList.remove('discover');$('#skipVista')?.remove();return 0
+ }
+ return 1-age*age*(3-2*age)
+}
+function discover(d){
+ if(d.tut||d.round!==1||gentle||d.turnNo>1||flying||animQ.length)return;
+ const el=$('#intro'),btn=document.createElement('button');
+ btn.id='skipVista';btn.textContent='Atla  ›';btn.onclick=()=>{travel.start=0;stage.classList.remove('discover');btn.remove()};
+ el.append(btn);travel.start=performance.now();stage.classList.add('discover');
+ if(AC&&!muted){const t=AC.currentTime;tone(t,99,82,.048,2.35);tone(t+.42,148,164,.032,1.92)}
+}
+function perspective(g,depth){
+ // Hareketin yalnızca bir kısmını ufuk düzlemine taşı.
+ const mx=g.getTransform(),r=DPR*K,v=mx.a/r,far=1-depth;
+ const dx=(mx.e/r-W*.5*(1-v)),dy=(mx.f/r-H*.5*(1-v));
+ const scale=1+(v-1)*depth;
+ g.setTransform(r*scale,0,0,r*scale,r*(W*.5*(1-scale)+dx*depth),r*(H*.5*(1-scale)+dy*depth))
+}
+const mistColor={kul:'#e75129',buz:'#9dd7ff',firtina:'#b399ea',kanyon:'#ffb166'};
+function ridge(c,m,t,w,far,quality){
+ const a=sceneLayer(m,'vadi');
+ if(!imgOk(a))return;
+ c.save();
+ if(far)perspective(c,.69);
+ const drift=quality&&!gentle&&!aimSet&&!drag?Math.sin(t*.53)*4:0;
+ c.globalAlpha=m==='buz'?.68:.77;
+ c.drawImage(a,-320+drift,60,2240,960);
+ c.globalAlpha=1;
+ const fog=c.createLinearGradient(0,380,0,780),color=mistColor[m];
+ fog.addColorStop(0,color+'00');fog.addColorStop(.58,color+'1d');fog.addColorStop(1,color+'4b');
+ c.fillStyle=fog;c.fillRect(-320,380,2240,445);
+ if(quality){
+  c.globalCompositeOperation='screen';
+  for(let i=0;i<7;i++){
+   const x=((i*382+climate.flow*19+3110)%2620+2620)%2620-528;
+   haze(c,color,x,660+64*Math.sin(t*.32+i*3),660,108,.14)
+  }
+ }
+ c.restore()
+}
+function stoneFloor(c,m,front){
+ const a=sceneLayer(m,front?'on':'zemin');
+ if(!imgOk(a))return;
+ c.save();
+ if(front&&QUAL.lv)perspective(c,1.12);
+ const y=front?380:700;
+ c.drawImage(a,-320,y,2240,1020-y);
+ if(front){
+  const fade=c.createLinearGradient(0,778,0,923);
+  fade.addColorStop(0,'#05081300');fade.addColorStop(1,'#030610df');
+  c.fillStyle=fade;c.fillRect(-320,778,2240,260)
+ }
+ c.restore()
 }
 // Düşük kademede arka planı her karede tekrar örnekleme.
 let scaledSky=null;
@@ -2014,22 +2093,7 @@ function backdrop(c,mk){
  c.drawImage(scaledSky,0,0,cv.width/(DPR*K),cv.height/(DPR*K))
 }
 function bg(mk){if(bgCache[mk])return bgCache[mk];const M=MAPS[mk],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
- const im=MIMG[mk];if(im&&im.complete&&im.naturalWidth){// Resimdeki kaya sırtını fizik zeminine oturt. Yalnız arka plan önbelleği oluşturulurken.
-  const iw=im.naturalWidth,ih=im.naturalHeight,lip=ih*ASSETS.lip[mk];
-  g.drawImage(im,0,0,iw,lip,0,0,W,772);
-  for(let x=0;x<W;x+=4){
-   const y=Math.floor(gy(x+2)),u=x*iw/W,w=4*iw/W;
-   g.drawImage(im,u,lip-ih*.18,w,ih*.18, x,615,4,y-615);
-   g.drawImage(im,u,lip,w,ih-lip, x,y,4,H-y);
-  }
-  const gd=g.createLinearGradient(0,0,0,H);
-  for(const [p,col] of [[0,'#040b15c9'],[.31,'#0e1a2820'],[.66,'#100e151a'],[.86,'#080b120d'],[1,'#010409d9']])gd.addColorStop(p,col);
-  g.fillStyle=gd;g.fillRect(0,0,W,H);
-  for(const x of [105,W-105]){
-   const l=g.createRadialGradient(x,665,20,x,665,240);
-   l.addColorStop(0,M.rim+'65');l.addColorStop(1,M.rim+'00');g.fillStyle=l;g.fillRect(x-240,415,480,370);
-  }
-  return bgCache[mk]=c}
+ const im=MIMG[mk];if(imgOk(im)){g.drawImage(im,0,0,W,H);return bgCache[mk]=c}
  const sky=g.createLinearGradient(0,0,0,780);sky.addColorStop(0,M.sky[0]);sky.addColorStop(.55,M.sky[1]);sky.addColorStop(1,M.sky[2]);g.fillStyle=sky;g.fillRect(0,0,W,H);
  if(mk==='buz'||mk==='firtina'){for(let i=0;i<220;i++){g.fillStyle=`rgba(255,255,255,${.2+hrand(i)*.6})`;g.fillRect(hrand(i+1)*W,hrand(i+2)*520,hrand(i+3)<.9?1.2:2.2,hrand(i+3)<.9?1.2:2.2)}}
  const glow=g.createRadialGradient(W/2,760,10,W/2,760,700);glow.addColorStop(0,M.rim+'55');glow.addColorStop(1,'transparent');g.fillStyle=glow;g.fillRect(0,0,W,H);
@@ -2185,7 +2249,7 @@ function consumeSimFx(sim){if(sim.fxi==null)sim.fxi=0;while(sim.fxi<sim.fx.lengt
  else if(f.k==='zap'){boltArcs(f.x,f.y,.7,.25);light(f.x,f.y,200,'#fff6c0',.8,.3);sparks(f.x,f.y,12,'#fff27a',{grav:0,v0:200,v1:500,life:.3,size:1.6});sfx('zap')}
  else if(f.k==='flare'){const x0=f.x,y0=f.y,x1=f.tx,y1=f.ty;cos.push({t:0,dur:.5,draw(c,k){for(let i=0;i<3;i++){const t=Math.min(1,k*1.2+Math.random()*.05),x=lerp(x0,x1,t),y=lerp(y0,y1,t)-Math.sin(t*Math.PI)*90;Q({kind:'flame',x,y,vx:(Math.random()-.5)*50,vy:-40,life:.4,size:16,grav:-60,drag:.9,hot:1})}},end(){fireFx(x1,y1,.55)}})}}}
 // ---- yaşayan harita: uyarı (bir tur önce), her tur olay efekti ve süren hava. Hasar reducer'da (liveTick), burada yalnız görüntü ve ses.
-const LIVE={kul:{w:'Volkan kaynıyor…',c:'#ff6a2b',vx:1280,vy:276},kanyon:{w:'Yer titriyor…',c:'#e0a440'},buz:{w:'Buzlu dalgalar kabarıyor…',c:'#9fe8ff'},firtina:{w:'Fırtına yaklaşıyor…',c:'#fff27a'}};
+const LIVE={kul:{w:'Volkan kaynıyor…',c:'#ff6a2b',vx:1301,vy:265},kanyon:{w:'Yer titriyor…',c:'#e0a440'},buz:{w:'Buzlu dalgalar kabarıyor…',c:'#9fe8ff'},firtina:{w:'Fırtına yaklaşıyor…',c:'#fff27a'}};
 const liveOn=d=>!!(d&&d.phase==='play'&&!d.tut&&!d.train&&CFG.live.after&&d.turnNo>CFG.live.after);
 function liveWarnFx(mk){const L=LIVE[mk];if(!L)return;banner(L.w,L.c,null,'Sıradaki turdan itibaren iki kale de hasar alır');sfx('live_warn');
  if(mk==='kul'){light(L.vx,L.vy,260,'#ff5a1f',.6,1.6);smoke(L.vx,L.vy-30,10,'#2a1a14',{size:40,a:.5,vy:-70,sp:40,l0:2,l1:3})}
@@ -2771,7 +2835,7 @@ function skySound(m,p){
  if(distant)tone(t,104,51,.065*p,1.9)
 }
 function volcano(c,t,w,q){
- const x=1280,y=276,p=t%6.8,b=Math.sin(Math.PI*Math.min(1,p/3.7))**2;
+ const x=1301,y=265,p=t%6.8,b=Math.sin(Math.PI*Math.min(1,p/3.7))**2;
  c.save();c.globalCompositeOperation='lighter';
  haze(c,'#ff3307',x,y,780,490,.22+.44*b);
  for(let i=0;i<(q?5:3);i++){
@@ -2958,35 +3022,56 @@ function vista(c,d,dt){
   }
   a.key=m;a.round=d.round;a.last=-1
  }
- if(!paused&&!$('#intro.on')){a.clock+=dt*(calm?.17:1);a.flow+=dt*w*(calm?.19:1)}
+ if(!paused&&(!$('#intro.on')||travel.remaining)){a.clock+=dt*(calm?.17:1);a.flow+=dt*w*(calm?.19:1)}
  const t=a.clock,storm=m==='firtina',period=storm?5.6:m==='kul'?6.8:9;
  if(t%period>.72&&a.roll!==Math.floor(t/period)&&!calm&&!paused){
   a.roll=Math.floor(t/period);skySound(m,storm?.89:m==='kul'?.74:Math.abs(w))
  }
  const opacity=calm?.34:(drag||aimSet) ? .53 : q?.98:.84;
- const base=bg(m);
- // Dinamik gökyüzünü bir kez zeminle birleştir. Özellikle mobilde kare başına tam ekran harmanlamadan kaçın.
- const refresh=t-a.last>=(calm?.035:q===0?.062:.026)||a.wind!==w||a.opacity!==opacity||a.src!==base;
+ const base=MIMG[m],flight=travel.remaining;
+ const refresh=t-a.last>=(calm?.035:q===0?.068:.033)||a.wind!==w||a.opacity!==opacity||a.src!==base;
  if(refresh){
   a.last=t;a.wind=w;
   const g=a.sky.getContext('2d');g.setTransform(dim/W,0,0,a.sky.height/H,0,0);g.clearRect(0,0,W,H);
   if(storm)thunder(g,t,q);
   else if(m==='kul')volcano(g,t,w,q);
   else if(m==='buz')northernSky(g,t,q);
-  else canyonSky(g,t,w,q);
-  currents(g,m,t,w,a.flow,q);
+  else canyonSky(g,t,q);
   a.src=base;a.opacity=opacity;
+ }
+ const open=flight>0;
+ // Volkan, fırtına ve atmosfer uzak dağları izler. Hafif kademede ara
+ // düzlemleri tek tamponda birleştir, yalnız gökyüzü yenilenince çiz.
+ function distant(g){
+  g.save();
+  if(imgOk(base)){
+   const breath=!q||calm||aimSet||drag?0:Math.sin(t*.5)*1.65;
+   g.translate(breath,0);
+   g.drawImage(base,-142,-78,1884,1060)
+  }else backdrop(g,m);
+  const grade=g.createLinearGradient(0,-62,0,856);
+  for(const [p,col]of [[0,'#030811b8'],[.36,'#13172a33'],[.73,'#0d152445'],[1,'#0408129c']])grade.addColorStop(p,col);
+  g.fillStyle=grade;g.fillRect(-230,-165,2060,1240);
+  g.globalCompositeOperation=q?'screen':'lighter';g.globalAlpha=opacity*.87;
+  g.drawImage(a.sky,0,0,W,H);g.restore()
+ }
+ if(q||open){
+  c.save();perspective(c,.225);distant(c);c.restore();
+  ridge(c,m,t,w,true,q);
+  stoneFloor(c,m,false)
+ }else{
   if(!a.plate)a.plate=document.createElement('canvas');
   const v=a.plate,bw=Math.min(W,cv.width),bh=Math.min(H,cv.height);
-  if(v.width!==bw||v.height!==bh){v.width=bw;v.height=bh}
-  const layer=v.getContext('2d',{alpha:false});
-  layer.save();layer.setTransform(bw/W,0,0,bh/H,0,0);
-  backdrop(layer,m);
-  layer.globalCompositeOperation=q?'screen':'lighter';
-  layer.globalAlpha=opacity;layer.drawImage(a.sky,0,0,W,H);layer.restore()
+  if(refresh||a.newPlate!==m||v.width!==bw||v.height!==bh){
+   if(v.width!==bw||v.height!==bh){v.width=bw;v.height=bh}
+   const layer=v.getContext('2d',{alpha:false});
+   layer.setTransform(bw/W,0,0,bh/H,0,0);
+   distant(layer);ridge(layer,m,t,w,false,0);stoneFloor(layer,m,false);a.newPlate=m
+  }
+  c.drawImage(v,0,0,W,H)
  }
- c.drawImage(a.plate,0,0,W,H);
- if(m==='kanyon')birds(c,t)
+ if(m==='kanyon')birds(c,t);
+ if(q||open)currents(c,m,t,w,a.flow,q)
 }
 function render(d,t,dt,realDt){
  const c=ctx;c.setTransform(DPR*K,0,0,DPR*K,0,0);
@@ -2994,6 +3079,11 @@ function render(d,t,dt,realDt){
  let sx=0,sy=0;if(shake>0){sx=(Math.random()-.5)*shake;sy=(Math.random()-.5)*shake;shake=Math.max(0,shake-realDt*56)}
  if(gentle||drag||aimSet){sx=sy=punch=0;cam.t=99}
  if(sx||sy){c.fillStyle='#000';c.fillRect(0,0,W,H)}c.save();c.translate(sx,sy);if(punch>0){const z=1+punch*.045;c.translate(punchAt.x,punchAt.y);c.scale(z,z);c.translate(-punchAt.x,-punchAt.y)}{const F=CFG.feel,T=F.camIn+F.camHold+F.camOut;if(cam.t<T){cam.t+=realDt;const k=cam.t<F.camIn?cam.t/F.camIn:cam.t<F.camIn+F.camHold?1:Math.max(0,1-(cam.t-F.camIn-F.camHold)/F.camOut),e=k*k*(3-2*k),z=1+cam.amt*e;c.translate(cam.at.x,cam.at.y);c.scale(z,z);c.translate(-cam.at.x,-cam.at.y)}}if(!gentle&&FM.z>.01&&FM.at){const z=1+FM.z*CFG.fm.zoom;c.translate(FM.at.x,FM.at.y);c.scale(z,z);c.translate(-FM.at.x,-FM.at.y)}
+ const trip=travel.remaining=travelFrame();
+ if(trip){
+  const z=1-.267*trip;
+  c.translate(W/2+Math.sin(trip*Math.PI)*38,H/2+trip*52);c.scale(z,z);c.translate(-W/2,-H/2)
+ }
  if(d?.phase==='play'){liveAmb(d,dt);vista(c,d,realDt)}else backdrop(c,mk);
  const M=MAPS[mk];
  c.save();c.lineCap='round';for(const q of streaks){const a=Math.min(.21,.07+Math.abs(q.v)/3400);c.strokeStyle=`rgba(220,240,255,${a})`;c.lineWidth=1.6;c.beginPath();c.moveTo(q.x,q.y);c.lineTo(q.x-Math.sign(q.v)*q.l,q.y);c.stroke()}c.restore();
@@ -3041,6 +3131,7 @@ function render(d,t,dt,realDt){
   if(!showAim&&pmode&&pmode.id==='tailwind'&&canAct(d.turn)&&!flying)drawAim(c,d,d.turn,{ang:d.turn?Math.PI-.8:.8,pow:.68,w:'boulder'});
   if(showAim){const A=aim&&canAct(d.turn)?{...aim,w:sel.w}:{ang:oppAim[0],pow:oppAim[1],w:oppAim[2]||'boulder'};drawAim(c,d,d.turn,A)}
  }
+ if(d?.phase==='play')stoneFloor(c,mk,true);
  if(d&&d.tut===1&&d.phase==='play'&&canAct(d.turn)&&!aimSet&&!flying&&!TUT.aimed&&!paused)ghostDrag(c,t);
  for(const o of cos)o.draw(c,o.t/o.dur);
 
@@ -3133,6 +3224,7 @@ function drawAim(c,d,p,A){drawBand(c,p,A);if(canAct(p))drawNotch(c,d,p,A);const 
 let clockKey='',clockStart=0,timeoutSent='';
 const TURN_S=CFG.turnSec;
 function timerTick(d,rdt){const key=d.round+'.'+d.turnNo+'.'+d.shotsLeft;if(key!==clockKey){clockKey=key;clockStart=performance.now();clearAim();bar()}
+ if($('#intro.on')&&d.round===1&&!d.tut&&d.turnNo<=1){clockStart=performance.now();return}
  if(busy()||(TUT.on&&TUT.lv===1)||paused){clockStart+=rdt*1000;if(TUT.on&&TUT.lv===1){const tt=$('#tmt');if(tt)tt.textContent='—'}return}
  const el=(performance.now()-clockStart)/1000,left=Math.max(0,TURN_S-el);const b=$('#tmb');if(b)b.style.setProperty('--left',Math.ceil(left/TURN_S*100)+'%');const tt=$('#tmt');if(tt&&tt.seconds!==Math.ceil(left)){
   if(tt.seconds!=null&&Math.ceil(left)===5&&canAct(d.turn)&&AC&&!muted&&!document.hidden){
@@ -3319,7 +3411,7 @@ if(standalone0&&location.hash){try{history.replaceState(null,'',location.pathnam
 let INV=standalone0?null:parseInvite(location.hash),OLDINV=!standalone0&&!INV&&oldInvite(location.hash);let menuView=INV?'invite':OLDINV?'oldinv':'main',lastOvKey='';
 addEventListener('hashchange',()=>{const c=parseInvite(location.hash);if(c&&!S&&NET.mode!=='online'){INV=c;menuView='invite';lastOvKey='';screens()}});
 const reactLine=(el,mk)=>{const R=REACT[reactKey(el,MAPS[mk].el)];return`<span style="color:${R.c};font-weight:800">${ico(R.i)} ${esc(R.n)}</span> <span style="opacity:.75">· ${esc(R.d)}</span>`};
-function mapCard(mk,extra=''){const M=MAPS[mk],E=EL[M.el];return`<div class="mapc" style="--s1:${M.s1};--s2:${M.s2};--img:url(img/${mk}_vadi.webp)" ${extra}><h3 style="color:${M.rim}">${M.n}</h3><div class="mel" style="color:${E.c}">${ico('el_'+M.el)} ${E.n} çekirdekleri</div><p>${esc(M.sp)}</p><div class="rxs">${ELS.map(e=>{const R=REACT[reactKey(e,M.el)];return`<span class="rx" style="--rc:${R.c}" data-n="${esc(R.n.startsWith('Aşırı')?R.n:EL[e].n+': '+R.n)}" data-d="${esc(R.d)}">${ico('el_'+e)}<span>${esc(R.n.split(':')[0])}</span></span>`}).join('')}</div></div>`}
+function mapCard(mk,extra=''){const M=MAPS[mk],E=EL[M.el];return`<div class="mapc" style="--s1:${M.s1};--s2:${M.s2};--img:url(img/sahne/${mk}_ufuk.webp)" ${extra}><h3 style="color:${M.rim}">${M.n}</h3><div class="mel" style="color:${E.c}">${ico('el_'+M.el)} ${E.n} çekirdekleri</div><p>${esc(M.sp)}</p><div class="rxs">${ELS.map(e=>{const R=REACT[reactKey(e,M.el)];return`<span class="rx" style="--rc:${R.c}" data-n="${esc(R.n.startsWith('Aşırı')?R.n:EL[e].n+': '+R.n)}" data-d="${esc(R.d)}">${ico('el_'+e)}<span>${esc(R.n.split(':')[0])}</span></span>`}).join('')}</div></div>`}
 function goMenu(force){stopHighlight();const wasBot=NET.bot;if(NET.mode==='online'){if(!force&&!confirm('Odadan çıkılsın mı? Maç sona erer.'))return;roomClear();location.href=location.href.split('#')[0];return}
  if(!force&&S&&S.phase!=='over'&&(S.round>1||S.wins.some(w=>w>0))&&!confirm('Seriden çıkılsın mı? İlerleme kaybolur.'))return;
  clearAim();S=null;NET.log=[];NET.bot=0;BOT.busy=false;BOT.aiming=false;NET.mode='local';animQ.length=0;flying=null;menuView=wasBot?'bot':'main';lastOvKey='';ui()}
@@ -3453,11 +3545,11 @@ function howHtml(){const T=(i,h,t)=>`<div class="ht">${i}<div><b>${h}</b><span>$
 let draftSel=null;
 const firstOpen=()=>{try{return!localStorage.getItem('kd-first')&&!localStorage.getItem('kd-tut-done')}catch(e){return false}};
 let introKey='';
-function intro(d){const el=$('#intro');if(!d||d.phase!=='play'||!d.el[0]){el.classList.remove('on');return}
+function intro(d){const el=$('#intro');if(!d||d.phase!=='play'||!d.el[0]){introKey='';travel.start=0;stage.classList.remove('discover');el.classList.remove('on');clearTimeout(intro.t);return}
  const key=d.round+'|'+d.map+'|'+d.el.join();if(introKey===key)return;introKey=key;if(d.tut){el.classList.remove('on');return}
  const M=MAPS[d.map],me=meSide(),hot=NET.mode==='local'&&!NET.bot,col=s=>{const E=EL[d.el[s]],rk=reactKey(d.el[s],M.el),R=REACT[rk];return`<div class="mcol" style="--c:${E.c}"><i class="crest crest-${d.el[s]}"></i><div class="who">${hot?esc(d.names[s]):s===me?'SEN':'RAKİP'}</div><h4 style="color:${E.c}">${ico('el_'+d.el[s])} ${hot?'':esc(d.names[s])+' · '}${E.n}</h4><div class="rani r-${rk}" style="--rc:${R.c}"><svg viewBox="0 0 120 50"><path class="arc" d="M8 44 Q50 -6 98 30"/></svg><span class="cs"><img src="img/sur_${d.el[1-s]}.webp" alt=""></span><span class="fx">${ico(R.i)}</span></div><div class="mrow" style="color:${R.c}">${ico(R.i)} <span>${esc(R.n)}</span></div><div style="font-size:13.5px;color:#d6d0c6">${esc(R.d)}</div></div>`};
- el.innerHTML=`<div class="card" style="max-width:720px;--vista:url(img/${d.map}_vadi.webp)"><h2 style="color:${M.rim}">Raund ${d.round} · ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} <b style="color:${EL[M.el].c}">${EL[M.el].n} çekirdeğinden</b> geçen mermi tepkime başlatır.</p><div class="ic2">${col(me)}${col(1-me)}</div>${d.fs!=null?`<p class="sub" style="margin:6px 0 0">${ico('fire')} <b>${esc(d.names[d.fs])}</b> ilk atar · <b>${esc(d.names[1-d.fs])}</b> ikinci atar, kalesi <b style="color:#8dffa9">+${CFG.second.hp} can</b> ile başlar.${d.cb!=null?` <b>${esc(d.names[d.cb])}</b> seride geride: kalesi <b style="color:#8dffa9">+${CFG.comeback.hp} can</b> daha.`:''}</p>`:''}<div class="btns"><button class="btn pri" id="ingo">Başla</button></div></div>`;
- el.classList.add('on');const close=()=>el.classList.remove('on');$('#ingo').onclick=close;clearTimeout(intro.t);intro.t=setTimeout(close,12000)}
+ el.innerHTML=`<div class="card" style="max-width:720px;--vista:url(img/sahne/${d.map}_ufuk.webp)"><h2 style="color:${M.rim}">Raund ${d.round} · ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} <b style="color:${EL[M.el].c}">${EL[M.el].n} çekirdeğinden</b> geçen mermi tepkime başlatır.</p><div class="ic2">${col(me)}${col(1-me)}</div>${d.fs!=null?`<p class="sub" style="margin:6px 0 0">${ico('fire')} <b>${esc(d.names[d.fs])}</b> ilk atar · <b>${esc(d.names[1-d.fs])}</b> ikinci atar, kalesi <b style="color:#8dffa9">+${CFG.second.hp} can</b> ile başlar.${d.cb!=null?` <b>${esc(d.names[d.cb])}</b> seride geride: kalesi <b style="color:#8dffa9">+${CFG.comeback.hp} can</b> daha.`:''}</p>`:''}<div class="btns"><button class="btn pri" id="ingo">Başla</button></div></div>`;
+ el.classList.add('on');discover(d);const close=()=>{travel.start=0;stage.classList.remove('discover');el.classList.remove('on')};$('#ingo').onclick=close;clearTimeout(intro.t);intro.t=setTimeout(close,12000)}
 function ui(){if(film&&S?.phase!=='over')stopHighlight();const d=D();musicTick();if(d?.map)loadVista(d.map);
  document.body.dataset.vista=d?.phase==='play'?d.map:'menu';
  if(inBattle()!==lastBattle){lastBattle=inBattle();resize()}
