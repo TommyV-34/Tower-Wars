@@ -74,3 +74,4 @@ Tarihli kararlar. Yeni satırlar en alta eklenir. Güncel kurallar `CLAUDE.md`'d
 - 2026-12-15: Her haritada aynı 11° kameradan dört krallık, yerleşimleri ve sağlam, hasarlı, ağır hasarlı, yıkık durumları üretildi. Ana kulenin isabet hacmi korunuyor. Sabit katmanlar düşük kademede birleştiriliyor.
 - 2026-12-15: Alev, yansıma, yanma, meteor yağmuru, buz, mühürlü kaya, kırık zemin ve şifa katmanları kendi görsel zamanında çiziliyor. Çarpışma hacimleri korunuyor.
 - 2026-12-15: Nişan çemberi, yön oku, güç göstergesi, kiriş ve rota yeni arayüzle eşlendi. Konum örnekleri, menzil sınırı ve sürükleme hesabı aynen korundu.
+- 2026-12-15: Seçili mermi adedi altın zeminde, donmuş güçler buz mavisi işaretle okunuyor. Mermi ve güç çizimleri değişmedi. Harita kuralı eklenmeden önce 64 tohumda 9.283 hamlenin durum özetleri eski sürümle eşleşti.

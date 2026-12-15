@@ -1022,6 +1022,21 @@ body.port #stage #edet .ei .pic{width:22px;height:22px}
 #stage.discover:has(#intro.on) :is(#act,#hud,#toasts,#mnu,#corner,#intro>.card){visibility:hidden;pointer-events:none}
 #stage.discover #intro.on{background:linear-gradient(#04071199,transparent 17%,transparent 83%,#04071199);backdrop-filter:none;-webkit-backdrop-filter:none}
 #skipVista{position:absolute;right:max(var(--edge),12px);bottom:12px;height:44px;min-width:70px;color:#ffe5ba;letter-spacing:.04em;background:#0a1019be;border:1px solid #c0945b;border-radius:3px;font-weight:700}
+
+/* Cephanenin değeri karartılan çizimin üstünde de okunur. */
+#stage #act #row .slot em{font-size:max(12px,calc(13px*var(--s)));font-weight:900;font-variant-numeric:tabular-nums;right:1px;bottom:1px;line-height:1.08;padding:1px .38em;background:#090910f5}
+#stage #act #row .slot em.pw{color:color-mix(in srgb,var(--c) 56%,#fff)}
+#stage #act #row .slot.sel{background:linear-gradient(115deg,#ffb23b,#fff7ca 33%,#ffbe50 68%,#fff3ac)}
+#stage #act #row .slot.sel em{background:#ffe099;color:#251303;text-shadow:none}
+#stage #act #row .slot.sel::after{top:0;left:31%;width:38%;height:8px;background:#fff4bc}
+#stage #act #row .slot:disabled{opacity:1;filter:none;background:#514c49}
+#stage #act #row .slot:disabled::before{background:#12151c}
+#stage #act #row .slot:disabled .pic{opacity:.49;filter:grayscale(.9)}
+#stage #act #row .slot:disabled em{color:#c9c9c9}
+#stage #act #row .grp.ice .slot:disabled{background:linear-gradient(155deg,#a8ecff,#396799 62%,#bcf4ff)}
+#stage #act #row .grp.ice .slot:disabled::before{background:linear-gradient(35deg,#14273f,#116090 54%,#122646 55%,#376583)}
+#stage #act #row .grp.ice .slot:disabled::after{content:"❄︎";position:absolute;left:3px;top:1px;color:#cffaff;font:800 16px/1.2 sans-serif;text-shadow:0 1px 2px #001835}
+#stage #act #hint .warn.frost{color:#bceeff}
 </style>
 </head>
 <body>
@@ -3739,14 +3754,14 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
   hint.style.display='';hint.innerHTML=name+'<b>Rüzgâr Hâkimi</b>: bu tur rüzgâr diner. Rakibin sıradaki turunda esecek rüzgârı seç (solda: sola, sağda: sağa eser).';
   const r=$('#wr');r.oninput=()=>{pmode.v=+r.value/100;row.querySelector('.wv').textContent=(pmode.v<0?'← ':pmode.v>0?'→ ':'· ')+Math.round(Math.abs(pmode.v)*mx*10)};row.querySelector('.wv').textContent=(pmode.v<0?'← ':pmode.v>0?'→ ':'· ')+Math.round(Math.abs(pmode.v)*mx*10);
   fbSet(fb,'TAMAM',pmode.id);fb.disabled=false;return}
- const noCore=!d.cores.some(c=>c.on);const pw=el.pw.map(id=>{const c=costOf(d,p,id),dis=d.powerUsed||Ps.frozen||Ps.energy<c||((id==='devour'||id==='seal'||id==='current')&&noCore);return`<button class="slot ${pmode&&pmode.id===id?'sel':''}" data-pw="${id}" ${dis?'disabled':''} style="--c:${el.c}" title="${esc(PW[id].d)}"><i class="rn"></i>${pic(id)}<b>${PW[id].n}</b><em class="pw">${c}</em></button>`}).join('');
- const wp=['boulder',...el.wp].map(w=>`<button class="slot ${sel.w===w&&!pmode?'sel':''}" data-w="${w}" ${w!=='boulder'&&!(Ps.ammo[w]>0)?'disabled':''} style="--c:${w==='boulder'?'#cfc6b8':el.c}" title="${esc(wpDmg(w)+' · '+WP[w].d)}"><i class="rn"></i>${pic(w)}<b>${WP[w].n}</b><em>${w==='boulder'?'∞':'×'+Ps.ammo[w]}</em></button>`).join('');
- row.innerHTML=`${d.tut?'':`<div class="grp tz" data-l="Tezgâh"><button class="slot gold${tezGlow()?' glow':''}" data-tez="1"><i class="rn"></i>${pic('tez')}<b>Tezgâh</b><em>${d.gold[p]}</em></button></div>`}${d.tut===1?'':`<div class="grp" data-l="Güçler">${pw}</div>`}<div class="grp" data-l="Mermiler">${wp}</div>`;
+ const noCore=!d.cores.some(c=>c.on);const pw=el.pw.map(id=>{const c=costOf(d,p,id),dis=d.powerUsed||Ps.frozen||Ps.energy<c||((id==='devour'||id==='seal'||id==='current')&&noCore);return`<button class="slot ${pmode&&pmode.id===id?'sel':''}" data-pw="${id}" aria-pressed="${!!pmode&&pmode.id===id}" ${dis?'disabled':''} style="--c:${el.c}" title="${esc(PW[id].d)}"><i class="rn"></i>${pic(id)}<b>${PW[id].n}</b><em class="pw">${c}</em></button>`}).join('');
+ const wp=['boulder',...el.wp].map(w=>`<button class="slot ${sel.w===w&&!pmode?'sel':''}" data-w="${w}" aria-pressed="${sel.w===w&&!pmode}" ${w!=='boulder'&&!(Ps.ammo[w]>0)?'disabled':''} style="--c:${w==='boulder'?'#cfc6b8':el.c}" title="${esc(wpDmg(w)+' · '+WP[w].d)}"><i class="rn"></i>${pic(w)}<b>${WP[w].n}</b><em>${w==='boulder'?'∞':'×'+Ps.ammo[w]}</em></button>`).join('');
+ row.innerHTML=`${d.tut?'':`<div class="grp tz" data-l="Tezgâh"><button class="slot gold${tezGlow()?' glow':''}" data-tez="1"><i class="rn"></i>${pic('tez')}<b>Tezgâh</b><em>${d.gold[p]}</em></button></div>`}${d.tut===1?'':`<div class="grp${Ps.frozen?' ice':''}" data-l="Güçler">${pw}</div>`}<div class="grp" data-l="Mermiler">${wp}</div>`;
  lpBind(row);
  const warn=[Ps.frozen?'❄ Don: bu tur güç kullanamazsın':'',Ps.blind?'Buhar: nişan önizlemen yok':'',Ps.mud?'Çamur: menzilin %20 kısa':'',Ps.shake?'Deprem: önizlemen titriyor':'',Ps.z.watch<=0?'Gözcü kırık: önizlemen kısa':''].filter(Boolean);
  hint.style.display='';
  if(pmode&&pmode.simple){const P0=PW[pmode.id];hint.innerHTML=name+'<b>'+esc(P0.n)+'</b> · '+costOf(d,p,pmode.id)+' güç — '+esc(P0.d)+'<br><span class="tip">Kullanmak için <b>KULLAN</b>’a bas ya da simgeye tekrar dokun.</span>';fbSet(fb,'KULLAN',pmode.id);fb.disabled=false}
- else{const wl=performance.now()<hintT?name+'<b>'+esc(WP[sel.w].n)+'</b> ('+wpDmg(sel.w)+') — '+esc(WP[sel.w].d):'',ex=[warn.length?'<span class="warn">'+warn.join(' · ')+'</span>':'',d.shotsLeft>1?'<b>Çift atış!</b>':'',wl].filter(Boolean);
+ else{const wl=performance.now()<hintT?name+'<b>'+esc(WP[sel.w].n)+'</b> ('+wpDmg(sel.w)+') — '+esc(WP[sel.w].d):'',ex=[warn.length?'<span class="warn'+(Ps.frozen?' frost':'')+'">'+warn.join(' · ')+'</span>':'',d.shotsLeft>1?'<b>Çift atış!</b>':'',wl].filter(Boolean);
   hint.innerHTML=ex.join('<br>');hint.style.display=ex.length?'':'none';
   fbSet(fb,'ATEŞ',sel.w);fb.disabled=!aimSet}
  row.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{audio();pmode=null;if(sel.w!==b.dataset.w)hintFlash();sel.w=b.dataset.w;if(sel.w!=='boulder')fm('wp_'+sel.w,'<b>'+esc(WP[sel.w].n)+'</b> ('+wpDmg(sel.w)+'): '+esc(WP[sel.w].d)+'. Sayısı sınırlı; <b>Kaya</b> hiç bitmez.',null,{slow:0,tutOnly:1});if(aimSet)aimSet.w=sel.w;sfx('ui');bar()});
