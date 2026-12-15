@@ -19,6 +19,23 @@ except ImportError:
     FF = 'ffmpeg'
 
 
+FIELD_SOURCES = {
+    "tree_creak.ogg": ("Department64 / AntumDeluge", "tree-creaking"),
+    "100-CC0-wood-metal-SFX.zip": ("rubberduck", "100-cc0-metal-and-wood-sfx"),
+    "sfx_breaking_and_falling.zip": ("rubberduck", "75-cc0-breaking-falling-hit-sfx"),
+    "25-CC0-bang-sfx.zip": ("rubberduck", "25-cc0-bang-firework-sfx"),
+}
+
+
+def saha_lisanslari():
+    out = ["## Savaş sesleri", "",
+           "Oyun, `FIELD` listesindeki efektler için `snd/field/` kayıtlarını kullanır. "
+           "Bu miksleri `python tools/ses_saha.py` üretir. Kaynaklar CC0 lisanslıdır.", ""]
+    for archive, (artist, slug) in FIELD_SOURCES.items():
+        out.append(f"- [{archive}](https://opengameart.org/content/{slug}) · {artist}")
+    return "\n".join(out) + "\n\n## Temel seçki ve müzik\n\n"
+
+
 def mean_db(path, extra=()):
     r = subprocess.run([FF, '-hide_banner', '-i', path, *extra, '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True, encoding='utf-8', errors='ignore')
     m = re.search(r'mean_volume: (-?[\d.]+) dB', r.stderr); x = re.search(r'max_volume: (-?[\d.]+) dB', r.stderr)
@@ -87,6 +104,7 @@ def main():
     json.dump(liste, open(os.path.join(OUT, 'liste.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     with open(DOC, 'w', encoding='utf-8') as f:
         f.write('# Ses kaynakları\n\n`tools/ses_hazirla.py` yazar; elle düzenleme. Seçim `tools/ses_secim.json`, kaynak dosyalar `art/ses/`.\n\n')
+        f.write(saha_lisanslari())
         f.write('| Dosya | Kaynak | Orijinal ad | Lisans |\n|---|---|---|---|\n')
         for r in rows:
             f.write('| `snd/%s` | %s | %s | %s |\n' % r)

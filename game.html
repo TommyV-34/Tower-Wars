@@ -749,10 +749,34 @@ body.port .card:has(.back)>h2{padding:0}
 #stage .shop .rtag{background:#281838}
 #stage .shop .ut.rare .ub{border-color:#ad85c9;background:linear-gradient(#3d2d53,#201732)}
 #stage .shop .ut b{font-family:"Nunito Sans",sans-serif;font-size:13px}
-#stage #pop.on{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:69%;padding:4px}
-#stage #pop .ch{display:block;white-space:normal;font-size:12px;text-align:center;min-height:44px;padding:3px}
-#stage #pop .ch>.ic{display:none}
-#stage #pop .ch small{font-size:11px;opacity:1;color:#e5d5bf}
+/* Tezgâh — alttaki metal şerit açıkken saha ve atış düğmesi serbest. */
+#stage #pop.on{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;width:69%;left:50%;transform:translateX(-50%);right:auto;padding:3px;
+ background:linear-gradient(110deg,#745031,#f9d596 13%,#684928 32%,#c48c48 48%,#ffda93 52%,#674327 63%,#cea25e 87%,#604425);
+ border:1px solid #291707;border-radius:7px;box-shadow:0 4px 12px #0009,inset 0 0 0 2px #130e0de6}
+#pop .supply{appearance:none;position:relative;display:grid;grid-template-columns:calc(5.6*var(--u)) minmax(0,1fr) auto;align-items:center;text-align:left;gap:2px;padding:0 calc(.65*var(--u)) 0 1px;overflow:hidden;cursor:pointer;
+ min-height:max(44px,calc(6.55*var(--u)));border:0;border-radius:3px;color:#fff4dc;font:850 max(12px,calc(1.8*var(--u)))/1.15 'Nunito Sans',sans-serif;font-variant-numeric:tabular-nums;
+ background:radial-gradient(ellipse 45% 125% at 9% 85%,var(--wash),transparent),linear-gradient(#263039,#13181e 56%,#0d1016);
+ box-shadow:inset 0 1px #fff9dd39,inset 0 -2px #06060a;text-shadow:0 1px 2px #000}
+#pop [data-k=ammo]{--accent:#ffd386;--wash:#c17724a8}
+#pop [data-k=fix]{--accent:#83f2be;--wash:#28937996}
+#pop [data-k=juice]{--accent:#dfb8ff;--wash:#8543ccaa}
+#pop .supply img{width:100%;aspect-ratio:1;object-fit:contain}
+#pop .supply span{white-space:nowrap}
+#pop .supply small{display:block;margin-top:2px;font-size:max(11px,calc(1.67*var(--u)));font-weight:800;color:var(--accent)}
+#pop .supply b{display:flex;align-items:center;gap:3px;color:#ffda80;font-weight:950;font-size:1.08em}
+#pop .supply b:before{content:"";width:.63em;height:.63em;border-radius:50%;border:1px solid #dea044;background:linear-gradient(135deg,#fffcd5,#ffcb58 47%,#b76014 85%);box-shadow:inset 0 0 0 1px #8d5117,0 1px 2px #000}
+#pop .supply:disabled{cursor:default;--wash:#524842;--accent:#c7bfb3;color:#d6cec1}
+#pop .supply:disabled img{opacity:.58;filter:grayscale(.74)}
+#pop .poor b{color:#ffa385}
+#pop .supply:enabled:active{box-shadow:inset 0 0 14px var(--wash),inset 0 0 0 2px var(--accent)}
+#stage.readable #pop .supply{font-size:max(13px,calc(1.9*var(--u)))}
+#stage.readable #pop .supply small{font-size:max(12px,calc(1.8*var(--u)))}
+#stage:has(#pop.on) #act #row .grp[data-l]::before{visibility:hidden}
+@media(max-height:355px),(max-width:620px){
+ #stage #pop.on{padding:2px}
+ #pop .supply{grid-template-columns:calc(4.4*var(--u)) minmax(0,1fr) auto;gap:1px;padding-right:3px}
+ #pop .supply b:before{display:none}
+}
 #stage:has(#pop.on) #hint,#stage:has(#pop.on) #toasts{visibility:hidden}
 #stage #intro .card{background:linear-gradient(105deg,#061019ff,#08131eef 44%,#07112091),var(--vista) 50% 45%/cover}
 #stage #intro .mcol{position:relative;padding:10px;background:linear-gradient(115deg,#07111af5,#0e1d28dc)}
@@ -873,6 +897,11 @@ body.port #stage #edet .ei .pic{width:22px;height:22px}
 #stage #act #row .slot em.pw{color:var(--c);background:#02060bf2}
 #stage #act #row .slot.gold{width:calc(9*var(--u));min-width:48px}
 #stage #act #row .slot.gold em{color:#ffdb71}
+#stage #act #row .slot.gold::before{background:radial-gradient(ellipse at 28% 58%,#91521e,#361e12 61%,#130d0b)}
+#stage #act #row .slot.gold .pic{transform:translate(-18%,-4%)}
+#stage #act #row .slot.gold[aria-expanded=true]{background:#fff5bd}
+#stage #act #row .slot.gold[aria-expanded=true]::before{inset:2px;background:linear-gradient(40deg,#6f3813,#db9029)}
+#stage #act #row .slot.gold[aria-expanded=true] em{background:#ffdd8a;color:#331b06;text-shadow:none}
 #stage #act .dock .fire{right:calc(1.05*var(--u) + var(--edge));width:calc(14.6*var(--u));height:calc(44px*var(--s));border:0;border-radius:0;isolation:isolate;background:linear-gradient(140deg,#ac7434 5%,#fff2b3 25%,#9d551e 53%,#ffd38a 83%,#805529);clip-path:polygon(0 50%,13% 0,86% 0,100% 50%,86% 100%,13% 100%);box-shadow:none}
 #stage #act .dock .fire::before{content:"";position:absolute;inset:2px;background:radial-gradient(ellipse at bottom,#ffbb39,#df410b 35%,#651305 80%);clip-path:inherit;z-index:-1}
 #stage #act .dock .fire:disabled::before{background:linear-gradient(#3b2e26,#161315 70%)}
@@ -1174,7 +1203,7 @@ body:has(> #stage.lean){background:#070b13}
   <div class="hud" id="hud"></div>
   <div id="toasts"></div>
   <div id="act"><div class="hint" id="hint"></div><div class="dock"><div class="row" id="row"></div><button id="cxl" class="cxl" aria-label="Vazgeç">✕</button><button id="fire" class="fire" disabled>ATEŞ</button></div></div>
-  <div id="pop"></div>
+  <div id="pop" role="group" aria-label="Tezgâh"></div>
   <div id="hp"></div>
   <div id="cring"></div><div id="coach"></div><div id="fm"></div>
   <div class="corner" id="corner"><button class="icb" id="mnu" aria-label="Menü">☰</button></div>
@@ -1776,7 +1805,7 @@ function showHighlight(dt,rdt){
  const f=film,sim=f.sim;
  f.t+=rdt;
  if(f.t<.46)return;
- if(!f.started){f.started=true;sfx('launch',false,launchPt(f.p).x);sfx('whoosh',false,launchPt(f.p).x)}
+ if(!f.started){f.started=true;sfx('launch',false,launchPt(f.p).x)}
  sim.acc=(sim.acc||0)+dt*.89;
  while(sim.acc>=DT&&!sim.done){sim.acc-=DT;simStep(sim)}
  consumeSimFx(sim);
@@ -1801,7 +1830,7 @@ function commit(a,animated){
  if(TUT.on&&a.p===0){const c=TUT.c||(TUT.c={});if(a.t==='shot'){TUT.shots++;c.aim=1;if(pre.wind)c.wind=1;if(Array.isArray(a.out)&&a.out.some(e=>e.k==='fuse'))TUT.fused=c.core=1}if(a.t==='power')TUT.powered=c.power=1;if(a.t==='buy')c.tez=1}
  if(animated&&pre&&pre.phase==='play'&&post.phase!=='play')delayOverlay();
  if(a.t==='shot')pendingView=null;
- if(a.t==='shot'&&!animated){animQ.push({pre,post,p:a.p,view:pre,nEv:0,sim:makeSim(pre,a.p,a.w,a.ang,a.pow,a.redir)});sfx('launch',false,launchPt(a.p).x);sfx('whoosh',false,launchPt(a.p).x)}
+ if(a.t==='shot'&&!animated){animQ.push({pre,post,p:a.p,view:pre,nEv:0,sim:makeSim(pre,a.p,a.w,a.ang,a.pow,a.redir)});sfx('launch',false,launchPt(a.p).x)}
  if(a.t==='power')powerFx(a,pre,post);
  if(a.t==='init'||a.t==='rematch'){shown=null;feedShown=0;animQ=[];flying=null;sel={w:'boulder'}}
  ui();}
@@ -1970,7 +1999,7 @@ document.addEventListener('pointerdown',audio,true);
 document.addEventListener('touchend',()=>{if(!AC||AC.state!=='running'||iosTrack?.paused)audio()},{passive:true,capture:true});
 document.addEventListener('visibilitychange',()=>{
  if(!AC)return;
- if(document.hidden){flightSound(null);mediaSessionForGame();AC.suspend().catch(()=>{})}else audio()
+ if(document.hidden){stopPull();flightSound(null);mediaSessionForGame();AC.suspend().catch(()=>{})}else audio()
 });
 addEventListener('pageshow',()=>{if(AC)audio()});
 function setVol(s,m){if(s!=null)VOL.s=s;if(m!=null)VOL.m=m;muted=VOL.s===0;try{localStorage.setItem('kd-vol-s',VOL.s);localStorage.setItem('kd-vol-m',VOL.m);localStorage.removeItem('kd-mute')}catch(e){}
@@ -1981,6 +2010,7 @@ function haptic(kind){if(film)return;try{const H=window.Capacitor&&Capacitor.Plu
 // ---- ses olayları. Dosyalar snd/<anahtar>.mp3 ya da varyasyonlu snd/<anahtar>_1.mp3, _2... Hangi dosyaların olduğu snd/liste.json'da
 // (tools/ses_hazirla.py yazar). Dosya yoksa kodla üretilen ses (syn) çalar. v: ses seviyesi (birbirine yakın tutulur), pr: perde farkı.
 const SND={
+ pull:{n:'Ahşap gerilmesi',v:.46},
  launch:{n:'Atış',v:.7,pr:.06,syn:'launch'},
  whoosh:{n:'Uçuş',v:.45,pr:.08},
  ground:{n:'Patlama / zemine düşüş',v:.7,pr:.08,syn:'boom'},
@@ -2008,8 +2038,11 @@ const SND={
 const MUSK=['menu','kul','buz','kanyon','firtina'];
 const SBUF={};let SLIST=null;
 // Bu olaylar yalnızca özgün sentezle çalıyor.
-const crafted=new Set(['pup','fuse','ui','over','win','lose','series','turn']);
+const crafted=new Set(['win','lose','series','turn']);
+// tools/ses_saha.py çıktıları. Eski örnekleri ikinci kez indirme.
+const FIELD={pull:3,launch:3,whoosh:1,ground:3,hit:3,big:3,zone:1,fall:1,over:1,pup:1,fuse:1,buy:2,ui:2};
 function loadSounds(){if(SLIST)return;SLIST={};fetch('snd/liste.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(L=>{SLIST=L||{};
+ for(const [k,count] of Object.entries(FIELD))SLIST[k]=Array.from({length:count},(_,i)=>`field/${k}${i+1}.mp3`);
  musicTick();
  for(const k of Object.keys(SND)){if(crafted.has(k))continue;const fs=SLIST[k];if(!fs||!fs.length)continue;SBUF[k]=[];for(const u of fs)fetch('snd/'+u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>SBUF[k].push(buf)).catch(()=>{})}
  musicTick()})}
@@ -2038,21 +2071,38 @@ function grain(t,from,to,volume,len,q=1,attack=.004,bus=GS){
  g.gain.exponentialRampToValueAtTime(.0001,t+len);
  n.connect(f);f.connect(g);g.connect(bus);n.start(t,t%1.9);n.stop(t+len+.01)
 }
+function sampleFor(k){
+ const list=SBUF[k];if(!list?.length)return;
+ let i=Math.floor(Math.random()*list.length);
+ if(list.length>1&&i===SLAST[k+'#'])i=(i+1)%list.length;
+ SLAST[k+'#']=i;return list[i]
+}
+// Sürüklerken tek ses. Parmak durduğunda kısılır, kalktığında bırakılır.
+let pullVoice=null;
+function stopPull(){
+ if(!pullVoice)return;
+ const {n,g}=pullVoice,t=AC.currentTime;pullVoice=null;
+ g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.024);n.stop(t+.13)
+}
 function woodPull(power){
- if(!AC||muted||document.hidden||paused||!S||!canAct(S.turn)||busy())return;
- const t=AC.currentTime;if(t-SLAST.pull<.085)return;
- SLAST.pull=t;
- const f=165+power*165;
- grain(t,960+power*380,470,.088,.1,2.8);
- tone(t,f*.91,f,.034,.12,'triangle');
- tone(t+.021,f*1.44,f*1.5,.015,.085)
+ if(!AC||muted||document.hidden||paused||!S||!canAct(S.turn)||busy()||!SBUF.pull?.length)return;
+ const t=AC.currentTime;
+ if(pullVoice&&t-pullVoice.last>.28)stopPull();
+ if(!pullVoice){
+  const n=AC.createBufferSource(),g=AC.createGain();n.buffer=sampleFor('pull');
+  g.gain.value=0;n.connect(g);g.connect(GS);pullVoice={n,g,last:t};
+  n.onended=()=>{if(pullVoice?.n===n)pullVoice=null};n.start(t)
+ }
+ const v=pullVoice,a=v.g.gain;v.last=t;
+ v.n.playbackRate.setTargetAtTime(.77+power*.46,t,.045);
+ a.cancelScheduledValues(t);a.setTargetAtTime(SND.pull.v*(.7+.3*power),t,.016);
+ a.setTargetAtTime(0,t+.105,.061)
 }
 const reactions={
  steam:[2850,650,.81,2],magma:[460,96,.91,.65],firestorm:[740,2150,.65,.7],
  mud:[335,154,.37,3],freeze:[3560,1600,.64,6],sand:[1720,480,1.04,1.6]
 };
 function accent(k,t){
- if(k==='ui'){grain(t,2540,880,.13,.075);tone(t,336,282,.052,.105,'triangle');tone(t+.009,1317,1312,.014,.19)}
  if(k==='launch'){grain(t,1400,310,.24,.16);tone(t,245,84,.13,.19,'triangle');tone(t+.035,328,207,.065,.29)}
  if(k==='pup'||k==='fuse'){
   const crystal=k==='fuse',f=crystal?659:440;
@@ -2115,20 +2165,23 @@ function flightSound(sim){
  if(!flightVoice){
   const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),pan=AC.createStereoPanner?.();
   const el=sim.w==='boulder'?'earth':sim.S.el[sim.p];
-  n.buffer=noiseBed();n.loop=true;f.type='bandpass';f.Q.value=el==='air'?3.6:1.45;
+  n.buffer=SBUF.whoosh?.[0]||noiseBed();n.loop=true;
+  f.type='lowpass';f.Q.value=el==='air'?1.65:.84;
   g.gain.value=0;n.connect(f);f.connect(g);g.connect(pan||GS);if(pan)pan.connect(GS);
   n.start(t);flightVoice={sim,n,f,g,pan,base:{fire:980,water:690,air:1450,earth:470}[el],next:0}
  }
  const v=flightVoice;if(t<v.next)return;v.next=t+.048;
  const speed=clamp(Math.hypot(pr.vx,pr.vy)/1250,.25,1.35);
  v.f.frequency.setTargetAtTime(v.base*(.68+.55*speed),t,.04);
- v.g.gain.setTargetAtTime(.078+.063*speed,t,.04);
+ v.n.playbackRate.setTargetAtTime(.68+speed*.51+clamp(-pr.vy/3200,-.16,.16),t,.05);
+ v.g.gain.setTargetAtTime(SND.whoosh.v*(.19+.32*speed),t,.04);
  if(v.pan)v.pan.pan.setTargetAtTime((clamp(pr.x/W,0,1)-.5)*1.3,t,.04)
 }
 function sfx(k,big,x){
  if(muted||!AC||document.hidden)return;
  if(k==='crunch')k=big?'big':'hit';else if(k==='boom')k='ground';else if(k==='react')k='over';
  const D=SND[k],L=SBUF[k],now=AC.currentTime;
+ if(k==='ground'&&now-SLAST.ground<.17)return;
  if(now-SLAST[k]<.055)return;SLAST[k]=now;
  const react=k.startsWith('react_')||k==='over';
  const finale=['win','lose','series'].includes(k);
@@ -2136,22 +2189,20 @@ function sfx(k,big,x){
   const a=duck.gain,hold=finale ? .86 : (k==='big'||react) ? .48 : .28;
   a.cancelScheduledValues(now);a.setTargetAtTime(k==='turn'?.72:.52,now,.024);a.setTargetAtTime(1,now+hold,.32)
  }
- accent(k,now);if(crafted.has(k))return;
- if(D&&L&&L.length){
-  let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===SLAST[k+'#'])i=(i+1)%L.length;SLAST[k+'#']=i;
-  const n=AC.createBufferSource(),g=AC.createGain();n.buffer=L[i];
-  const pitch={whoosh:.85,launch:.91,hit:.9,big:.92};
-  n.playbackRate.value=(pitch[k]||1)*(1+(Math.random()*2-1)*(D.pr||0));
-  const mix={react_freeze:.27,react_firestorm:.43,pw_air:.48,live_warn:.81,big:.53,ground:.46,zone:.52,launch:.69,whoosh:.33,hit:.58,fall:.75};
+ if(!FIELD[k]||(!L?.length&&k!=='ui'))accent(k,now);
+ if(crafted.has(k))return;
+ if(D&&L?.length){
+  const n=AC.createBufferSource(),g=AC.createGain();n.buffer=sampleFor(k);
+  n.playbackRate.value=1+(Math.random()*2-1)*(D.pr||0);
+  const mix={react_freeze:.27,react_firestorm:.43,pw_air:.48,live_warn:.81,big:.94,ground:.76,zone:.51,launch:.81,hit:.94,fall:.78,over:.57,pup:.43,fuse:.52,buy:.62,ui:.48};
   g.gain.value=D.v*(mix[k]??(react?.67:.85))*(big&&!D.big?1.1:1);
   n.connect(g);
   if(Number.isFinite(x)&&AC.createStereoPanner){
    const pan=AC.createStereoPanner(),from=(clamp(x/W,0,1)-.5)*.85;
    pan.pan.setValueAtTime(from,now);
-   if(k==='whoosh')pan.pan.linearRampToValueAtTime(-from,now+.85);
    g.connect(pan);pan.connect(GS)
   }else g.connect(GS);
-  n.start(now+(react?.12:k==='zone'?.065:k==='whoosh'?.045:0));return
+  n.start(now+(react&&k!=='over'?.12:k==='zone'?.08:k==='fall'?.14:0));return
  }
  if(k!=='ui')synth(D?D.syn||'ui':k,big||(D&&D.big))
 }
@@ -2497,7 +2548,13 @@ function impactFx(sty,x,y,big,quiet){
   smoke(x,y,8,'#886045',{size:27*s,grow:1.5,a:.42,sp:170,vy:-46})
  }
  if(onGround(x,y))dirtKick(x,y,s);
- if(!quiet||quiet==='break'){shake=Math.max(shake,big?16:7);if(big)slow=.32;sfx('boom',big,x)}
+ if(!quiet||quiet==='break'||quiet==='collapse'){
+  shake=Math.max(shake,big?16:7);if(big)slow=.32;
+  // Aynı karede react() kale darbesini çalarsa zemin patlaması eklenmesin.
+  if(!quiet)queueMicrotask(()=>{
+   if(AC&&![SLAST.hit,SLAST.big,SLAST.fall].some(t=>AC.currentTime-t<.075))sfx('boom',big,x)
+  })
+ }
 }
 function boomFx(x,y,col,big){impactFx('fire',x,y,big)}
 function reactFx(r,x,y){
@@ -3380,7 +3437,7 @@ function react(a,b){if(!a||!a.P||!b.P||a.round!==b.round||!b.el[0])return;
    {const cm=b.P[s].cmax||1,fa=a.P[s].castle/cm,fb=b.P[s].castle/cm;if((fa>=.7&&fb<.7)||(fa>=.35&&fb<.35)){debrisBurst(s,'castle',Math.round(30*feelQ()),el,{x:cx,y:r.y+r.h*.15});impactFx('earth',cx,r.y+r.h*.2,true,true);camHit(cx,r.y+r.h*.3,1.1)}}
 punch=Math.min(1,punch+.25+m/60);punchAt={x:cx,y:zy};
    debrisBurst(s,'castle',Math.min(28,6+Math.round(m*.55)),el,{x:cx,y:zy});light(cx,zy,110+m*3,EL[el].c,.17,.35);sfx('crunch',m>=30,cx);haptic(m>=30?'big':'hit');
-   if(!film&&b.P[s].castle===0&&a.P[s].castle>0){haptic('fall');sfx('fall',false,cx);for(let i=0;i<6;i++)setTimeout(()=>{impactFx(i%2?'earth':'fire',r.x+Math.random()*r.w,r.y+Math.random()*r.h*.7,true);debrisBurst(s,'castle',14,el)},i*200)}}
+   if(!film&&b.P[s].castle===0&&a.P[s].castle>0){haptic('fall');sfx('fall',false,cx);for(let i=0;i<6;i++)setTimeout(()=>{impactFx(i%2?'earth':'fire',r.x+Math.random()*r.w,r.y+Math.random()*r.h*.7,true,'collapse');debrisBurst(s,'castle',14,el)},i*200)}}
   else floats.push({x:cx,y:r.y-16,t:0,txt:'+'+dv,c:'#8dffa9'})}}
 function diffShow(d){if(!d.P){shown=d;return}
  if(shown&&shown.P&&shown!==d){react(shown,d);
@@ -3958,7 +4015,7 @@ const aimBase=()=>Math.max(AIMCFG.minPull,stage.clientWidth*AIMCFG.pull);
 // önceki atış çentiği: tur başına kendi son atışın (yalnız bu cihazda, ekranda)
 const lastShot={};
 function setAim(A){aim=A;aimSet=A;if(A&&TUT.on)TUT.aimed=true;const now=performance.now();if(NET.mode==='online'&&now-presT>110){presT=now;presAim=A?[+A.ang.toFixed(3),+A.pow.toFixed(3),sel.w]:null;pres()}}
-function clearAim(){aim=null;aimSet=null;pmode=null;drag=null;if(NET.mode==='online'&&presAim){presAim=null;pres()}}
+function clearAim(){stopPull();aim=null;aimSet=null;pmode=null;drag=null;if(NET.mode==='online'&&presAim){presAim=null;pres()}}
 let tap=null;
 // Hızlı nişan sürüklemesini tarayıcı kaydırma sayarsa sonraki ATEŞ tıklaması yutulabiliyor.
 // Yalnızca oyun tuvalinde kaydırmayı iptal et. Nişanı yine Pointer Events hesaplar.
@@ -3986,9 +4043,9 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;
  const A={ang:Math.atan2(-dy,dx),pow:clamp(len/base,0,1),w:sel.w};
  const st=Math.round(A.pow*10);if(st!==drag.step){drag.step=st;haptic('tick');woodPull(A.pow)}
  setAim(A)});
-cv.addEventListener('pointerup',e=>{const was=drag;drag=null;
+cv.addEventListener('pointerup',e=>{const was=drag;stopPull();drag=null;
  if(tap&&!pmode&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&performance.now()-tap.t<600)zoneTap(tap.w);tap=null;if(was&&!was.place&&aimSet&&NET.mode==='online'){presT=0;setAim(aimSet)}bar()});
-cv.addEventListener('pointercancel',()=>{drag=null});
+cv.addEventListener('pointercancel',()=>{stopPull();drag=null});
 function fireNow(){const d=S;if(!d||d.phase!=='play'||busy()||!canAct(d.turn))return;
  if(pmode){confirmMode();return}
  if(paused||$('#bm.on')||(TUT.quick&&sel.w!==lessonWeapon()))return;
@@ -4003,7 +4060,7 @@ function confirmMode(){const d=S,p=d.turn,m=pmode;
  else if(m.id==='crimson'){if(!m.zone)return toast('Hedef zayıf noktayı seç');send({t:'power',p,id:'crimson',zone:m.zone})}
  pmode=null;bar()}
 function fire(A){const d=S,p=d.turn;lastShot[d.round+'|'+p]={ang:A.ang,pow:A.pow};let w=sel.w;if(w!=='boulder'&&!(d.P[p].ammo[w]>0))w='boulder';
- flying={p,w,ang:A.ang,pow:A.pow,pre:d,view:d,nEv:0,sim:makeSim(d,p,w,A.ang,A.pow,null)};sfx('launch',false,launchPt(p).x);sfx('whoosh',false,launchPt(p).x);addPlay();ui();
+ flying={p,w,ang:A.ang,pow:A.pow,pre:d,view:d,nEv:0,sim:makeSim(d,p,w,A.ang,A.pow,null)};sfx('launch',false,launchPt(p).x);addPlay();ui();
  if(w!=='boulder'&&d.P[p].ammo[w]<=1)sel.w='boulder'}
 document.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'&&e.target.type!=='range')return;
  if(e.code==='Space'){e.preventDefault();audio();fireNow()}else if(e.key==='Escape'&&pmode){pmode=null;bar()}});
@@ -4016,7 +4073,7 @@ function ft(k,t){try{if(localStorage.getItem('kd-ft-'+k))return;localStorage.set
 function toast(t){t=String(t);if(tq.includes(t))return;tq.push(t);if(tq.length>3)tq.splice(0,tq.length-3);if(!tBusy)nextToast()}
 function nextToast(){const box=$('#toasts');document.body.classList.remove('tst');if(tq.length&&bq.length){box.innerHTML='';tBusy=true;setTimeout(nextToast,200);return}const t=tq.shift();box.innerHTML='';if(t==null){tBusy=false;return}tBusy=true;
  const el=document.createElement('div'),dur=LONGT.has(t)?4.2:tq.length?1.25:1.8;if(LONGT.has(t))el.classList.add('long');el.className='toast';el.textContent=t;el.style.setProperty('--td',dur+'s');box.appendChild(el);document.body.classList.add('tst');setTimeout(nextToast,dur*1000)}
-function closePop(){popOpen=false;$('#pop').classList.remove('on')}
+function closePop(){popOpen=false;$('#pop').classList.remove('on');$('[data-tez]')?.setAttribute('aria-expanded','false')}
 function hud(d){const h=$('#hud');if(!d||!d.P||d.phase==='draft'||d.phase==='mapchoice'||d.phase==='mappick'||d.phase==='shop'||d.phase==='over'){h.innerHTML='';h._markup=null;return}
  const side=s=>{const Ps=d.P[s],el=EL[d.el[s]],f=statuses(Ps),R=REACT[reactKey(d.el[s],mapEl(d))];
   const icons=[`<span style="color:${R.c}">${ico(R.i)}</span>`,...f.slice(0,3).map(x=>`<span style="color:${SCOL[x.i]}">${ico(x.i)}</span>`)].join('');
@@ -4085,7 +4142,7 @@ function fbSet(fb,label,icon){const h=fseal(label,icon);if(fb._h!==h){fb.innerHT
 function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=$('#cxl');const d=S;
  const show=d&&d.phase==='play'&&!busy()&&canAct(d.turn);
  a.classList.toggle('on',!!(show||(d&&d.phase==='play'&&flying)));fb.classList.toggle('on',!!show);cx.classList.toggle('on',!!(show&&pmode));
- if(flying){hideLp();row.innerHTML='';hint.textContent=flying.sim.ps.some(q=>q.redirect)&&!flying.sim.redir?'Yıldırım uçuyor: yön değiştirmek için ekrana dokun!':'';hint.style.display=hint.textContent?'':'none';return}
+ if(flying){closePop();hideLp();row.innerHTML='';hint.textContent=flying.sim.ps.some(q=>q.redirect)&&!flying.sim.redir?'Yıldırım uçuyor: yön değiştirmek için ekrana dokun!':'';hint.style.display=hint.textContent?'':'none';return}
  if(!show){row.innerHTML='';closePop();return}
  const p=d.turn,Ps=d.P[p],el=EL[d.el[p]];fb.style.setProperty('--c',el.c);const name=NET.mode==='local'&&!NET.bot?esc(d.names[p])+': ':'';
  if(sel.w!=='boulder'&&!(Ps.ammo[sel.w]>0))sel.w='boulder';
@@ -4106,7 +4163,7 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
  const noCore=!d.cores.some(c=>c.on);const pw=el.pw.map(id=>{const c=costOf(d,p,id);
  const dis=Ps.frozen?'Don nedeniyle bu tur kilitli.':d.powerUsed?'Bu tur bir güç kullandın.':Ps.energy<c?(c-Ps.energy)+' güç daha gerekiyor.':(['devour','seal','current'].includes(id)&&noCore)?'Sahada etkin kristal yok.':'';return`<button class="slot ${pmode&&pmode.id===id?'sel':''}" data-pw="${id}" aria-pressed="${!!pmode&&pmode.id===id}" ${dis?'disabled':''} style="--c:${el.c}" aria-label="${esc(powerLabel(id))} · ${c} güç ${dis}" title="${esc(dis||PW[id].d)}"><i class="rn"></i>${pic(id)}<b>${powerLabel(id)}</b><em class="pw">${c}</em></button>`}).join('');
  const wp=(TUT.quick?lessonAmmo():['boulder',...el.wp]).map(w=>`<button class="slot ${sel.w===w&&!pmode?'sel':''}" data-w="${w}" aria-pressed="${sel.w===w&&!pmode}" ${w!=='boulder'&&!(Ps.ammo[w]>0)?'disabled':''} style="--c:${w==='boulder'?'#cfc6b8':el.c}" aria-label="${esc(WP[w].n)} · ${w==='boulder'?'sınırsız':Ps.ammo[w]+' adet'}" title="${esc(wpDmg(w)+' · '+WP[w].d)}"><i class="rn"></i>${pic(w)}<b>${WP[w].n}</b><em>${w==='boulder'?'∞':'×'+Ps.ammo[w]}</em></button>`).join('');
- row.innerHTML=`${d.tut?'':`<div class="grp tz" data-l="Tezgâh"><button class="slot gold${tezGlow()?' glow':''}" data-tez="1"><i class="rn"></i>${pic('tez')}<b>Tezgâh</b><em>${d.gold[p]}</em></button></div>`}${d.tut===1?'':`<div class="grp${Ps.frozen?' ice':''}" data-l="Güçler">${pw}</div>`}<div class="grp" data-l="Mermiler">${wp}</div>`;
+ row.innerHTML=`${d.tut?'':`<div class="grp tz" data-l="Tezgâh"><button class="slot gold${tezGlow()?' glow':''}" data-tez="1" aria-controls="pop" aria-expanded="false"><i class="rn"></i>${pic('tez')}<b>Tezgâh</b><em>${d.gold[p]}</em></button></div>`}${d.tut===1?'':`<div class="grp${Ps.frozen?' ice':''}" data-l="Güçler">${pw}</div>`}<div class="grp" data-l="Mermiler">${wp}</div>`;
  lpBind(row);
  const warn=[Ps.frozen?'❄ Don: bu tur güç kullanamazsın':'',Ps.blind?'Buhar: nişan önizlemen yok':'',Ps.mud?'Çamur: menzilin %20 kısa':'',Ps.shake?'Deprem: önizlemen titriyor':'',Ps.z.watch<=0?'Gözcü kırık: önizlemen kısa':''].filter(Boolean);
  hint.style.display='';
@@ -4129,13 +4186,35 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
   if(id==='crimson'){pmode={id,zone:null};bar();return}
   if(id==='tailwind'){pmode={id,v:p===0?1:-1};bar();return}
   pmode={id,simple:true};sfx('ui');bar()});
- if(row.querySelector('[data-tez]'))row.querySelector('[data-tez]').onclick=()=>{audio();try{localStorage.setItem('kd-tez-used','1')}catch(e){}popOpen=!popOpen;pop()};
+ if(row.querySelector('[data-tez]'))row.querySelector('[data-tez]').onclick=()=>{audio();try{localStorage.setItem('kd-tez-used','1')}catch(e){}popOpen=!popOpen;sfx('ui');pop()};
  pop()}
-function pop(){const el=$('#pop'),d=S;if(!popOpen||!d||d.phase!=='play'||!canAct(d.turn)){el.classList.remove('on');return}
- const p=d.turn,Ps=d.P[p];el.classList.add('on');requestAnimationFrame(()=>{const tb=$('[data-tez]'),st=$('#stage');if(!tb||!st)return;const r=tb.getBoundingClientRect(),s=st.getBoundingClientRect(),w=el.offsetWidth;el.style.left=(s.width-w)/2+'px';el.style.right='auto';el.style.bottom=(s.bottom-r.top+10)+'px'});
- el.innerHTML=Object.entries(TEZ).map(([k,it])=>{const ic=tezC(d,p,k);let dis=d.gold[p]<ic;let sub=it.d;if(k==='ammo'){if(sel.w==='boulder'||Ps.z.vault<=0)dis=true;sub=sel.w==='boulder'?'Önce bir özel mermi seç':(Ps.z.vault<=0?'Mahzen kırık':'+1 '+WP[sel.w].n)}if(d.gold[p]<ic&&!(k==='ammo'&&(sel.w==='boulder'||Ps.z.vault<=0)))sub='Altın yetmiyor ('+d.gold[p]+'/'+ic+')';
-  return`<button class="ch" data-k="${k}" ${dis?'disabled':''} style="--c:${({ammo:'#d8a05a',fix:'#7dffb0',juice:'#c99bff'})[k]}">${ico(({ammo:'crate',fix:'repair',juice:'charge'})[k])}<span>${it.n} · <span style="color:var(--gold)">${ic}</span><small>${esc(sub)}</small></span></button>`}).join('');
- el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sfx('buy');send({t:'buy',p,item:b.dataset.k,w:sel.w});popOpen=false;pop()})}
+function placePop(){
+ const el=$('#pop.on'),tb=$('[data-tez]');if(!el||!tb)return;
+ el.style.bottom=(stage.getBoundingClientRect().bottom-tb.getBoundingClientRect().top+6)+'px'
+}
+addEventListener('resize',placePop);
+function pop(){
+ const el=$('#pop'),d=S,tb=$('[data-tez]');
+ if(!popOpen||!tb||!d||d.phase!=='play'||!canAct(d.turn)){closePop();return}
+ const p=d.turn,Ps=d.P[p],w=sel.w;
+ tb.setAttribute('aria-expanded','true');
+ el.innerHTML=Object.entries(TEZ).map(([k,it])=>{
+  const price=tezC(d,p,k),poor=d.gold[p]<price,ammo=k==='ammo';
+  const lock=ammo&&(Ps.z.vault<=0?'Mahzen kırık':w==='boulder'?'Mermi seç':'');
+  const icon=ammo?(lock?'shop/ammo':'ic/'+w):k==='fix'?'shop/hp':'shop/energy';
+  const diff=(n,max,inc)=>n>=max?'Dolu':`${n} → ${Math.min(n+inc,max)}`;
+  const preview=lock||(ammo?`${Ps.ammo[w]} → ${Ps.ammo[w]+1}`:k==='fix'?
+   (Ps.noHeal>0?'Engelli':diff(Ps.castle,Ps.cmax,CFG.tez.fix.hp)):
+   diff(Ps.energy,CFG.energy.max,CFG.tez.juice.en));
+  const name=ammo&&!lock?WP[w].n:it.n;
+  const info=`${name}, ${preview}, ${price} altın${poor?', altın yetmiyor':''}`;
+  return `<button class="supply${poor?' poor':''}" data-k="${k}" ${lock||poor?'disabled':''} aria-label="${esc(info)}">
+   <img src="img/${icon}.webp" alt="" draggable="false">
+   <span>${it.n}<small>${lock||(poor?'Altın eksik':preview)}</small></span><b>${price}</b></button>`
+ }).join('');
+ el.classList.add('on');placePop();
+ el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sfx('buy');send({t:'buy',p,item:b.dataset.k,w:sel.w});closePop()})
+}
 function ov(html){const o=$('#ov');hideLp();if(!html){o.classList.remove('on');o.innerHTML='';return}o.classList.add('on');o.innerHTML=html}
 const standalone0=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
 // ana ekrandan açılan uygulama eski bir davet koduna takılmasın: menüye düşer

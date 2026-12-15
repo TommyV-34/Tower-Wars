@@ -29,6 +29,9 @@ def check(page, url):
     tap("#quick")
     if read("!!(window.AudioContext || window.webkitAudioContext)"):
         wait("__kd.soundState === 'running' && __kd.MUS.cur === 'kul'")
+        wait("""Object.entries({pull:3, launch:3, whoosh:1, ground:3, hit:3, big:3,
+             zone:1, fall:1, over:1, fuse:1, pup:1, buy:2, ui:2}).every(([k,n]) =>
+             __kd.SBUF[k]?.length===n && __kd.SBUF[k].every(b=>b.duration>0))""")
     else:
         print("Web Audio desteklenmiyor. Ses kontrolü atlandı.")
     assert read("__kd.S.tut===1 && __kd.TUT.quick && !__kd.FM.cur")
@@ -70,6 +73,36 @@ def check(page, url):
         tap("#skipVista")
     tap("#ingo")
     assert read("__kd.S.phase==='play' && !__kd.S.tut")
+    # Tezgâh açıkken mermi değişimi, kart yerleşimi ve fiyatlar.
+    read("""() => {
+        localStorage['kd-fm-gold']='1';
+        const s=__kd.S;
+        s.turn=s.el.indexOf('fire');
+        s.gold[s.turn]=300;
+        Object.assign(s.P[s.turn],{castle:134,energy:45});
+        __kd.ui()
+    }""")
+    tap("[data-tez]")
+    assert page.locator("#pop [data-k=ammo]").is_disabled()
+    tap("[data-w=flare]")
+    assert page.locator("#pop.on small").all_text_contents() == ["4 → 5", "134 → 159", "45 → 75"]
+    assert read("""Array.from(document.querySelectorAll('#pop button')).every(b=>{
+        const r=b.getBoundingClientRect();
+        return r.height>=44 && b.scrollWidth<=b.clientWidth &&
+               r.bottom<document.querySelector('#fire').getBoundingClientRect().top
+    })""")
+    for item in ("ammo", "fix", "juice"):
+        if not page.is_visible("#pop.on"):
+            tap("[data-tez]")
+        tap(f"#pop [data-k={item}]")
+        assert not page.is_visible("#pop.on")
+    assert read("""() => {
+        const s=__kd.S,p=s.P[s.turn];
+        return [s.gold[s.turn],p.ammo.flare,p.castle,p.energy]
+    }""") == [80, 5, 159, 75]
+    tap("[data-tez]")
+    assert page.locator("#pop [data-k=fix]").is_disabled()
+    tap("[data-tez]")
     # Sadece mağaza için sabit test verisi. İki oyuncunun da yeterli altını var.
     read("""() => {
         const s=__kd.S;

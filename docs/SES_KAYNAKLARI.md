@@ -2,6 +2,17 @@
 
 `tools/ses_hazirla.py` yazar; elle düzenleme. Seçim `tools/ses_secim.json`, kaynak dosyalar `art/ses/`.
 
+## Savaş sesleri
+
+Oyun, `FIELD` listesindeki efektler için `snd/field/` kayıtlarını kullanır. Bu miksleri `python tools/ses_saha.py` üretir. Kaynaklar CC0 lisanslıdır.
+
+- [tree_creak.ogg](https://opengameart.org/content/tree-creaking) · Department64 / AntumDeluge
+- [100-CC0-wood-metal-SFX.zip](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck
+- [sfx_breaking_and_falling.zip](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) · rubberduck
+- [25-CC0-bang-sfx.zip](https://opengameart.org/content/25-cc0-bang-firework-sfx) · rubberduck
+
+## Temel seçki ve müzik
+
 | Dosya | Kaynak | Orijinal ad | Lisans |
 |---|---|---|---|
 | `snd/launch_1.mp3` | Kenney Impact Sounds | impactPlank_medium_000.ogg | CC0 |
