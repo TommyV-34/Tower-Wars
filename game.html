@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kale Düellosu</title>
-<link rel="preload" as="image" href="img/menu_vadi.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/sahne/duello.webp" fetchpriority="high">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kale Düellosu"><meta name="theme-color" content="#07070a">
 <link rel="apple-touch-icon" sizes="180x180" href="img/icon-180.png">
 <style>/* Cinzel ve Nunito Sans: SIL Open Font License 1.1, fonts/OFL-*.txt */
@@ -666,8 +666,8 @@ body.fm #toasts{display:none}
 #stage{--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px);
  --plate:linear-gradient(162deg,#1a2832f7,#080e16fa 72%);--trim:#ac92635e;--trim2:#bd995f9c;--gold:#ffda8c;--ink:#f5f3ea}
 body{background:#040a10}
-#ov.on{background:linear-gradient(#01091570,#02070ddd),url(img/menu_vadi.webp) center/cover;backdrop-filter:none}
-#ov.on:has(.m2){background:linear-gradient(90deg,#030b13aa,transparent 56%),url(img/menu_vadi.webp) center/cover;justify-content:flex-start;padding:0}
+#ov.on{background:linear-gradient(#01091570,#02070ddd),url(img/sahne/duello.webp) center/cover;backdrop-filter:none}
+#ov.on:has(.m2){background:linear-gradient(90deg,#030b13aa,transparent 56%),url(img/sahne/duello.webp) center/cover;justify-content:flex-start;padding:0}
 #ov.on:has(.m2)::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 73% 28%,#ffb35930,transparent 24%);animation:corona 6s ease-in-out infinite alternate}
 @keyframes corona{from{opacity:.05}to{opacity:1}}
 #stage .card,#stage .mcol,#stage .ht,#stage .ut:not(.rare),#stage .edet,#stage .fmi,#stage #fm .fmc,#stage #hp,#stage .toast,#stage .icb,#stage #pop,#stage #hint{background:var(--plate);border:1px solid var(--trim2);border-radius:6px;box-shadow:inset 0 1px #fff2cd20,0 8px 28px #0007}
@@ -688,7 +688,7 @@ body{background:#040a10}
 #stage .mapc .rx,#stage .mel{font-size:max(11px,.85em)}
 #stage .ranks{width:54px;color:var(--gold);font-size:14px;text-align:center}
 /* Ana sahne ve üç oyun yolu */
-#stage #ov:has(.m2){padding:0;background:linear-gradient(0deg,#03080f 2%,#03080fb0 26%,transparent 60%),linear-gradient(100deg,#02060da6,transparent 60%),url(img/menu_vadi.webp) 50% 36%/cover;justify-content:center;overflow:hidden}
+#stage #ov:has(.m2){padding:0;background:linear-gradient(0deg,#03080f 2%,#03080fb0 26%,transparent 60%),linear-gradient(100deg,#02060da6,transparent 60%),url(img/sahne/duello.webp) 50% 36%/cover;justify-content:center;overflow:hidden}
 #stage #ov .card.menu.m2{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:94%;height:100%;max-height:none;max-width:none;margin:0;background:none;border:none;box-shadow:none;backdrop-filter:none;overflow:visible;padding:0 var(--edge) var(--foot)}
 #stage #ov .m2 h1{font:900 calc(6.4*var(--u))/.99 Cinzel,serif;letter-spacing:.025em;text-align:center;margin:auto auto auto 0;text-shadow:none;color:#ffdfa5;background:linear-gradient(#ba7c35,#fff2c9 22%,#c59c63 39%,#fff8dc 56%,#f8e4ba 73%,#b47b3c 92%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 2px #03080c)}
 #stage .m2 h1 span{display:flex;align-items:center;justify-content:center;font-size:.65em;letter-spacing:.36em;margin:0 0 .18em .36em;gap:.46em}
@@ -721,7 +721,7 @@ body{background:#040a10}
  #stage .m2:not(:has(#tutb.big)) .big:before{background-size:max(100%,calc(59.1*var(--u))) auto}
  #stage .draft{overflow-y:auto}
 }
-body.port #stage #ov:has(.m2){align-items:flex-end;justify-content:center;background:linear-gradient(transparent 14%,#03080e15 32%,#050c14 64%),url(img/menu_vadi.webp) 87% top / auto 62% no-repeat,#060d15;padding:0 0 max(1.4vh,var(--foot))}
+body.port #stage #ov:has(.m2){align-items:flex-end;justify-content:center;background:linear-gradient(transparent 14%,#03080e15 32%,#050c14 64%),url(img/sahne/duello.webp) 93% top / auto 62% no-repeat,#060d15;padding:0 0 max(1.4vh,var(--foot))}
 body.port #stage #ov .card.m2{width:min(90%,500px);height:100%;margin:0;justify-content:flex-end;padding:0}
 body.port #stage #ov .m2 h1{font-size:clamp(34px,min(13vw,6.9vh),63px);margin:0 auto 3.6vh;filter:drop-shadow(0 3px 2px #000) drop-shadow(0 0 21px #040810)}
 body.port #stage .m2 .mbig{display:flex;flex-direction:column;gap:1.22vh;flex:none}
@@ -1037,6 +1037,28 @@ body.port #stage #edet .ei .pic{width:22px;height:22px}
 #stage #act #row .grp.ice .slot:disabled::before{background:linear-gradient(35deg,#14273f,#116090 54%,#122646 55%,#376583)}
 #stage #act #row .grp.ice .slot:disabled::after{content:"❄︎";position:absolute;left:3px;top:1px;color:#cffaff;font:800 16px/1.2 sans-serif;text-shadow:0 1px 2px #001835}
 #stage #act #hint .warn.frost{color:#bceeff}
+
+/* Ay ışığı ve altın kakma */
+#stage #ov .m2 h1 .seals{display:flex;align-items:center;justify-content:center;gap:.19em;margin:.27em 0 0}
+#stage #ov .m2 h1 .seals .crest{width:.6em}
+#stage #ov .m2 h1 .seals::before,#stage #ov .m2 h1 .seals::after{content:"";width:12%;height:1px;background:linear-gradient(90deg,transparent,#e7b263)}
+#stage #ov .m2 h1 .seals::after{transform:rotate(180deg)}
+#stage #ov .m2:has(#resume) .seals{display:none}
+body.port #stage #ov .m2 h1 .seals{font-size:.9em}
+@media (max-height:680px){body.port #stage #ov .m2 h1 .seals{display:none}}
+#stage #ov .card:has(.mapc){background:linear-gradient(155deg,#10242af7,#080c14f7 70%);border-radius:2px}
+#stage #ov .mapc{border:1px solid #a5895e91;border-radius:1px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+body:not(.port) #stage #ov .grid:has(.mapc){grid-template-columns:repeat(auto-fit,minmax(25%,1fr))}
+#stage #ov .mapc h3{color:#fff0c6!important}
+#stage #ov .mapc[role=button]:is(:focus-visible,:active){border-color:#fbd188}
+#stage #ov .draft .ec .rx{color:color-mix(in srgb,var(--rc) 78%,white)}
+#stage #ov .draft .ec .crest{margin-inline:auto}
+#stage #ov .shop .ut.rare .rtag{top:-8px;right:2px;color:#ffe2ff;font:900 12px/1.05 "Nunito Sans",sans-serif;letter-spacing:.04em}
+body:not(.port) #stage #ov .shop .ugrid:has(.ut:nth-child(7):last-child){grid-template-columns:repeat(12,minmax(0,1fr))}
+body:not(.port) #stage #ov .shop .ugrid:has(.ut:nth-child(7):last-child) .ut{grid-column:span 3}
+body:not(.port) #stage #ov .shop .ugrid:has(.ut:nth-child(7):last-child) .ut:nth-child(n+5){grid-column:span 4}
+#stage #ov .shop .ut.rare .ub{color:#f4d4ff}
+#stage #ov .shop .ut:not(.rare){background:radial-gradient(ellipse at 50% -18%,#57432c,#17181a 56%,#0a1019)}
 </style>
 </head>
 <body>
@@ -1663,6 +1685,8 @@ function commit(a,animated){
  if(film)stopHighlight();
  if(a.t==='init'||a.t==='rematch')highlight=null;
  if(a.t==='shot')rememberShot(pre,a);
+ // Karşı taraf önce geçtiyse onun ilk hamlesini tanıtımın arkasında bırakma.
+ if(pre?.phase==='play'&&NET.mode==='online'&&['shot','power','timeout'].includes(a.t)&&$('#intro.on'))$('#ingo')?.click();
  S=post;
  if(TUT.on&&a.p===0){const c=TUT.c||(TUT.c={});if(a.t==='shot'){TUT.shots++;c.aim=1;if(pre.wind)c.wind=1;if(Array.isArray(a.out)&&a.out.some(e=>e.k==='fuse'))TUT.fused=c.core=1}if(a.t==='power')TUT.powered=c.power=1;if(a.t==='buy')c.tez=1}
  if(animated&&pre&&pre.phase==='play'&&post.phase!=='play')delayOverlay();
@@ -2765,7 +2789,7 @@ function citadel(c,s,part,el,hp,max,t,mk){
  if(!imgOk(atlas))return false;
  const im=QUAL.lv?atlas:smallLayer(atlas,528,684);
  const R=hitR[s][part],f=hp/max,level=!hp?3:f<=.35?2:f<=.70?1:0;
- const x=108,col=EL[el].c,sw=im.naturalWidth/4,sh=im.naturalHeight/4;
+ const x=108,col=EL[el].c,sw=im.width/4,sh=im.height/4;
  c.save();if(s){c.translate(W,0);c.scale(-1,1)}
  const dx=gentle?0:R.hit*Math.sin(t*71)*4.5;
  c.translate(dx,0);
@@ -2813,6 +2837,7 @@ function citadel(c,s,part,el,hp,max,t,mk){
 function dWind(){return (film?.view||D())?.wind||0}
 function drawStruct(c,s,part,el,hp,max,t,mk){
  if(citadel(c,s,part,el,hp,max,t,mk))return;
+ if(depths.get(mk)?.sur?.bad&&!CIMG[el])CIMG[el]=loadImg(ASSETS.castle(el));
 
  const R=hitR[s][part],m=clamp(1-hp/max,0,1),B=boxOf(s,part),sc=K*DPR,key=s+part;
  let L=LAY[key];if(!L)L=LAY[key]=document.createElement('canvas');const cw=Math.ceil(B.w*sc),ch=Math.ceil(B.h*sc);const col=EL[el].c,H=holesOf(s,part),nh=Math.min(H.length,Math.floor(m*(H.length+1.2)));
@@ -2853,7 +2878,7 @@ function drawStruct(c,s,part,el,hp,max,t,mk){
   P(x,y,(s?14:-14)+(Math.random()-.5)*16,-26-Math.random()*20,2.2+Math.random(),7+Math.random()*12*m,'rgba(28,26,30,.55)',false,-10);
   if(m>.5&&Math.random()<.5)P(x,y,(Math.random()-.5)*60,-60-Math.random()*60,.8,2+Math.random()*2,Math.random()<.5?col:'#ffb35a',true,120)}}
 const CIMG={},CIMG_H={fire:320,water:320,earth:320,air:320};
-for(const k of ELS)CIMG[k]=loadImg(ASSETS.castle(k));
+// Önceki sur dokuları yalnızca sahnenin sur katmanı yüklenemezse indirilir.
 function drawCastle(c,el,s,frac,t){
  c.save();if(s){c.translate(W,0);c.scale(-1,1)}c.translate(CL-50*CSC,772-772*CSC);c.scale(CSC,CSC);c.translate(50,0);
  const im=CIMG[el];if(imgOk(im)){
@@ -3840,7 +3865,7 @@ function screens(){
   const tutDone=tutAllDone(),rl=roomLoad()&&!INV?roomLoad():null;
   const mode=(id,n,sub)=>`<button class="btn big" id="${id}"><span>${n}<small>${sub}</small></span><i></i></button>`;
   const embers=Array.from({length:30},(_,i)=>`<i style="left:${40+hrand(i+9)*62}%;top:${20+hrand(i+50)*66}%;width:${i%3+1}px;height:${i%2+2}px;animation-delay:-${i*.844}s;animation-duration:${3+hrand(i+6)*5}s"></i>`).join('');
-  ov(`<div class="ashfield" aria-hidden="true">${embers}</div><div class="card menu m2"><h1><span>Kale</span> Düellosu</h1>
+  ov(`<div class="ashfield" aria-hidden="true">${embers}</div><div class="card menu m2"><h1><span>Kale</span> Düellosu<div class="seals" aria-hidden="true">${ELS.map(e=>`<i class="crest crest-${e}"></i>`).join('')}</div></h1>
   ${rl?`<div id="resume"><b>Oda ${esc(rl.code)}</b><button class="btn pri" id="rgo">Dön</button><button class="btn" id="rdrop">Vazgeç</button></div>`:''}
   <div class="mbig">${tutDone?'':mode('tutb','Öğretici','Üç kısa bölümde öğren')}
    ${mode('bot','Bota karşı','Kolay · Orta · Zor')}
@@ -3870,11 +3895,14 @@ function screens(){
  if(ph==='mapchoice'){ov(`<div class="card" style="max-width:640px"><h2>Raund ${d.round}</h2>${score}<p>${who} önceki raundu kaybetti, bir avantaj seçecek.</p>${mine?`<div class="btns"><button class="btn pri" id="cm">Haritayı ben seçeyim</button><button class="btn pri" id="ce">Elementi önce ben seçeyim</button></div><p class="sub" style="margin-top:8px;font-size:13px">Haritayı seçersen rakibin elementi önce seçer. Elementi önce seçersen harita rastgele gelir. Hangisini seçersen seç, raundu kaybeden olarak ilk sen atarsın.</p>`:'<p class="sub">Bekleniyor…</p>'}</div>`);
   if(mine){$('#cm').onclick=()=>send({t:'mapchoice',p:act,c:'map'});$('#ce').onclick=()=>send({t:'mapchoice',p:act,c:'el'})}return}
  if(ph==='mappick'){ov(`<div class="card"><h2>${mine?'Haritayı seç':who+' haritayı seçiyor…'}</h2><div class="grid">${availableMaps(d).map(k=>mapCard(k,mine?`role="button" tabindex="0" data-m="${k}"`:'')).join('')}</div></div>`);
-  tipBind($('#ov .grid'));if(mine)document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>send({t:'map',p:act,map:b.dataset.m}));return}
+  tipBind($('#ov .grid'));if(mine)document.querySelectorAll('[data-m]').forEach(b=>{
+   b.onclick=()=>send({t:'map',p:act,map:b.dataset.m});
+   b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}}
+  });return}
  if(ph==='draft'){const M=MAPS[d.map];
   const mi=(x,nm,ds,badge)=>`<span class="mi" data-n="${esc(nm)}" data-d="${esc(ds)}">${pic(x)}${badge?`<i>${badge}</i>`:''}</span>`;
   if(!TUT.on&&mine&&d.round===1&&!fmSeen('draft')){fmMark('draft');FMI.draft=1}const draftFirst=FMI.draft&&d.round===1;
-  ov(`<div class="card draft"><button class="back" id="dback">‹ ${NET.mode==='online'?'Odadan çık':'Geri'}</button><h2>${mine?(NET.mode==='local'&&!NET.bot?who+', elementini seç':'Elementini seç'):who+' element seçiyor…'}</h2><p class="sub">Raund ${d.round} · <b style="color:${M.rim}">${M.n}</b> · <b style="color:${EL[M.el].c}">${EL[M.el].n}</b> çekirdekleri</p>${draftFirst?'<p class="fmi"><b>Üç raundun ikisini alan kazanır.</b> Her raunt element seçilir, aynı element iki kez alınamaz.</p>':''}
+  ov(`<div class="card draft"><button class="back" id="dback">‹ ${NET.mode==='online'?'Odadan çık':'Geri'}</button><h2>${mine?(NET.mode==='local'&&!NET.bot?who+', elementini seç':'Elementini seç'):who+' element seçiyor…'}</h2><p class="sub">Raund ${d.round} · <b style="color:${M.rim}">${M.n}</b> · <b style="color:${EL[M.el].c}">${EL[M.el].n}</b> çekirdekleri</p>${draftFirst?'<p class="fmi"><b>Üç raundun ikisini alan kazanır.</b> Her rauntta yeni harita ve iki farklı element.</p>':''}
   <div class="grid4">${ELS.map(e=>{const E=EL[e],taken=d.el.indexOf(e),R=REACT[reactKey(e,M.el)];return`<button class="ec" data-e="${e}" style="--c:${E.c};--scene:url(img/sahne/${({fire:"kul",water:"buz",earth:"kanyon",air:"firtina"})[e]}_ufuk.webp)" ${!mine||taken>=0?'disabled':''}>${taken>=0?`<span class="tag">${esc(d.names[taken])}</span>`:''}<i class="crest crest-${e}"></i><h3>${E.n}</h3><div class="ds">${esc(E.d.split('·')[0].trim())}</div><div class="rx" style="--rc:${R.c}" data-n="${esc(R.n)}" data-d="${esc(R.d)}">${ico(R.i)}<span>${esc(R.n.split(':')[0])}</span></div><div class="erow"><span class="ml">Güç</span>${E.pw.map(x=>mi(x,PW[x].n,PW[x].d)).join('')}</div><div class="erow"><span class="ml">Mermi</span>${E.wp.map((x,i)=>mi(x,WP[x].n+' · '+wpDmg(x),WP[x].d,'×'+E.am[i])).join('')}</div></button>`}).join('')}</div>${mine?'<div class="edet" id="edet"><p class="sub" style="margin:0">Güçleri ve mermileri görmek için elemente dokun.</p></div>':''}</div>`);
   tipBind($('#ov .grid4'));$('#dback').onclick=()=>{audio();goMenu()};
   if(mine){const pick=e=>{draftSel=e;document.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('sel',x.dataset.e===e));const E=EL[e],box=$('#edet');
@@ -3923,7 +3951,7 @@ let draftSel=null;
 const firstOpen=()=>{try{return!localStorage.getItem('kd-first')&&!localStorage.getItem('kd-tut-done')}catch(e){return false}};
 let introKey='';
 function intro(d){const el=$('#intro');if(!d||d.phase!=='play'||!d.el[0]){introKey='';travel.start=0;stage.classList.remove('discover');el.classList.remove('on');clearTimeout(intro.t);return}
- const key=d.round+'|'+d.map+'|'+d.el.join();if(introKey===key)return;introKey=key;if(d.tut){el.classList.remove('on');return}
+ const key=d.round+'|'+d.map+'|'+d.el.join();if(introKey===key)return;introKey=key;if(d.tut||d.turnNo>1){el.classList.remove('on');return}
  const M=MAPS[d.map],me=meSide(),hot=NET.mode==='local'&&!NET.bot,col=s=>{const E=EL[d.el[s]],rk=reactKey(d.el[s],M.el),R=REACT[rk];return`<div class="mcol" style="--c:${E.c}"><i class="crest crest-${d.el[s]}"></i><div class="who">${hot?esc(d.names[s]):s===me?'SEN':'RAKİP'}</div><h4 style="color:${E.c}">${ico('el_'+d.el[s])} ${hot?'':esc(d.names[s])+' · '}${E.n}</h4><div class="rani r-${rk}" style="--rc:${R.c}"><svg viewBox="0 0 120 50"><path class="arc" d="M8 44 Q50 -6 98 30"/></svg><span class="cs" style="width:32px;height:39px;background:url(img/sahne/${d.map}_sur.webp) ${houses.indexOf(d.el[1-s])*100/3}% 0 / 400% 400%"></span><span class="fx">${ico(R.i)}</span></div><div class="mrow" style="color:${R.c}">${ico(R.i)} <span>${esc(R.n)}</span></div><div style="font-size:13.5px;color:#d6d0c6">${esc(R.d)}</div></div>`};
  el.innerHTML=`<div class="card" style="max-width:720px;--vista:url(img/sahne/${d.map}_ufuk.webp)"><h2 style="color:${M.rim}">Raund ${d.round} · ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} <b style="color:${EL[M.el].c}">${EL[M.el].n} çekirdeğinden</b> geçen mermi tepkime başlatır.</p><div class="ic2">${col(me)}${col(1-me)}</div>${d.fs!=null?`<p class="sub" style="margin:6px 0 0">${ico('fire')} <b>${esc(d.names[d.fs])}</b> ilk atar · <b>${esc(d.names[1-d.fs])}</b> ikinci atar, kalesi <b style="color:#8dffa9">+${CFG.second.hp} can</b> ile başlar.${d.cb!=null?` <b>${esc(d.names[d.cb])}</b> seride geride: kalesi <b style="color:#8dffa9">+${CFG.comeback.hp} can</b> daha.`:''}</p>`:''}<div class="btns"><button class="btn pri" id="ingo">Başla</button></div></div>`;
  el.classList.add('on');discover(d);const close=()=>{travel.start=0;stage.classList.remove('discover');el.classList.remove('on')};$('#ingo').onclick=close;clearTimeout(intro.t);intro.t=setTimeout(close,12000)}
