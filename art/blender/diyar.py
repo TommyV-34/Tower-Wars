@@ -275,9 +275,16 @@ def save():
  sc.render.resolution_x=2688;sc.render.resolution_y=1512
  sc.render.filepath='//../../.qa/sahne/render/'+mk+'_genel.png'
  bpy.ops.wm.save_as_mainfile(filepath=str(ART/(mk+'.blend')),compress=True,relative_remap=True)
+exec((ART/'krallik.py').read_text(encoding='utf8'))
 if __name__=='__main__':
- for key in sys.argv[sys.argv.index('--')+1:]:
+ args=sys.argv[sys.argv.index('--')+1:]
+ for key in [k for k in args if k in maps]:
   stage(key)
-  for layer,k in zip(list(layers),['ufuk','vadi','zemin','on']):
-   frame(k,2688,1512,[layer],1 if k=='ufuk' else 4)
+  if 'atlas' not in args:
+   for layer,k in zip(list(layers),['ufuk','vadi','zemin','on']):
+    frame(k,2688,1512,[layer],1 if k=='ufuk' else 4)
+  kingdoms()
+  atlas('kent',-260,-193,1520,1040,1,'03 Konutlar')
+  atlas('sur',0,-202,832,1080,2,'06 Kaleler')
+  layout()
   save()
