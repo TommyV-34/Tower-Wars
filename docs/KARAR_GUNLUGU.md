@@ -75,3 +75,4 @@ Tarihli kararlar. Yeni satırlar en alta eklenir. Güncel kurallar `CLAUDE.md`'d
 - 2026-12-15: Alev, yansıma, yanma, meteor yağmuru, buz, mühürlü kaya, kırık zemin ve şifa katmanları kendi görsel zamanında çiziliyor. Çarpışma hacimleri korunuyor.
 - 2026-12-15: Nişan çemberi, yön oku, güç göstergesi, kiriş ve rota yeni arayüzle eşlendi. Konum örnekleri, menzil sınırı ve sürükleme hesabı aynen korundu.
 - 2026-12-15: Seçili mermi adedi altın zeminde, donmuş güçler buz mavisi işaretle okunuyor. Mermi ve güç çizimleri değişmedi. Harita kuralı eklenmeden önce 64 tohumda 9.283 hamlenin durum özetleri eski sürümle eşleşti.
+- 2026-12-15: Faik'in sonraki isteğiyle seride oynanan haritalar manuel seçim, bot ve kura havuzundan çıkıyor, rövanşta geri geliyor. Eski istemcinin farklı harita üretmesini engellemek için yalnız bu oyun kuralı nedeniyle KD_VER 10 oldu. 96 ayrı üç rauntluk senaryo ve eski sürümle 9.001 ortak geçerli hamle doğrulandı.

@@ -1111,7 +1111,7 @@ const CFG={
 };
 const W=1600,H=900,G=900,DT=1/60;
 // Oyun sürümü: kural/aksiyon değişen her yayında bir artır. Çevrim içi iki taraf farklıysa maç başlamaz.
-const KD_VER=9;
+const KD_VER=10;
 const DEBUG=/[?&]debug=1/.test(location.search);
 const EL={
  fire:{n:'Ateş',c:'#ff6a2b',c2:'#ffb347',pw:['devour','curtain','crimson'],wp:['lava','flare','magma'],am:CFG.ammo.fire,d:'Saf hasar ve yanma · buz kubbesini 1,5 kat eritir'},
@@ -1314,7 +1314,7 @@ function clampSky(p,x,y){const dx=clamp(p?W-x:x,SKY_ZONE.min,SKY_ZONE.max);retur
 // ================= RULES (deterministic reducer) =================
 function blankUp(){return{hp:0,ammo:0,cost:0,dmg:0,energy:0}}
 function newSeries(seed,names){
- const S={rs:seed>>>0,uid:0,fi:0,feed:[],names,round:1,wins:[0,0],gold:[CFG.gold.start,CFG.gold.start],up:[blankUp(),blankUp()],rare:[{},{}],offer:[[],[]],stats:[],phase:'draft',loser:null,rw:null,map:null,el:[null,null],picker:0,first:0,P:null,pups:[],obs:[],cores:[],wind:0,turn:0,turnNo:0,shotsLeft:1,powerUsed:false,ready:[false,false]};
+ const S={rs:seed>>>0,uid:0,fi:0,feed:[],names,round:1,wins:[0,0],gold:[CFG.gold.start,CFG.gold.start],up:[blankUp(),blankUp()],rare:[{},{}],offer:[[],[]],stats:[],phase:'draft',loser:null,rw:null,map:null,playedMaps:[],el:[null,null],picker:0,first:0,P:null,pups:[],obs:[],cores:[],wind:0,turn:0,turnNo:0,shotsLeft:1,powerUsed:false,ready:[false,false]};
  S.first=rnd(S)<.5?0:1;S.picker=S.first;S.map=MAPK[Math.floor(rnd(S)*4)];
  feed(S,'Yazı-tura: '+names[S.first]+' elementi önce seçer');return S}
 // nadir öğe sahipliği; element imzaları yalnız o elementle oynarken işler
@@ -1333,7 +1333,9 @@ function initP(S,p){const e=EL[S.el[p]],u=S.up[p];const ammo={};
 function placeCore(S,c){for(let t=0;t<20;t++){const x=Math.round(CORE_BOX.x0+rnd(S)*(CORE_BOX.x1-CORE_BOX.x0)),y=Math.round(CORE_BOX.y0+rnd(S)*(CORE_BOX.y1-CORE_BOX.y0));
   if(S.cores.some(o=>o!==c&&o.on&&Math.hypot(o.x-x,o.y-y)<170))continue;if(S.pups.some(u=>Math.hypot(u.x-x,u.y-y)<90))continue;if(S.obs.some(o=>rectDist(x,y,obsRect(o))<50))continue;
   c.x=x;c.y=y;break}c.on=true;c.rs=0;c.seal=null}
+function availableMaps(S){return MAPK.filter(m=>!S.playedMaps.includes(m))}
 function startRound(S){
+ S.playedMaps.push(S.map);
  S.P=[initP(S,0),initP(S,1)];S.obs=[];S.pups=[];S.cores=[];S.windLock=null;S.calm=null;S.cb=null;S.liveHit=null;if(!S.stats)S.stats=[];S.stats[S.round-1]={dmg:[0,0],shots:[0,0],hits:[0,0],react:[0,0],big:[0,0]};
  if(S.map==='kanyon'){S.obs.push({id:++S.uid,k:'pillar',x:700,h:190,hp:CFG.map.kanyon.pillarHp});S.obs.push({id:++S.uid,k:'pillar',x:905,h:150,hp:CFG.map.kanyon.pillarHp})}
  if(S.tut!==1)for(let i=0;i<2;i++){const c={id:++S.uid,x:800,y:400,on:true,rs:0,seal:null};S.cores.push(c);placeCore(S,c)}
@@ -1427,7 +1429,7 @@ function valid(S,a){
  if(a.t==='up'||a.t==='ready')return S.phase==='shop'&&!S.ready[a.p];
  if(a.p!==actorOf(S))return false;
  if(a.t==='mapchoice')return S.phase==='mapchoice';
- if(a.t==='map')return S.phase==='mappick'&&MAPK.includes(a.map);
+ if(a.t==='map')return S.phase==='mappick'&&availableMaps(S).includes(a.map);
  if(a.t==='el')return S.phase==='draft'&&EL[a.el]&&!S.el.includes(a.el);
  if(S.phase!=='play')return false;
  const P=S.P[a.p];
@@ -1485,7 +1487,7 @@ function apply(S0,a){
  if(a.t==='init')return newSeries(a.seed,a.names);
  const S=clone(S0);const p=a.p;
  if(a.t==='rematch'){const N=newSeries(a.seed,S.names);return N}
- if(a.t==='mapchoice'){if(a.c==='map'){S.phase='mappick'}else{S.map=MAPK[Math.floor(rnd(S)*4)];S.picker=p;S.first=p;S.phase='draft';feed(S,S.names[p]+' elementi önce seçecek. Harita: '+MAPS[S.map].n)}return S}
+ if(a.t==='mapchoice'){if(a.c==='map'){S.phase='mappick'}else{const pool=availableMaps(S);S.map=pool[Math.floor(rnd(S)*pool.length)];S.picker=p;S.first=p;S.phase='draft';feed(S,S.names[p]+' elementi önce seçecek. Harita: '+MAPS[S.map].n)}return S}
  if(a.t==='map'){S.map=a.map;S.picker=1-p;S.first=1-p;S.phase='draft';feed(S,S.names[p]+' haritayı seçti: '+MAPS[a.map].n);return S}
  if(a.t==='el'){S.el[p]=a.el;feed(S,S.names[p]+': '+EL[a.el].n);if(!S.el[1-p])S.picker=1-p;else startRound(S);return S}
  if(a.t==='up'){const u=UPG[a.k];if(u&&S.gold[p]>=u.c&&S.up[p][a.k]<2){S.gold[p]-=u.c;S.up[p][a.k]++}
@@ -3867,7 +3869,7 @@ function screens(){
  const score=`<p class="sub">Skor: ${esc(d.names[0])} ${d.wins[0]} – ${d.wins[1]} ${esc(d.names[1])}</p>`;
  if(ph==='mapchoice'){ov(`<div class="card" style="max-width:640px"><h2>Raund ${d.round}</h2>${score}<p>${who} önceki raundu kaybetti, bir avantaj seçecek.</p>${mine?`<div class="btns"><button class="btn pri" id="cm">Haritayı ben seçeyim</button><button class="btn pri" id="ce">Elementi önce ben seçeyim</button></div><p class="sub" style="margin-top:8px;font-size:13px">Haritayı seçersen rakibin elementi önce seçer. Elementi önce seçersen harita rastgele gelir. Hangisini seçersen seç, raundu kaybeden olarak ilk sen atarsın.</p>`:'<p class="sub">Bekleniyor…</p>'}</div>`);
   if(mine){$('#cm').onclick=()=>send({t:'mapchoice',p:act,c:'map'});$('#ce').onclick=()=>send({t:'mapchoice',p:act,c:'el'})}return}
- if(ph==='mappick'){ov(`<div class="card"><h2>${mine?'Haritayı seç':who+' haritayı seçiyor…'}</h2><div class="grid">${MAPK.map(k=>mapCard(k,mine?`role="button" tabindex="0" data-m="${k}"`:'')).join('')}</div></div>`);
+ if(ph==='mappick'){ov(`<div class="card"><h2>${mine?'Haritayı seç':who+' haritayı seçiyor…'}</h2><div class="grid">${availableMaps(d).map(k=>mapCard(k,mine?`role="button" tabindex="0" data-m="${k}"`:'')).join('')}</div></div>`);
   tipBind($('#ov .grid'));if(mine)document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>send({t:'map',p:act,map:b.dataset.m}));return}
  if(ph==='draft'){const M=MAPS[d.map];
   const mi=(x,nm,ds,badge)=>`<span class="mi" data-n="${esc(nm)}" data-d="${esc(ds)}">${pic(x)}${badge?`<i>${badge}</i>`:''}</span>`;
@@ -4017,7 +4019,7 @@ function botAimAnim(A,done){const from=oppAim?{ang:oppAim[0],pow:oppAim[1]}:{ang
 function botAct(){if(!S||!NET.bot)return;const d=S,ph=d.phase;
  if(ph==='draft'){send({t:'el',p:1,el:pickR(ELS.filter(e=>!d.el.includes(e)))});return}
  if(ph==='mapchoice'){send({t:'mapchoice',p:1,c:Math.random()<.5?'map':'el'});return}
- if(ph==='mappick'){send({t:'map',p:1,map:pickR(MAPK)});return}
+ if(ph==='mappick'){send({t:'map',p:1,map:pickR(availableMaps(d))});return}
  if(ph==='shop'){const ks=Object.keys(UPG).filter(k=>d.gold[1]>=UPG[k].c&&d.up[1][k]<2).concat((d.offer?d.offer[1]:[]).filter(k=>!d.rare[1][k]&&d.gold[1]>=RARE[k].c));if(ks.length&&Math.random()<.85){send({t:'up',p:1,k:pickR(ks)});return}send({t:'ready',p:1});return}
  if(ph!=='play'||d.turn!==1)return;
  const key=d.round+'.'+d.turnNo;

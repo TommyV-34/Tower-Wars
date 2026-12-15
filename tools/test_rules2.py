@@ -31,6 +31,35 @@ JS = r"""
   T=cp(S);T.rare[p].hunter=1;let g0=T.gold[p];T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,zone:'core',d:20}]});chk(T.gold[p]-g0===17,'altın avcısı');
   T=cp(S);T.rare[o].last=1;T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,zone:'core',d:999}]});chk(T.P[o].castle===1&&T.phase==='play','son nefes');
   T=cp(S);T.phase='shop';T.ready=[false,false];T.offer=[['chance'],[]];T.gold[0]=500;T=K.apply(T,{t:'up',p:0,k:'chance'});chk(Object.keys(T.rare[0]).length===2,'şans sandığı');
+  // Üç raunt, her iki avantaj ve rövanş. İkinci raundu ilk kaybeden kazanır.
+  for(let seed=1;seed<=24;seed++)for(let mode=0;mode<4;mode++){
+   let V=K.newSeries(seed,['A','B']),seen=[];
+   const action=a=>{chk(K.valid(V,a),'harita serisi '+a.t);V=K.apply(V,a)};
+   for(let n=1;n<=3;n++){
+    if(n>1){
+     const p=V.loser,manual=mode&(1<<(n-2));
+     action({t:'mapchoice',p,c:manual?'map':'el'});
+     if(manual){
+      for(const map of seen){
+       const a={t:'map',p,map};
+       chk(!K.valid(V,a)&&K.apply(V,a)===V,'tekrar harita reddi');
+      }
+      const pool=Object.keys(K.MAPS).filter(map=>K.valid(V,{t:'map',p,map}));
+      chk(pool.length===5-n,'harita sayısı');
+      action({t:'map',p,map:pool[seed%pool.length]})
+     }
+    }
+    chk(!seen.includes(V.map),'harita tekrarlandı');
+    seen.push(V.map);
+    for(const el of ['fire','water'])action({t:'el',p:V.picker,el});
+    chk(JSON.stringify(seen)===JSON.stringify(V.playedMaps),'harita geçmişi');
+    action({t:'shot',p:V.turn,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:1-V.turn,zone:'core',d:999}]});
+    if(n<3)for(const p of [0,1])action({t:'ready',p})
+   }
+   chk(V.phase==='over','üçüncü raunt sonu');
+   action({t:'rematch',seed});
+   chk(!V.playedMaps.length&&V.map===seen[0],'rövanşta harita havuzu')
+  }
   for(const lv of [1,2,3]){let U=K.newSeries(9,['A','B']);U.tut=lv;U.first=1;U.picker=0;U=K.apply(U,{t:'el',p:0,el:'fire'});U=K.apply(U,{t:'el',p:1,el:'earth'});
    chk(U.P[0].castle===K.CFG.tut.hp[lv-1],'öğretici can '+lv);chk((U.cores.length>0)===(lv>1),'öğretici çekirdek '+lv);
    chk(K.valid(U,{t:'power',p:0,id:'curtain'})===(lv>1),'öğretici güç '+lv);chk(!K.valid(U,{t:'buy',p:0,item:'fix'}),'öğretici tezgâh '+lv);

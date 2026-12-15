@@ -27,7 +27,7 @@ async def main():
         await B.wait_for_timeout(1500)
         pages = {0: A, 1: B}
         async def st(pg):
-            return await pg.evaluate("__kd.S&&({ph:__kd.S.phase,turn:__kd.S.turn,picker:__kd.S.picker,loser:__kd.S.loser,el:__kd.S.el,hp:__kd.S.P&&__kd.S.P.map(x=>x.castle),round:__kd.S.round,wins:__kd.S.wins,seq:__kd.NET.log.length,ready:__kd.S.ready})")
+            return await pg.evaluate("__kd.S&&({ph:__kd.S.phase,turn:__kd.S.turn,picker:__kd.S.picker,loser:__kd.S.loser,el:__kd.S.el,hp:__kd.S.P&&__kd.S.P.map(x=>x.castle),round:__kd.S.round,played:__kd.S.playedMaps,wins:__kd.S.wins,seq:__kd.NET.log.length,ready:__kd.S.ready})")
         print("A", await st(A)); print("B", await st(B))
         await B.screenshot(path="r1_draft_B.png")
         turns = 0
@@ -49,8 +49,11 @@ async def main():
                 await pg.wait_for_timeout(700); continue
             if ph == "mappick":
                 pg = pages[s["loser"]]
-                try: await pg.click('[data-m="kanyon"]', timeout=3000)
-                except Exception as e: print("mp fail", e)
+                cards = pg.locator('[data-m]')
+                await cards.first.wait_for(timeout=5000)
+                maps = await cards.evaluate_all('els=>els.map(e=>e.dataset.m)')
+                assert len(maps) == 5-s['round'] and not set(maps).intersection(s['played']), maps
+                await cards.first.click(timeout=3000)
                 await pg.wait_for_timeout(700); continue
             if ph == "shop":
                 await A.wait_for_timeout(2200)
@@ -64,6 +67,7 @@ async def main():
                         await pg.wait_for_timeout(800)
                 continue
             if ph == "play":
+                assert len(set(s["played"])) == len(s["played"]) == s["round"], s
                 pg = pages[s["turn"]]
                 busy = await pg.evaluate("!!(__kd.flying||__kd.animQ.length||__kd.NET.pend.size)")
                 obusy = await pages[1 - s["turn"]].evaluate("!!(__kd.animQ.length)")
