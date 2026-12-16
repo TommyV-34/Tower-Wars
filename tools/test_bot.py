@@ -6,9 +6,8 @@ async def main():
         b=await launch(p,["--no-sandbox"])
         pg=await b.new_page(viewport={"width":844,"height":390},device_scale_factor=2)
         errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("console",lambda m:m.type=="error" and '404' not in m.text and 'WebSocket' not in m.text and 'ERR_' not in m.text and errs.append(m.text))  # ağ hataları oyun hatası sayılmaz
-        await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
-        await pg.click("#bot");await pg.wait_for_timeout(300)
-        if await pg.query_selector("#tskip"): await pg.click("#tskip");await pg.wait_for_timeout(300)  # first-visit tutorial offer
+        await pg.add_init_script("localStorage['kd-name']='Faik'"); await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
+        await pg.click("#bot"); await pg.click("#classicMode");await pg.wait_for_timeout(300)
         await pg.screenshot(path="b_menu.png")
         await pg.click('[data-lv="zor"]');await pg.wait_for_timeout(500)
         box=await pg.eval_on_selector("#cv","e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")

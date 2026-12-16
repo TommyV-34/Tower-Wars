@@ -53,30 +53,32 @@ def enter_arena(page):
 
 
 def local_match(page, url):
+    page.add_init_script("localStorage['kd-name']='Faik'")
     page.goto(url)
     map_checks(page)
-    assert page.get_attribute("#classicMode", "aria-pressed") == "true"
+    page.tap("#bot")
     page.tap("#quickMode")
-    assert page.inner_text("#menuMap") == "Rastgele"
-    page.tap("#menuMap")
-    page.tap("[data-format=buz]")
-    page.tap("#bot")
-    assert "Donmuş Geçit" in page.inner_text("#format")
+    assert page.input_value("#menuMap") == "random"
+    page.select_option("#menuMap", "buz")
+    assert page.input_value("#menuMap") == "buz"
     page.tap("#back")
-    assert page.inner_text("#menuMap") == "Donmuş Geçit"
-    page.tap("#bot")
+    page.tap("#quickMode")
+    assert page.input_value("#menuMap") == "random"
+    page.select_option("#menuMap", "buz")
     page.tap("[data-lv=kolay]")
     assert page.evaluate("__kd.S.map==='buz' && __kd.S.quickMap==='buz' && !!__kd.NET.bot")
     page.reload()
-    page.tap("#quickMode")
+    page.tap("#bot")
     page.tap("#classicMode")
     assert not page.is_visible("#menuMap")
+    page.tap("#back")
+    page.tap("#back")
     page.tap("#friend")
-    page.fill("#nm", "Faik")
-    page.tap("#format")
-    assert page.get_attribute('[data-format=""]', "aria-pressed") == "true"
-    page.tap("[data-format=kul]")
     page.tap("#hot")
+    assert page.get_attribute('[data-format=""]', "aria-pressed") == "true"
+    page.tap("[data-format=random]")
+    page.select_option("#menuMap", "kul")
+    page.tap("#startHot")
     assert page.evaluate("__kd.S.map==='kul' && __kd.S.quickMap==='kul'")
     for el in ("fire", "water"):
         page.tap(f"[data-e={el}]")
@@ -108,8 +110,8 @@ def local_match(page, url):
     assert page.evaluate("__kd.S.map==='kul' && __kd.S.phase==='draft'")
     page.reload()
     page.tap("#profile")
-    page.tap("[data-class='1']")
     page.tap("nav [data-tab='2']")
+    page.tap("[data-class='1']")
     page.tap("[data-rival]")
     assert page.locator(".contest>div").count() == 7
     assert page.locator(".outcomes i").count() == 1
@@ -120,17 +122,40 @@ def local_match(page, url):
 
 def online(pages, url):
     host, guest = pages
+    host.add_init_script("localStorage['kd-name']='Faik'")
     host.goto(url)
     host.tap("#friend")
-    host.fill("#nm", "Faik")
-    host.tap("#format")
-    host.tap("[data-format=random]")
     host.tap("#host")
     guest.goto(url + "#" + host.inner_text(".code"))
-    guest.fill("#nm", "Berra")
-    guest.tap("#go")
+    guest.fill("#jname", "Berra")
+    guest.tap("[data-crest=water]")
+    guest.tap(".jcta")
+    guest.wait_for_selector("#ready36:enabled")
+    assert not guest.is_visible("#menuMap")
+    guest.tap("#ready36")
+    host.wait_for_selector(".lit")
+    assert not host.evaluate("__kd.S")
+    host.tap("[data-format=random]")
+    host.select_option("#menuMap", "buz")
+    guest.wait_for_selector("#chosenMode:has-text('Donmuş Geçit')")
+    assert guest.get_attribute("#ready36","aria-pressed") == "false"
+    guest.tap("#ready36")
+    host.wait_for_selector(".lit")
+    host.reload()
+    host.tap("#rgo")
+    host.wait_for_selector("#ready36:enabled")
+    guest.wait_for_selector("#ready36[aria-pressed=false]:enabled")
+    assert not host.evaluate("__kd.S") and not guest.evaluate("__kd.S")
+    assert host.input_value("#menuMap") == "buz"
+    host.select_option("#menuMap", "random")
+    guest.wait_for_selector("#chosenMode:has-text('Rastgele')")
+    host.tap("#ready36")
+    guest.wait_for_selector(".lit")
+    assert not guest.evaluate("__kd.S")
+    guest.tap("#ready36")
     for page in pages:
         page.wait_for_function("__kd.S?.phase==='draft'")
+        assert page.evaluate("__kd.NET.log.filter(a=>a.t==='init').length===1")
         page.tap("#rivalIntro")
 
     def action(who, kind, **attrs):
@@ -165,6 +190,8 @@ def online(pages, url):
                out=[dict(k="hit", s=1-winner, zone="core", d=400)])
         for i, page in enumerate(pages):
             page.tap("#triumph")
+            if i == 1 and winner == 0:
+                page.wait_for_selector("#suggestLesson")
             page.tap("#report")
             assert page.locator(".jround").count() == 2
             page.tap("#jback")

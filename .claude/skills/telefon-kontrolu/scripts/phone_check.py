@@ -102,11 +102,9 @@ def free_port():
 
 async def fps_iphone11(b, url):
     ctx = await b.new_context(viewport={"width": 896, "height": 414}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA)
-    pg = await ctx.new_page(); await pg.goto(url); await pg.wait_for_timeout(1000)
+    pg = await ctx.new_page(); await pg.add_init_script("localStorage['kd-name']='Faik'"); await pg.goto(url); await pg.wait_for_timeout(1000)
     try:
-        if await pg.locator("#fskip").count(): await pg.click("#fskip")
-        await pg.click("#bot")
-        if await pg.locator("#tskip").count(): await pg.click("#tskip")
+        await pg.click("#bot"); await pg.click("#classicMode")
         await pg.click('[data-lv="kolay"]'); await pg.wait_for_timeout(500)
         await pg.evaluate("()=>{const k=__kd;let S=k.S;for(let i=0;i<3&&S.phase==='draft';i++){const e=Object.keys(k.EL).find(x=>!S.el.includes(x));S=k.apply(S,{t:'el',p:S.picker,el:e})}k.S=S;k.ui()}")
         await pg.wait_for_timeout(800)
@@ -135,7 +133,7 @@ async def run_device(pw, key, dev, url, out, chrome, report):
         m = await pg.evaluate(MEASURE_JS)
         rep["ekranlar"][name] = {"goruntu": path, "kucuk_yazi": m["small"][:25], "kucuk_dokunma": m["taps"][:25]}
 
-    await pg.goto(url); await pg.wait_for_timeout(1500)
+    await pg.add_init_script("localStorage['kd-name']='Faik'"); await pg.goto(url); await pg.wait_for_timeout(1500)
     await snap("1_menu")
     portrait = dev["w"] < dev["h"]
     covered = await pg.evaluate("""() => { const b = document.querySelector('#bot'); if (!b) return true;
@@ -146,13 +144,12 @@ async def run_device(pw, key, dev, url, out, chrome, report):
         rep["not"] = "Dik ekranda menü kapalı (yan çevir ekranı). UI_UX_PLAN madde 11 bitene kadar beklenen durum."
         report[key] = rep; await b.close(); return
     try:
-        if await pg.locator("#nm").count():
-            await pg.fill("#nm", "Test")
-        await pg.locator("#bot").click(timeout=4000); await pg.wait_for_timeout(500)
-        if await pg.locator("#tskip").count():
-            # ilk açılışta öğretici önerisi çıkar; ölçüp atla
-            await snap("2a_ogretici_onerisi")
-            await pg.locator("#tskip").click(timeout=4000); await pg.wait_for_timeout(400)
+        await pg.locator("#bot").click(timeout=4000)
+        await pg.wait_for_selector("#classicMode")
+        await pg.wait_for_timeout(500)
+        await snap("1b_modlar")
+        await pg.click("#classicMode")
+        await pg.wait_for_timeout(500)
         await snap("2_bot_secimi")
         await pg.locator('[data-lv="kolay"]').click(timeout=4000); await pg.wait_for_timeout(1200)
         if portrait:

@@ -15,15 +15,17 @@ async def main():
         for n, pg in (("A", A), ("B", B)):
             pg.on("pageerror", lambda e, n=n: errs.append(n + " PAGEERR " + str(e)))
             pg.on("console", lambda m, n=n: errs.append(n + " " + m.text) if m.type == "error" else None)
-            await pg.goto(URL)
+            if pg is A:
+                await pg.add_init_script("localStorage['kd-name']='Faik'")
+                await pg.goto(URL)
         await A.wait_for_timeout(600)
-        await A.click("#friend"); await A.wait_for_timeout(200); await A.fill("#nm", "Faik"); await A.click("#host")
+        await A.click("#friend"); await A.wait_for_timeout(200); await A.click("#host")
         await A.wait_for_timeout(300)
         code = await A.inner_text(".code")
         await A.screenshot(path="r0_waitA.png")
         await A.screenshot(path="r0_wait.png")
-        await B.goto(URL+"#"+code); await B.wait_for_timeout(800); await B.screenshot(path="r0_invite.png")
-        await B.fill("#nm", "Berra"); await B.click("#go")
+        await B.add_init_script("localStorage['kd-name']='Berra'"); await B.goto(URL+"#"+code); await B.wait_for_timeout(800); await B.screenshot(path="r0_invite.png")
+        await B.click("#go"); await A.click("#ready36"); await B.click("#ready36")
         await B.wait_for_timeout(1500)
         pages = {0: A, 1: B}
         async def st(pg):

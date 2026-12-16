@@ -2,9 +2,89 @@
 
 **16 Aralık 2026** · [Canlı oyun](https://tommyv-34.github.io/Tower-Wars/game.html?v=7b80ba9) · [Sprint 3.5 menü güncellemesi](https://github.com/TommyV-34/Tower-Wars/commit/7b80ba9)
 
-**Şu an** Sprint 3.5 GitHub Pages’te yayında. Gerçek iPhone’da ses, akıcılık ve iki cihazlı maç deneyimi için geri bildirim bekleniyor. Arkadaş turnuvası mobil uygulama ve hesap sistemi hazır olana kadar ertelendi.
+**Şu an** Sprint 3.6 yerelde tamamlandı. Yayın doğrulanana kadar canlı sürüm Sprint 3.5. Gerçek iPhone’da ses, akıcılık ve iki cihazlı maç deneyimi için geri bildirim bekleniyor. Arkadaş turnuvası mobil uygulama ve hesap sistemi hazır olana kadar ertelendi.
 
 **Canlı menü** Klasik ve Hızlı Düello ana menüde yan yana. Hızlı Düello seçilince harita seçimi açılıyor. Başlık ve kartlar küçültüldü.
+
+## Sprint 3.6 · Menü ve oyuncu deneyimi
+
+**Durum** Yerel sürüm hazır. İlk giriş, menüler, profil ve lobi uygulandı. Oda ayarları değişince hazır onayları sıfırlanıyor. İki cihazda da çevrim içi sürüm 12 olmalı. Maç kuralları, fizik ve ekonomi korunuyor.
+
+**Açık işler** GitHub Pages doğrulaması ve fiziksel iPhone’da Safari, ana ekran, sessiz mod ve iki cihazlı internet bağlantısı kontrolü. Dereceli, otomatik çevrim içi eşleştirme, Antrenman Sahası, Element Kitabı, kozmetik seçimi, ustalık ve karakter gelişimi kilitli. Sprint 4 kapsamı aşağıda.
+
+### Uygulanan tasarım kararları
+
+**Davetsiz ilk açılış** Girişten sonra yalnızca mevcut “İlk Düello” bölümü başlayacak. Yeni oyuncu bölümü tamamladığında veya “Atla”ya dokunduğunda ad ve arma seçimi açılacak. “Saha ve güçler” ile “Savaş” otomatik başlamayacak. Üç bölüm de Akademi’de kalacak.
+
+**Davetle ilk açılış** Yeni oyuncu geçerli bir davet bağlantısından geldiğinde önce adını ve armasını seçecek. Oda kodu korunacak ve profil oluşturulunca oyuncu doğrudan davet edildiği lobiye geçecek. İlk maçtan sonra “İlk Düello” önerilecek. Oyuncu isterse öğreticiyi daha sonra Akademi’den başlatabilecek.
+
+**Oyuncu kimliği** Yeni oyuncular ana menüye ilk girişten önce ad ve arma seçecek. İkisi de cihazdaki yerel profilde saklanacak. Profili olan oyuncuya arkadaş maçları dahil sonraki maçlarda yeniden isim sorulmayacak.
+
+**Mevcut oyuncular** Güncellemeden sonra doğrudan ana menüye girecekler. İlk Düello ve profil oluşturma ekranları otomatik açılmayacak. Profil → Düzenle üzerinden aynı sinematik sancak ekranına istedikleri zaman erişebilecekler. Mevcut ad, arma, istatistikler, maç geçmişi ve kazanımlar korunacak.
+
+**Profil oluşturma · “Adını tarihe yaz”** Ekranın ortasında büyük, dalgalanan bir sancak olacak. Oyuncunun yazdığı ad sancağa işlenecek. Arma seçildikçe sancağın rengi ve element simgesi değişecek. Oyuncu profili onayladığında kısa bir mühür animasyonu oynayacak. Bu adımda ayrıca renk ve çerçeve seçilmeyecek.
+
+**Armalar** Yeni oyuncu Ateş, Su, Toprak ve Hava armalarından birini seçecek. İleride başarımlar, element ustalığı ve lig ödülleriyle özel armalar açılacak. Armalar yalnızca kozmetik olacak. Oyuncu hangi armayı seçerse seçsin maçta tüm elementleri seçme hakkını koruyacak.
+
+**C seçeneği · Prototip** Kül Vadisi’ndeki tek atışlık mini öğretici oyuna eklenmeyecek. Önizleme ve sesli kayıt yerelde `tasarim/ekranlar/ilk-atis/` altında korunuyor.
+
+Ana ekranda OYNA, Arkadaşınla Oyna ve Akademi bulunacak. Yatayda seçenekler solda, kale manzarası sağda kalacak. Profil ve Ayarlar üst köşelerde olacak. Etkin oda varsa Dön gösterilecek.
+
+**Ana menü atmosferi · Şimdilik B** Mevcut kale ve ay manzarası korunacak. Bulutlar ve sis yavaşça hareket edecek, sancaklar dalgalanacak, közler uçuşacak ve kale ışıkları titreşecek. Ara sıra uzakta şimşek çakacak ve gökyüzünden kuş sürüleri geçecek. Atmosfer şimdilik tüm armalar için aynı olacak. Oyunun genel görsel yenilemesinin kapsamı ayrıca konuşulacak.
+
+- **OYNA** ekranında Dereceli, Klasik ve Hızlı Düello yan yana, eşit boyutlu üç kartta gösterilecek. Her kartın kendine özgü bir illüstrasyonu olacak. Üç mod da kaydırmadan görülebilecek. Ligler, sıralama ve sezon ödülleri Dereceli altında toplanacak.
+- **Klasik ve Hızlı Düello** için çevrim içi rakip bulma ve bot zorlukları aynı ekranda olacak. OYNA → Klasik → Kolay ile element seçimine geçilecek. Hızlı Düello’da aynı ekrandan harita seçilebilecek. Varsayılan harita rastgele olacak.
+- **Arkadaşınla Oyna** tek ekran olacak. Üstte “Yeni Oda Kur”, ortada altı karakterli oda kodu alanı ve “Katıl”, altta “Aynı Cihazda Oyna” bulunacak. Kod girmek için ayrı ekran açılmayacak. Oda kuran ya da aynı cihazda oynayan kişi maç türünü seçecek. Koda katılan oyuncuya maç türü veya harita sorulmayacak.
+- **Akademi** altında Öğretici, Antrenman Sahası, Element Kitabı ve Nasıl Oynanır yer alacak.
+- **Profil** oyuncu kimliği, istatistikler, maç geçmişi, Ezeli Rakipler, başarımlar, karakter gelişimi ve kozmetikleri içerecek.
+- **Ayarlar** ses ve müzik, grafik, erişilebilirlik ve tam ekran seçeneklerini içerecek.
+
+Henüz etkin olmayan seçenekler kilitli görünecek. Dokununca “Çok yakında!” mesajı gösterilecek, alt menü açılmayacak.
+
+### OYNA kartları · Animasyonlu manzaralar
+
+- **Dereceli** kartında kraliyet kalesinin altın sancakları dalgalanacak.
+- **Klasik** kartında karşılıklı iki kalenin üzerinde bulutlar süzülecek, savaş alanından közler yükselecek.
+- **Hızlı Düello** kartında fırtınalı gökyüzünde çarpışan elementleri şimşekler aydınlatacak.
+
+Etkin bir karta dokunulduğunda kısa bir sinematik geçişle seçilen modun ekranı açılacak.
+
+### Akademi · Kütüphane ve ders ilerlemesi
+
+Mum ışıkları, havada süzülen tozlar ve büyülü kitaplarla hareketli bir Orta Çağ kütüphanesi kurulacak. Seçenekler resimli kitaplar veya parşömenlerle sunulacak.
+
+- Oyuncu, öğreticide tamamladığı bölümleri Akademi ekranında görecek. Tamamlanan dersler altın mühürle işaretlenecek. Sıradaki ders hafifçe parlayacak.
+- Antrenman Sahası ve Element Kitabı ayrı bölümlerde yer alacak. Sprint 4’te açılana kadar ikisi de kilitli görünecek. Nasıl Oynanır erişilebilir kalacak.
+
+### Menü geçişleri ve sesler
+
+Ana bölümlere giriş 300–450 ms, alt menü geçişleri 150–200 ms sürecek. Geri dönüşler kısa tutulacak. Ahşap, deri, parşömen ve hafif metal sesleri düşük seviyede kullanılacak. Düşük grafik modunda animasyonlar sadeleşecek.
+
+**Geçiş** Önce eski menünün yazıları ve düğmeleri tamamen silikleşip kaybolacak. Yalnızca arka planın göründüğü anda yeni menü belirmeye başlayacak. Ortada bekleme olmayacak. Arka plan değişiyorsa iki sahne geçiş süresince yumuşakça birbirine karışacak.
+
+### Ayarlar · Ana menü ve savaş
+
+Ana menüde ayarlar Ses, Grafik, Erişilebilirlik ve Genel başlıklarına ayrılacak. Müzik ve efekt seviyeleri ayrı ayarlanabilecek. Grafik kalitesi, hareket azaltma, yazı boyutu ve tam ekran seçenekleri korunacak.
+
+Savaşta ☰ düğmesi hızlı ayarları açacak. Panelde Devam et, müzik ve efekt kaydırıcıları, Tam ekran, Tüm ayarlar, Nasıl oynanır? ve Maçtan ayrıl bulunacak. Bota karşı ve aynı cihazda maç duraklayacak. Çevrim içi maçta süre işlemeye devam edecek.
+
+### Profil · Taht odası
+
+Meşalelerle aydınlanan taht odasının merkezinde oyuncunun sancağı, adı ve unvanı olacak. Profil dört sekmeye ayrılacak.
+
+- **Kimliğim** — Sancak, ad, arma, unvan ve kozmetikler. Düzenle düğmesi sinematik sancak ekranını açacak.
+- **Kariyerim** — İstatistikler ve maç geçmişi.
+- **Rekabet** — Ezeli Rakipler ve oyuncu karşılaştırmaları.
+- **Başarılarım** — Başarımlar, element ustalığı ve karakter gelişimi.
+
+### Arkadaşınla Oyna · Çevrim içi lobi
+
+- “Yeni Oda Kur” ile lobi açılacak. Solda oyuncunun sancağı, adı ve unvanı, sağda rakibin bilgileri yer alacak. Rakip henüz katılmadıysa sağ taraf boş kalacak.
+- Ortada altı karakterli oda kodu ve kopyalama düğmesi olacak.
+- Oda sahibi alttan Klasik veya Hızlı Düello’yu seçebilecek. Harita seçimi yalnızca Hızlı Düello’da açılacak. İki oyuncu da güncel ayarları görecek.
+- İki oyuncu da “Hazırım” dediğinde maç başlayacak. Rakibin odaya katılması tek başına maçı başlatmayacak.
+
+**Uygulama ve test** Çevrim içi maç başlangıcı yeni lobiye uyarlanacak. İki cihazın aynı ayarları ve hazır durumlarını gördüğü, bağlantı yenilendiğinde maçın erken veya iki kez başlamadığı kontrol edilecek.
 
 ## Sprint 3.5 · Önceki sprintlerden kalanlar
 
@@ -68,11 +148,15 @@
 
 | Sprint | Planlanan kapsam |
 |---|---|
-| 4 · Ustalık ve ilerleme | Harita, element ve rüzgâr seçilebilen Antrenman Sahası, önceki atışın rotası ve yeniden deneme, Günün Atışı, hareketli Element Kitabı, element ustalık seviyeleri. Mevcut unvan ve armaları kozmetik ödüllerle genişlet. |
+| 4 · Ustalık ve ilerleme | Harita, element ve rüzgâr seçilebilen Antrenman Sahası, önceki atışın rotası ve yeniden deneme, hareketli Element Kitabı, element ustalık seviyeleri. Mevcut unvan ve armaları kozmetik ödüllerle genişlet. |
 | 5 · Sefer | Dünya haritası, dört element krallığı, hikâye ve karakterler, özgün bölümler, özel rakipler, bölüm sonu düelloları ve kalıcı ilerleme. |
 | 6 · Mobil uygulama önerisi | iOS ve Android için Capacitor hazırlığı, dokunsal geri bildirim, çevrim dışı yerel oyun, bağlantı ve cihaz performansı. Sıralaması henüz kesinleşmedi. |
 
 Hesap sistemi, cihazlar arası oyuncu kimliği ve bulut kayıtları ayrıca görüşülecek. Mevcut savaş dengesi, fizik, ekonomi ve klasik seri kuralları korunacak. Kozmetik ödüller savaş avantajı vermeyecek.
+
+### Gelecek fikirleri
+
+**Günün Atışı** Herkesin aynı harita, element, rüzgâr ve mermiyle tek atışta en iyi sonucu aradığı günlük beceri mücadelesi. Sprint 4’ten çıkarıldı. Yeni bir tarih belirlenmedi.
 
 ### Mobil sürüm · Ligler ve kalıcı ilerleme
 
@@ -98,6 +182,46 @@ Hesap sistemi, cihazlar arası oyuncu kimliği ve bulut kayıtları ayrıca gör
 | Sprint 3.5 · `1540e9c` | Ezeli Rakipler, karşılıklı rövanş, Hızlı Düello, dönüm noktası tekrarı, element finalleri ve dinamik savaş alanı. |
 
 ## Güncelleme kaydı
+
+- **16 Aralık 2026** — Sprint 3.6 yerel sürümü tamamlandı. `python tools/tum_testler.py` 8/8 geçti. Dört telefon düzeninde küçük yazı ve dokunma hedefi bulgusu yok. Dört kat işlemci yavaşlatmalı patlama testinde düşük grafikte ortalama 56 FPS, en düşük 52 FPS ölçüldü. Chromium ve WebKit’te öğreticiyi bitirme ve atlama, profil, Akademi, davet, elle kod girişi, harita değişikliği, lobiye dönüş, çift onay, maç raporu ve rövanş denendi. İki istemci yerel MQTT sunucularında çalıştı. Ek görsel ve nişan kontrolü geçti. Web Audio kontrolü Chromium’da yapıldı. WebKit emülatöründe ses desteği yoktu. Gerçek cihaz ve canlı yayın kontrolleri bekliyor.
+
+- **16 Aralık 2026** — Davetle ilk giriş akışı onaylandı. Sprint 3.6 planlaması tamamlandı. Yalnızca belgeler güncellendi. Oyun testleri çalıştırılmadı, canlı sürüm değişmedi.
+
+- **16 Aralık 2026** — Hızlı sinematik menü geçişleri seçildi. Arayüz öğelerinin sırayla kaybolup belirmesi öneri olarak kaydedildi. Davetle ilk giriş akışı açık. Yalnızca plan değişti, oyun testi çalıştırılmadı.
+
+- **16 Aralık 2026** — Ana menüde kategorili ayarlar ve savaşta hızlı ayarlar onaylandı. Sırada menü geçişleri var. Yalnızca plan değiştiği için oyun testleri çalıştırılmadı. Canlı sürüm değişmedi.
+
+- **16 Aralık 2026** — Profil için dört sekmeli taht odası onaylandı. Sırada ayarlar ekranı var. Yalnızca plan değiştiği için oyun testleri çalıştırılmadı. Canlı sürüm değişmedi.
+
+- **16 Aralık 2026** — Akademi için hareketli kütüphane, tamamlanan derslerde altın mühür ve sıradaki dersin vurgulanması onaylandı. Sırada profil ekranı var. Canlı sürüm değişmedi.
+
+- **16 Aralık 2026** — Arkadaş maçları için iki sancaklı lobi, oda sahibinin ayarları yönetmesi ve iki oyuncunun da hazır olması onaylandı. Yalnızca plan güncellendi.
+
+- **16 Aralık 2026** — Ana menü atmosferi için geçici olarak B seçildi. Genel görsel yenilemenin yönü henüz belirlenmedi. Canlı sürüm değişmedi.
+
+- **16 Aralık 2026** — Mevcut oyuncular için doğrudan ana menüye giriş ve Profil → Düzenle üzerinden sancak ekranına erişim onaylandı. Yalnızca plan güncellendi.
+
+- **16 Aralık 2026** — Profil oluşturma ekranı için hareketli sancak ve mühür animasyonu seçildi. Yalnızca tasarım kararı kaydedildi.
+
+- **16 Aralık 2026** — Başlangıçta dört element arması, ilerledikçe açılacak özel armalar onaylandı. Yalnızca plan güncellendi.
+
+- **16 Aralık 2026** — “Atla” yalnızca öğreticiyi geçecek. Tüm yeni oyuncular ana menüye girmeden önce ad ve arma seçecek. Canlı sürüm değişmedi.
+
+- **16 Aralık 2026** — İlk Düello sonrasında ad ve arma seçimiyle yerel profil oluşturulması onaylandı. Yalnızca plan güncellendi. Canlı sürüm değişmedi.
+
+- **16 Aralık 2026** — Arkadaşınla Oyna için tek ekrandan oda kurma, kodla katılma ve aynı cihazda oynama kararı alındı. Canlı sürüm değişmedi.
+
+- **16 Aralık 2026** — OYNA kartları için hareketli manzaralar ve kısa sinematik geçişler seçildi. Henüz uygulanmadı.
+
+- **16 Aralık 2026** — OYNA ekranında yan yana üç eşit kart seçildi. Yalnızca tasarım kararı kaydedildi. Canlı sürüm değişmedi.
+
+- **16 Aralık 2026** — İlk açılışta mevcut “İlk Düello” bölümünün tek başına oynanması seçildi. Yalnızca plan güncellendi. Canlı sürüm değişmedi.
+
+- **16 Aralık 2026** — İlk Atış önizlemesinde Chromium ve WebKit ile atlama, tekrar oynama, ıskalama, isabet ve menüye dönüş doğrulandı. Üç yatay telefon boyutunda yazı ve düğme kontrolleri, dikeyde döndürme uyarısı geçti. Gerçek cihaz kullanılmadı. C seçeneği henüz onaylanmadı.
+
+- **16 Aralık 2026** — İlk açılış için atlanabilir sinematik giriş ve doğrudan öğretici akışı seçildi. Yalnızca plan güncellendi. Canlı oyun değişmedi.
+
+- **16 Aralık 2026** — OYNA merkezli menü ve rakip seçimiyle bot zorluğunu birleştiren ekran onaylandı. Günün Atışı ertelendi. Yalnızca plan güncellendi. Oyun ve canlı sürüm değişmedi.
 
 - **16 Aralık 2026** — Menü güncellemesi `7b80ba9` GitHub Pages’te doğrulandı. Canlı dosya yerel sürümle eşleşti. WebKit ve Chromium’da 844×390 telefon emülasyonunda ana menüden Hızlı Düello seçilip Kül Vadisi’nde aynı cihazda maça girildi.
 - **16 Aralık 2026** — Ana menüde maç türü ve harita seçimi eklendi. Bot ve arkadaş ekranlarından seçim değiştirilebiliyor. Chromium ve WebKit’te Sprint 3.5 testleri ve dört telefon boyutunda yerleşim kontrolleri geçti. İşlemcinin dört kat yavaşlatıldığı savaş testinde 29 FPS, tek başına tekrarda 41 FPS ölçüldü (hedef 45). İki sabit tohumla karşılaştırmada önceki sürüm 34 ve 55, yeni menülü sürüm 45 ve 56 FPS verdi. Gerçek cihaz ölçümü yok. Oyun kuralları ve çevrim içi sürüm değişmedi.

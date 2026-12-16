@@ -23,11 +23,8 @@ async def main():
         # ---- 1) bota karşı: gizle / göster ----
         ctx = await b.new_context(viewport={"width": 844, "height": 390})
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append("solo " + str(e)))
-        await pg.goto(URL); await pg.wait_for_timeout(700)
-        if await pg.locator("#nm").count(): await pg.fill("#nm", "Faik")
-        if await pg.locator("#fskip").count(): await pg.click("#fskip")
-        await pg.click("#bot")
-        if await pg.locator("#tskip").count(): await pg.click("#tskip")
+        await pg.add_init_script("localStorage['kd-name']='Faik'"); await pg.goto(URL); await pg.wait_for_timeout(700)
+        await pg.click("#bot"); await pg.click("#classicMode")
         await pg.click('[data-lv="kolay"]'); await pg.wait_for_timeout(500)
         await pg.evaluate("()=>{const k=__kd;let S=k.S;S=k.apply(S,{t:'el',p:S.picker,el:'fire'});S=k.apply(S,{t:'el',p:S.picker,el:'water'});k.S=S;k.ui()}")
         await pg.wait_for_timeout(600); await pg.evaluate(HIDE); await pg.wait_for_timeout(300)
@@ -46,10 +43,10 @@ async def main():
         cB = await b.new_context(viewport={"width": 844, "height": 390}); await cB.add_init_script(INIT)
         A = await cA.new_page(); B = await cB.new_page()
         for n, q in (("A", A), ("B", B)): q.on("pageerror", lambda e, n=n: errs.append(n + " " + str(e)))
-        await A.goto(URL); await A.wait_for_timeout(800); await A.click("#friend"); await A.wait_for_timeout(200); await A.fill("#nm", "Faik"); await A.click("#host"); await A.wait_for_timeout(1200)
+        await A.add_init_script("localStorage['kd-name']='Faik'"); await A.goto(URL); await A.wait_for_timeout(800); await A.click("#friend"); await A.wait_for_timeout(200); await A.click("#host"); await A.wait_for_timeout(1200)
         code = await A.inner_text(".code"); print("oda kodu", code)
         ok = ok and len(code) == 6 and "-" not in code
-        await B.goto(URL + "#" + code); await B.wait_for_timeout(900); await B.fill("#nm", "Berra"); await B.click("#go"); await B.wait_for_timeout(2500)
+        await B.add_init_script("localStorage['kd-name']='Berra'"); await B.goto(URL + "#" + code); await B.wait_for_timeout(900); await B.click("#go"); await A.click("#ready36"); await B.click("#ready36"); await B.wait_for_timeout(2500)
         # elementleri seç (ilk dokunuş seçer, ikinci onaylar)
         for e in ("fire", "water"):
             pk = await A.evaluate("__kd.S.picker"); q = {0: A, 1: B}[pk]
@@ -68,7 +65,7 @@ async def main():
         if longc: await A.click("#nwait")
         # misafir döner (aynı link)
         B = await cB.new_page(); B.on("pageerror", lambda e: errs.append("B2 " + str(e)))
-        await B.goto(URL + "#" + code); await B.wait_for_timeout(900); await B.fill("#nm", "Berra"); await B.click("#go"); await B.wait_for_timeout(3500)
+        await B.add_init_script("localStorage['kd-name']='Berra'"); await B.goto(URL + "#" + code); await B.wait_for_timeout(900); await B.click("#go"); await B.wait_for_timeout(3500)
         eq1 = await A.evaluate("JSON.stringify(__kd.S)") == await B.evaluate("JSON.stringify(__kd.S)")
         print("misafir döndü, eşit", eq1); ok = ok and eq1
         # oda sahibi gider
@@ -77,7 +74,7 @@ async def main():
         ok = ok and "Oda sahibinin" in netb
         # oda sahibi sayfayı yeniden açar, "Dön" kartıyla döner
         A = await cA.new_page(); A.on("pageerror", lambda e: errs.append("A2 " + str(e)))
-        await A.goto(URL); await A.wait_for_timeout(1500)
+        await A.add_init_script("localStorage['kd-name']='Faik'"); await A.goto(URL); await A.wait_for_timeout(1500)
         has = await A.locator("#rgo").count(); print("devam kartı", bool(has)); ok = ok and bool(has)
         if has: await A.click("#rgo")
         await A.wait_for_timeout(4000)

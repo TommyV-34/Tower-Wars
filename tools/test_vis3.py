@@ -15,8 +15,8 @@ async def main():
                 return draw.call(this,image,...coords)
             };
         }""")
-        await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
-        await pg.click("#friend");await pg.wait_for_timeout(200);await pg.fill("#nm","Faik");await pg.click("#hot");await pg.wait_for_timeout(300)
+        await pg.add_init_script("localStorage['kd-name']='Faik'"); await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
+        await pg.click("#friend");await pg.wait_for_timeout(200);await pg.click("#hot"); await pg.click("#startHot");await pg.wait_for_timeout(300)
         await pg.screenshot(path="v_draft0.png")
         await pg.click('[data-e="fire"]');await pg.click('#esec');await pg.wait_for_timeout(200);await pg.click('[data-e="water"]');await pg.click('#esec');await pg.wait_for_timeout(700)
         await pg.screenshot(path="v_intro.png")

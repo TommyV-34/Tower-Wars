@@ -9,10 +9,10 @@ async def main():
         await ctx.add_init_script("window.KD_MQTT_URLS=['ws://127.0.0.1:8883/mqtt','ws://127.0.0.1:8899/mqtt'];")
         A=await ctx.new_page();B=await ctx.new_page();errs=[]
         for n,pg in (("A",A),("B",B)): pg.on("pageerror",lambda e,n=n:errs.append(n+str(e)))
-        await A.goto(URL);await A.wait_for_timeout(800);await A.click("#friend");await A.wait_for_timeout(200);await A.fill("#nm","Faik");await A.click("#host");await A.wait_for_timeout(1200)
+        await A.add_init_script("localStorage['kd-name']='Faik'"); await A.goto(URL);await A.wait_for_timeout(800);await A.click("#friend");await A.wait_for_timeout(200);await A.click("#host");await A.wait_for_timeout(1200)
         code=await A.inner_text(".code")
         async def join():
-            await B.goto(URL+"#"+code);await B.wait_for_timeout(900);await B.fill("#nm","Berra");await B.click("#go");await B.wait_for_timeout(2500)
+            await B.add_init_script("localStorage['kd-name']='Berra'"); await B.goto(URL+"#"+code);await B.wait_for_timeout(900);await B.click("#go"); await A.click("#ready36"); await B.click("#ready36");await B.wait_for_timeout(2500)
         await join()
         S=lambda pg: pg.evaluate("__kd.S&&({ph:__kd.S.phase,picker:__kd.S.picker,turn:__kd.S.turn,seq:__kd.NET.log.length})")
         s=await S(A); pg={0:A,1:B}[s['picker']]; await pg.click('[data-e="fire"]'); await pg.click('#esec'); await pg.wait_for_timeout(800)
@@ -27,7 +27,7 @@ async def main():
                 await A.wait_for_timeout(250)
             await A.wait_for_timeout(500)
         print("before reload A",await S(A),"B",await S(B))
-        await B.reload();await B.wait_for_timeout(900);await B.fill("#nm","Berra");await B.click("#go");await B.wait_for_timeout(2500)
+        await B.reload();await B.wait_for_timeout(900);await B.click("#go");await B.wait_for_timeout(2500)
         await A.wait_for_timeout(3000)
         print("after rejoin A",await S(A),"B",await S(B))
         sa=await A.evaluate("JSON.stringify(__kd.S)");sb=await B.evaluate("JSON.stringify(__kd.S)")

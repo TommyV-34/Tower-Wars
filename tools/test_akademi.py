@@ -13,6 +13,27 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+def complete(page, url):
+    page.set_default_timeout(12000)
+    page.goto(url)
+    page.wait_for_function("__kd.S?.tut===1 && !!__kd.FM.cur")
+    page.tap("#fm")
+    page.evaluate("""()=>{
+      const k=__kd;
+      k.commit({t:'shot',p:k.S.turn,w:'boulder',ang:.7,pow:.8,
+                out:[{k:'hit',s:1,d:400,zone:'core'}]},true)
+    }""")
+    page.wait_for_selector("#jname")
+    assert page.evaluate("!__kd.S && localStorage['kd-tut-1']==='1' && !localStorage['kd-tut-2']")
+    page.reload()
+    page.fill("#jname", "Deniz")
+    page.tap(".jcta")
+    page.tap("#tutb")
+    page.wait_for_selector(".done[data-tl='1']")
+    assert page.is_visible(".next[data-tl='2']")
+    page.close()
+
+
 def check(page, url):
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
@@ -21,9 +42,29 @@ def check(page, url):
     read = page.evaluate
     wait = page.wait_for_function
     page.goto(url)
+    wait("__kd.TUT.on && __kd.S.tut===1")
+    tap("#skipWelcome")
+    assert not read("localStorage['kd-tut-1']")
+    page.fill("#jname", "Faik")
+    tap("[data-crest=earth]")
+    assert page.locator("#preview36 .cloth-earth strong").text_content() == "Faik"
+    tap(".jcta")
+    page.wait_for_selector("#bot")
+    page.reload()
+    assert read("!__kd.S && localStorage['kd-name']==='Faik'")
+    assert page.is_visible("#profile .crest-earth")
+    tap("#bot")
+    tap("#ranked")
+    assert page.inner_text(".notice36") == "Çok yakında!"
+    tap("#back")
     tap("#soundMenu")
+    tap(".pref36 button:nth-child(3)")
     tap(".opts button:nth-child(2)")
     assert read("localStorage['kd-readable']==='true'")
+    tap(".pref36 button:nth-child(2)")
+    tap(".opts button:nth-child(3)")
+    assert read("__kd.QUAL.lv===0")
+    tap(".opts button:nth-child(3)")
     tap("#bmc")
     tap("#tutb")
     tap("#quick")
@@ -38,6 +79,11 @@ def check(page, url):
     else:
         print("Web Audio desteklenmiyor. Ses kontrolü atlandı.")
     assert read("__kd.S.tut===1 && __kd.TUT.quick && !__kd.FM.cur")
+    tap("#mnu")
+    tap("#allOptions")
+    tap(".pref36 button:nth-child(4)")
+    tap("#bmc")
+    tap("#bmc")
     hp = read("__kd.S.P[1].castle")
     for i, ammo in enumerate(["boulder", "boulder", "flare", "boulder", "magma"]):
         if ammo != "boulder":
@@ -62,6 +108,7 @@ def check(page, url):
     page.set_viewport_size({"width": 667, "height": 375})
     tap("#friend")
     tap("#hot")
+    tap("#startHot")
     assert not page.locator("[data-ability]").count()
     for element in ("water", "air", "earth", "fire"):
         tap(f"[data-e={element}]")
@@ -140,7 +187,9 @@ def main():
         try:
             page = browser.new_page(viewport={"width": 844, "height": 390},
                                     is_mobile=True, has_touch=True, device_scale_factor=2)
-            check(page, f"http://127.0.0.1:{server.server_port}/game.html")
+            url = f"http://127.0.0.1:{server.server_port}/game.html"
+            complete(browser.new_page(viewport=dict(width=844, height=390), is_mobile=True, has_touch=True), url)
+            check(page, url)
             print("AKADEMİ OK", browser.browser_type.name)
         finally:
             browser.close()

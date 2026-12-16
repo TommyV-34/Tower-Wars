@@ -74,7 +74,7 @@ async def main():
         b=await launch(p,["--no-sandbox"])
         pg=await b.new_page(viewport={"width":844,"height":390})
         errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
+        await pg.add_init_script("localStorage['kd-name']='Faik'"); await pg.goto("http://127.0.0.1:8765/game.html");await pg.wait_for_timeout(500)
         r=await pg.evaluate(JS)
         print("errs",r["errs"]);print("\n".join(r["out"][:80]))
         await pg.wait_for_timeout(2500);await pg.screenshot(path="r2.png")

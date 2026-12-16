@@ -41,6 +41,7 @@ def run(p):
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.add_init_script("localStorage.setItem('kd-fm-gold','1')")
+    pg.add_init_script("localStorage['kd-name']='Faik'")
     pg.goto(f"http://127.0.0.1:{server.server_port}/game.html")
     ev = pg.evaluate
 
@@ -69,6 +70,7 @@ def run(p):
     tap("#jback")
     tap("#friend")
     tap("#hot")
+    tap("#startHot")
     assert ev("__kd.S.names") == ["Faik", "Berra"]
     pg.reload()
     assert saved()["all"]["n"] == 0

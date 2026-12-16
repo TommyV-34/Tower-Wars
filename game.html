@@ -1340,6 +1340,217 @@ body.port #stage #ov .chapter #format{top:max(14px,var(--safeT));right:5%;paddin
  #rivalIntro>small:last-child,#triumph>small{bottom:max(4%,var(--safeB))}
 }
 </style>
+<style>
+/* Saray ve Akademi • menü sahneleri */
+#stage #ov.on:has(.front){padding:0;background:linear-gradient(90deg,#01080e80,transparent 63%),url(img/sahne/duello.webp) center/cover;overflow:hidden}
+#stage #ov.on:has(.library){background:linear-gradient(90deg,transparent 23%,#050910b5 63%,#050910bb),url(img/sahne/kitaplik.webp) 24% center/cover}
+#stage #ov.on:has(.court,.identity36){background:linear-gradient(#02071233,#07090dc7),url(img/sahne/salon.webp) center/cover}
+#stage #ov.on:has(.identity36) header{background:#080f1ae6;padding:0 6px}
+#stage #ov.on:has(.identity36) .pages{display:flex;flex-direction:column;justify-content:center}
+.front,.identity36{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;text-align:center;color:#ffecc7;font:800 clamp(14px,calc(2.1*var(--u)),22px)/1.22 'Nunito Sans',sans-serif}
+#stage.readable .front{font-size:clamp(16px,calc(2.32*var(--u)),24px)}
+.front{padding:max(7px,var(--safeT)) max(10px,var(--edge)) max(7px,var(--foot));isolation:isolate;overflow:auto;touch-action:pan-y}
+.front h2{font:900 1.65em/1.15 Cinzel,serif;color:#ffe5b4;text-shadow:0 2px 9px #000;margin:.15em 0 .4em}
+.front button,.pref36 button,#skipWelcome,#skipPortrait,.front select{color:#ffedcb;background:#070f1de6;min-height:44px;font:inherit;cursor:pointer;border:1px solid #c49958aa;padding:4px .7em}
+.front button:active,.pref36 button:active{filter:brightness(1.3)}
+.front button:disabled{opacity:.62;cursor:initial}
+.front .retro,#skipWelcome,#skipPortrait{position:absolute;top:max(6px,var(--safeT));left:max(10px,var(--edge));z-index:3;padding-inline:1em;border-color:#cbac7566;border-radius:2px}
+#skipWelcome{z-index:47;left:auto;right:max(8px,var(--edge));top:21%;font:800 14px 'Nunito Sans',sans-serif}
+#stage:has(#bm.on) #skipWelcome{display:none}
+.notice36{position:absolute;z-index:60;left:50%;top:16%;transform:translateX(-50%);background:#0a0e17f5;box-shadow:0 5px 30px #000a;color:#ffdf9f;border:1px solid #dca955;padding:.8em 1.4em;text-align:center;font-weight:800;pointer-events:none}
+.padlock{fill:currentColor;width:1.02em;vertical-align:-.1em;color:#d4b57c}
+.front .command{position:relative;display:block;background:linear-gradient(90deg,#070c18,#1c2937ed,#050d18);box-shadow:inset 0 0 0 2px #020912,inset 0 0 0 3px #dfba6b38;min-height:max(44px,calc(6.7*var(--u)));width:100%;font:800 1.09em Cinzel,serif;text-shadow:0 2px 4px black;border-color:#d2b984;clip-path:polygon(0 8px,8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px))}
+.front .command.prime,#stage #ov .tailor .jcta{background:linear-gradient(110deg,#82441936,transparent 40%,#70301024),linear-gradient(#fff0b0,#ecc17b 46%,#e5a35c 55%,#cd863d);color:#291706;box-shadow:inset 0 0 0 2px #613216,inset 0 0 0 3px #ffe7a2;border-color:#fff2c1;text-shadow:0 1px 0 #fff6}
+.front .command:hover,.front .lesson36:hover{filter:brightness(1.16)}
+.front.gate{justify-content:flex-start;padding-left:8%}
+#stage .gate #profile{left:max(12px,var(--edge));right:auto}
+.royal{position:relative;width:39%;margin-top:3%;display:grid;justify-items:center;gap:calc(1.12*var(--u))}
+#stage #ov .royal h1{font:900 calc(5.3*var(--u))/.98 Cinzel,serif;letter-spacing:.025em;text-align:center;margin:0;text-shadow:none;color:#ffdfa5;background:linear-gradient(#ba7c35,#fff2c9 22%,#c59c63 39%,#fff8dc 56%,#f8e4ba 73%,#b47b3c 92%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 2px #03080c)}
+.royal h1 span,.legend36,.marks{display:flex;align-items:center;justify-content:center;gap:.65em}
+.royal h1 span{font-size:.65em;letter-spacing:.36em;padding-left:.36em;margin-bottom:.2em}
+.royal h1 span:before,.royal h1 span:after,.legend36:before,.legend36:after,.marks:before,.marks:after{content:'';height:1px;width:20%;background:linear-gradient(90deg,transparent,#f9c77e)}
+.royal h1 span:after,.legend36:after,.marks:after{transform:rotate(180deg)}
+.marks{gap:.48em;width:100%;margin:0 0 4%}
+.marks i{width:calc(4.65*var(--u));filter:drop-shadow(0 2px 4px black)}
+.royal .command{width:91%}
+.royal #bot{font-size:1.55em;text-transform:uppercase;letter-spacing:.14em;min-height:max(46px,calc(8*var(--u)))}
+.royal #bot:before,.royal #bot:after{content:'◆';font-size:.42em;position:absolute;top:40%;left:10%;color:#793f13}
+.royal #bot:after{left:auto;right:10%}
+.royal:has(.recover) .marks{display:none}
+.recover{display:flex;justify-content:center}.recover button{min-width:44px}
+.weather,.windows,.mist,.candles,.storm,.art36{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.mist{inset:0 -35%;background:radial-gradient(ellipse 31% 12% at 40% 72%,#ade3fd22,transparent),radial-gradient(ellipse 26% 10% at 70% 28%,#e7ffff30,transparent),radial-gradient(ellipse 16% 4% at 56% 78%,#d9f1ff33,transparent);animation:sail 18s ease-in-out infinite alternate}
+.windows{background:radial-gradient(ellipse 5% 7% at 81% 32%,#ffaa4288,transparent),radial-gradient(ellipse 8% 10% at 69% 66%,#ff780055,transparent);animation:warmth 1.9s infinite alternate}
+.pennon,.banner36{position:absolute;inset:0;pointer-events:none;animation:wave36 2.6s ease-in-out alternate infinite}
+.pennon{background:url(img/sahne/duello.webp) center/cover;clip-path:polygon(75% 16%,75% 21%,60% 29%,53% 29%,43% 35%,54% 27%);transform-origin:75% 18%}
+.storm{background:radial-gradient(ellipse at 71% 23%,#ecfdffb0,#a2e8ff40 24%,transparent 48%);animation:lightning36 15s infinite}
+.flock{position:absolute;top:20%;left:0;animation:migrate 31s linear infinite}
+.flock b{position:absolute;width:9px;height:4px;background:#040911;clip-path:polygon(0 0,50% 50%,100% 0,50% 100%);animation:wings .55s ease-in-out infinite alternate}
+.flock b:nth-child(2n){animation-delay:-.37s}
+@keyframes wings{to{transform:scaleY(-.62)}}
+@keyframes migrate{0%{transform:translate(110vw,0)}55%,100%{transform:translate(-100px,65px)}}
+@keyframes wave36{to{transform:skewY(-1.6deg) scaleX(.985)}}
+@keyframes sail{from{transform:translateX(-15%)}to{transform:translateX(15%)}}
+@keyframes lightning36{0%,61%,63%,65%,100%{opacity:0}61.8%{opacity:.64}63.4%{opacity:.42}}
+@keyframes warmth{0%,55%{opacity:.45}30%,76%{opacity:.9}100%{opacity:.62}}
+.portals{flex-direction:column;background:#03091677}
+.portals h2{margin:6px auto .5em}
+.triptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2%;width:88%;height:80%}
+.triptych button{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;padding:0;border:1px solid #e6bf77;box-shadow:0 6px 20px #010611bb}
+.triptych .art36{background:var(--art) center 34%/100% 100% no-repeat;transition:transform .4s}
+.triptych button:hover .art36,.triptych button.opening .art36{transform:scale(1.08)}
+.triptych button span{width:100%;padding:25% 2% 9%;z-index:1;background:linear-gradient(transparent,#020913dc 52%,#030711);text-shadow:0 2px 6px #000}
+.triptych b{display:block;font:900 1.27em/1.18 Cinzel,serif;color:#ffedbd}
+.triptych small{display:block;font-size:.92em;margin-top:.28em}
+.triptych .padlock{width:1.4em;margin:0 auto .4em}
+#ranked .art36{filter:saturate(.7)}
+#ranked .banner36{background:var(--art) center 34%/100% 100%;clip-path:polygon(0 32%,32% 39%,35% 54%,0 58%);transform-origin:0 35%}
+#quickMode .storm{animation-duration:6s;background:radial-gradient(ellipse at center,#fff,#b1dcff38 47%,transparent 88%)}
+.slab,.scroll36,.sewing{width:57%;display:flex;flex-direction:column;position:relative;gap:.66em}
+.slab,.sewing{background:linear-gradient(135deg,#142235f5,#050b14ed 78%);padding:1.55em 1.8em;box-shadow:0 10px 45px #0009,inset 0 0 0 3px #0b101a,inset 0 0 0 4px #ebc18135;border:1px solid #c99b5a}
+.legend36{font-size:.92em;color:#f3d193}
+.ranks36,.series36,.join36,.extras36,.badges36,.pref36{display:flex;align-items:center;justify-content:center;gap:.4em}
+.ranks36 small{display:block;font:700 max(12px,.7em) sans-serif;color:#ffca78;letter-spacing:.2em;margin-bottom:.36em}
+.ranks36 .command{min-height:3.8em}
+.series36:empty{display:none}
+.series36 label{font-size:.94em}
+.series36 select{border:1px solid #c29f67;font:800 16px 'Nunito Sans',sans-serif;margin-left:4px}
+.series36 [aria-pressed=true],.pref36 [aria-pressed=true],.badges36 [aria-pressed=true]{background:#51361c;color:#ffe0a2;border-color:#ffd58e}
+.front .tx{min-width:0;width:100%;border:1px solid #af936c;border-radius:0;background:#020812bf;font:800 16px 'Nunito Sans',sans-serif;color:#ffecca;padding:6px;min-height:44px}
+.join36 #paste{flex:none;padding-inline:.5em}.join36 #code{text-align:center;letter-spacing:.14em}
+.join36 #go{width:29%;flex-shrink:0}
+.join36{margin-bottom:.7em}
+#stage #bm [hidden]{display:none!important}
+#stage #bm .pref36{margin-top:10px;gap:1px}
+#stage #bm .pref36 button{font-size:clamp(12px,calc(2*var(--u)),18px);padding:3px;flex:auto;font-weight:800}
+#stage #bm .pref36+.vbtns{display:flex;flex-direction:column}
+#stage #bm .pref36+.vbtns .opts{display:flex;justify-content:center}
+#stage #bm .opts button{flex:auto}
+#stage #bm .card{overflow:auto;max-height:100%}
+#stage #bm .vol input{min-width:0}
+#stage #bm .vbtns:has(#allOptions) #bmc{grid-column:auto}
+#stage #bm .vbtns:has(#allOptions) #bmm{grid-column:auto;color:#ffb99c}
+#stage #bm .vbtns:has(#allOptions) .vols{grid-column:1/-1}
+#stage #bm .vbtns:has(#allOptions) #allOptions{grid-column:auto}
+
+.library{justify-content:flex-end;padding-right:5%}
+.scroll36{width:52%;background:linear-gradient(90deg,transparent,#06090ecc 20%,#06090eda 80%,transparent);padding:2% 1%;gap:.54em}
+.scroll36 h2{margin-bottom:.1em}
+.leaves{display:grid;grid-template-columns:repeat(2,1fr);gap:.5em}
+.leaves .lesson36{display:flex;text-align:left;align-items:center;gap:.4em;padding:.27em .5em;background:linear-gradient(110deg,#89502545,transparent),linear-gradient(#4f2d1f,#20110d);box-shadow:inset 4px 0 #916435,inset 6px 0 #2a160a,inset 0 0 0 3px #25140e;font-size:.98em}
+.leaves i{font:900 1em Cinzel,serif;display:grid;place-items:center;flex-shrink:0;width:1.95em;height:1.95em;background:#150e0b;border:1px solid #ab8056;color:#ffd48c;border-radius:50%}
+.leaves .done i{background:radial-gradient(#ffe88c,#c28630);color:#372213;border-color:#ffdfa3}
+.leaves .next{border-color:#ffd68b;animation:lessonGlow 2s infinite alternate}
+@keyframes lessonGlow{to{box-shadow:inset 0 0 12px #ffc57577,0 0 12px #ffab3055}}
+.extras36 button{flex:1;font-size:.92em;color:#dfd2b8;min-height:44px}
+.candles{background:radial-gradient(ellipse at 23% 60%,#ffba4960,transparent 21%);animation:warmth 1.42s infinite alternate}
+#stage #ov .front #jedit{position:relative;margin:0;width:87%;max-width:none;display:flex;align-items:center;justify-content:space-evenly;gap:6%;padding:0}
+#preview36{width:36%;position:relative}
+.sewing{width:57%;padding:1.1em;gap:.5em}
+.sewing h2{margin:0;font-size:1.42em}
+.badges36 button{flex:1;min-width:0;font-size:.89em;padding:3px}
+.badges36 i{width:clamp(36px,calc(6*var(--u)),72px);margin:auto}
+.standard{--cloth:#7a1411;width:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;padding:1.3em 7% 2.3em;isolation:isolate;filter:drop-shadow(0 7px 7px #000a);text-shadow:0 2px 4px #000}
+.standard.cloth-earth{--cloth:#166043}.standard.cloth-water{--cloth:#124982}.standard.cloth-air{--cloth:#5b2585}
+.standard:after,.standard:before{content:'';position:absolute;inset:0;z-index:-1}
+.standard:before{clip-path:polygon(1% 0,99% 0,97% 85%,50% 100%,3% 85%);background:linear-gradient(90deg,#08060f88,#fff1 15%,#0006 27%,transparent 55%,#0005 78%,#fff2 93%,#0006) 0 0/130% 100%,linear-gradient(90deg,transparent 6%,#dfb45f 6.5%,transparent 7.3%,transparent 93%,#d5a95e 93.5%,transparent 94%),linear-gradient(#0905136b,transparent 35%,#0006),var(--cloth);animation:cloth 4.2s infinite alternate ease-in-out}
+.standard:after{inset:-2px -3% auto;height:.52em;border-radius:10px;background:linear-gradient(#fff3c1,#d89a40,#472106,#e2b06b);box-shadow:0 2px 6px #0009}
+.standard .crest{width:47%;filter:drop-shadow(0 1px 10px #f6c97460)}
+.standard strong{font:900 1.19em/1.12 Cinzel,serif;overflow-wrap:anywhere;max-width:100%}
+.standard small{font-size:.88em;color:#ffe8b6}
+.sealed:after{content:'✦';position:absolute;bottom:-4%;left:50%;margin-left:-.85em;width:1.7em;height:1.7em;font-size:2em;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#cb4221,#660900);border:2px solid #eabe71;color:#ffd97c;box-shadow:0 0 23px #ffbf59;animation:stamp36 .42s ease-out}
+@keyframes stamp36{0%{transform:scale(3);opacity:0}60%{transform:scale(.88)}100%{transform:scale(1)}}
+@keyframes cloth{to{background-position:100% 0,0 0,0 0;transform:skewX(1.5deg)}}
+.identity36{flex-direction:column;height:auto;gap:1em}
+.identity36 .standard{width:30%;padding:1em 2% 2em}
+.identity36 .standard .crest{width:min(14vh,50%)}
+.identity36 #editProfile{width:auto}.identity36 button{min-width:8em;margin:3px}
+.hall{flex-direction:column;gap:4%;padding-top:6%}
+.circle36{width:80%;display:grid;grid-template-columns:31% 38% 31%;align-items:center}
+.circle36 .standard{padding-top:.72em;padding-bottom:1.8em;margin-bottom:.45em}
+.circle36 .standard strong{font-size:1em}
+.circle36 .standard .crest{width:38%}
+.circle36 .lit{color:#9cffa7}
+.invite36{display:grid;justify-items:center;gap:.5em;background:radial-gradient(ellipse,#040914cc,transparent);text-shadow:0 2px 3px #000}
+.invite36 .code{font:900 1.65em/1.25 'Nunito Sans',sans-serif;letter-spacing:.11em;margin:0;color:#ffdf98}
+.lobbyBar{position:relative;display:flex;align-items:center;justify-content:center;width:96%;gap:.6em;background:#070e18de;border-block:1px solid #d9a65788;padding:.53em}
+.lobbyBar .command{width:23%}
+.lobbyBar label{font-size:0}
+.lobbyBar select{font-size:16px}
+#stage.lean .front *,#stage.lean .standard:before{animation:none!important;transition:none!important}
+#stage.lean .weather,#stage.lean .storm,#stage.lean .mist,.calm .storm,.calm .flock{display:none}
+@media(max-height:420px) and (orientation:landscape){
+ .royal{margin-top:6%}.royal .marks{margin:0 0 .3em}
+ .front .slab{padding:1em;gap:.5em;width:61%}
+ .hall .standard strong{font:800 14px/1.05 'Nunito Sans',sans-serif}
+ .hall .standard{padding-inline:5%}
+ .front.hall{padding-top:8%;gap:2%}
+ .front .sewing{padding:.8em}
+ .front .sewing h2{font-size:1.24em}
+}
+@media(orientation:portrait){
+ body.port #stage #ov.on:has(.gate){background:linear-gradient(#03091122 23%,#05101b2e 38%,#040911ef 78%),url(img/sahne/duello.webp) 79% top/auto 85% no-repeat,#050912}
+ .front.gate{justify-content:center;align-items:flex-end;padding:0 0 max(6vh,var(--safeB))}
+ .royal{width:min(85%,420px);gap:1.2vh}
+ #stage #ov .royal h1{font-size:min(10.3vw,5.2vh);filter:drop-shadow(0 3px 3px #000) drop-shadow(0 0 15px #020611)}
+ .marks i{width:9vw;max-width:42px}
+ .marks{margin-bottom:.6em}
+ .front .command{min-height:clamp(46px,6.6vh,65px);font-size:1.1em}
+ .royal #bot{min-height:clamp(50px,7.3vh,80px)}
+ .pennon{display:none}
+ .triptych{width:100%;height:54%;gap:1.25%}
+ .triptych button span{padding:40% 1% 20%;min-height:46%;display:flex;flex-direction:column;justify-content:flex-end}
+ .triptych b{font:900 clamp(15px,4.6vw,21px)/1.15 'Nunito Sans',sans-serif}
+ .triptych small{font-size:12px;min-height:2.7em}
+ .triptych .art36,#ranked .banner36{background-size:cover;background-position:center 37%}
+ .portals h2{margin-bottom:1em}
+ .front .slab,.front .scroll36{width:100%;padding:1.15em .7em;gap:1em}
+ .front h2{font-size:1.38em}
+ .front.library{align-items:flex-end;padding:0 6px max(6px,var(--safeB));background:linear-gradient(transparent 25%,#030710e0 61%)}
+ body.port #stage #ov.on:has(.library){background:url(img/sahne/kitaplik.webp) 19% top/auto 66% no-repeat,#040810}
+ .front .leaves{gap:6px}
+ .front .leaves button{min-height:56px}
+ #stage #ov .front #jedit{flex-direction:column;width:100%;gap:3vh}
+ .tailor #preview36{width:55%}
+ .tailor .sewing{width:100%}
+ .tailor .standard .crest{width:min(50%,11vh)}
+ .tailor .standard{padding-top:.64em;padding-bottom:1.6em}
+ .identity36 .standard{width:68%}
+ .identity36 button{font-size:13px}
+ #stage .journal:has(.identity36) header{padding:0}
+ #stage .journal nav button{font-size:clamp(11px,3.2vw,15px)}
+ #stage .journal header:has(nav){flex-direction:column;align-items:stretch}
+ #stage .journal header:has(nav) #jback{align-self:flex-start}
+ .hall{justify-content:center;gap:4vh}
+ .circle36{width:100%;grid-template-columns:1fr 1fr;gap:.8em}
+ .circle36 .invite36{grid-area:1/1/2/3;gap:.3em}
+ .lobbyBar,.series36{flex-wrap:wrap}
+ .lobbyBar .command{width:85%}
+ .lobbyBar label{font-size:14px}
+ .front .series36 select{min-height:44px}
+ .hall .standard strong{font:800 15px/1.1 'Nunito Sans',sans-serif}
+ .front.hall{padding-top:max(54px,var(--safeT))}
+ .front.hall .standard{padding-inline:3%}
+ .hall .standard .crest{width:53px}
+}
+@media(orientation:portrait) and (max-height:640px){
+ .front.hall{gap:8px}.hall .circle36{gap:5px}
+ .front .scroll36{gap:.5em}
+ #stage #ov .front #jedit{gap:10px}
+ .front.tailor{padding-top:50px}
+ .front .sewing{padding:.6em}
+}
+
+
+#skipPortrait{inset:auto auto max(12vh,var(--safeB)) auto;font-size:16px}
+#gateIntro{position:absolute;inset:0;z-index:49;display:grid;place-items:center;color:#ffedc5;font:900 clamp(27px,5vw,76px) Cinzel,serif;text-shadow:0 4px 10px #000;border:none;background:linear-gradient(#03091244,#070912e6),url(img/sahne/kul_ufuk.webp) center/cover;animation:intro36 1.6s ease both}
+#gateIntro .crest{width:min(22vh,24vw);margin:0 auto .25em;filter:drop-shadow(0 0 25px #ff65136e)}
+#gateIntro small{display:block;letter-spacing:.18em;font-size:.45em}
+@keyframes intro36{from{opacity:0}22%,81%{opacity:1}to{opacity:0}}
+#stage #ov .front button:focus-visible{outline:2px solid #ffe7ac;outline-offset:-4px}
+#stage .front .slab:has(input:focus),#stage #ov .front #jedit:has(input:focus){margin-block:auto}
+
+</style>
 </head>
 <body>
 <div id="stage">
@@ -1413,7 +1624,7 @@ const CFG={
 };
 const W=1600,H=900,G=900,DT=1/60;
 // Oyun sürümü: kural/aksiyon değişen her yayında bir artır. Çevrim içi iki taraf farklıysa maç başlamaz.
-const KD_VER=11;
+const KD_VER=12;
 const DEBUG=/[?&]debug=1/.test(location.search);
 const EL={
  fire:{n:'Ateş',c:'#ff6a2b',c2:'#ffb347',pw:['devour','curtain','crimson'],wp:['lava','flare','magma'],am:CFG.ammo.fire,d:'Saf hasar ve yanma · buz kubbesini 1,5 kat eritir'},
@@ -2038,7 +2249,7 @@ function gotAct(seq,a){
  if(missed&&S&&S.names){const dd=S.round===r0&&c0!=null&&S.P?c0-S.P[me].castle:0;toast('Sen yokken: '+S.names[1-me]+' '+(missed+1)+' atış yaptı'+(dd>0?', −'+dd:''))}
  pres();roomSaveSoon()}
 let presT=0,presAim=null;
-function pres(){if(!NET.nr)return;NET.nr.presence({seq:NET.log.length,name:NET.me,role:NET.role,aim:presAim,ver:KD_VER,emblem:playerEmblem()}).catch(()=>{})}
+function pres(){if(!NET.nr)return;NET.nr.presence({seq:NET.log.length,name:NET.me,role:NET.role,aim:presAim,ver:KD_VER,emblem:playerEmblem(),lobby:lobbyPacket()}).catch(()=>{})}
 // ---- ÇEVRİM İÇİ BAĞLANTI: sunucu ve oda ayarları tek yerde. Sunucuyu değiştirmek için yalnız NETCFG'yi değiştir. ----
 const NETCFG={wait:120,urls:window.KD_MQTT_URLS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],topic:'kaleduellosu/v3/',codeLen:6,
  // karışan karakter yok: 0/O, 1/I/L kullanılmaz
@@ -2080,8 +2291,8 @@ function makeMqttTransport(){
   const onMsg=x=>{let m;try{m=JSON.parse(x)}catch(e){return}if(!m||m.f===me||typeof m.f!=='string'||(m.k||'')!==(key||''))return;
    const k=m.f+':'+m.n;if(seen.has(k))return;seen.set(k,1);if(seen.size>3000){let i=0;for(const kk of seen.keys()){seen.delete(kk);if(++i>1500)break}}
    if(m.t==='ev'){(subs[m.topic]||[]).forEach(f=>{try{f({topic:m.topic,data:m.data,peer:m.f,isMe:false,sameTab:false,kind:'viewer',by:null,guest:false})}catch(e){console.error(e)}})}
-   else if(m.t==='pres'){if(them&&them.peer!==m.f&&Date.now()-lastSeen<6000&&!(m.p&&m.p.role!=null&&them.presence.role!==m.p.role))return;
-    them={peer:m.f,presence:m.p||{},isMe:false,sameTab:false,kind:'viewer'};lastSeen=Date.now();fire();if(m.ask)sendP(false)}
+   else if(m.t==='pres'){if(them?.peer===m.f&&m.n<=them.serial)return;if(them&&them.peer!==m.f&&Date.now()-lastSeen<6000&&!(m.p&&m.p.role!=null&&them.presence.role!==m.p.role))return;
+    them={serial:m.n,peer:m.f,presence:m.p||{},isMe:false,sameTab:false,kind:'viewer'};lastSeen=Date.now();fire();if(m.ask)sendP(false)}
    else if(m.t==='bye'&&them&&them.peer===m.f){them=null;fire()}};
   const links=URLS.map(u=>link(u,topic,onMsg,()=>{if(!resolved&&links&&links.some(l=>l.alive())){resolved=true;resolve(api);setTimeout(()=>sendP(true),50)}}));
   setTimeout(()=>{if(!resolved){resolved=true;links.forEach(l=>l.close());reject(new Error('net'))}},15000);
@@ -2097,28 +2308,28 @@ function makeMqttTransport(){
 const rndStr=(n,cs)=>Array.from({length:n},()=>cs[Math.floor(Math.random()*cs.length)]).join('');
 const newCode=()=>rndStr(NETCFG.codeLen,NETCFG.codeChars);
 async function goOnline(role,code,key,resume){
- const room=NET.room;if(!room)return toast('Çevrim içi bağlantı bu görünümde kullanılamıyor');
- NET.restoring=!!resume;key=code;NET.mode='online';NET.role=role;NET.code=code;NET.key=key;lastOvKey='';ui();
+ const room=NET.room;if(!room)return hintFront('Çevrim içi bağlantı bu görünümde kullanılamıyor');
+ newLobby(role,resume);NET.restoring=!!resume;key=code;NET.mode='online';NET.role=role;NET.code=code;NET.key=key;lastOvKey='';ui();
  for(let tries=0;;tries++){try{NET.nr=await room.join('kale-'+code.toLowerCase(),role===0,key);break}
   catch(e){if(role===0&&String(e&&e.message)==='taken'&&tries<5){code=newCode();NET.code=code;NET.key=key=code;lastOvKey='';ui();continue}
-   NET.mode='local';lastOvKey='';ui();toast('Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.');return}}
+   NET.mode='local';lastOvKey='';ui();hintFront('Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.');return}}
  NET.log=[];S=null;NET.lostAt=0;
  if(resume&&role===0&&Array.isArray(resume.log)&&resume.log.length){for(const a of resume.log){const n2=apply(S,a);if(n2!==S){observeSeries(S,n2,a);S=n2;NET.log.push(a);if(a.rid)NET.rids.add(a.rid)}}shown=null;feedShown=0;animQ=[];flying=null;toast('Maça geri dönüldü')}
  roomSave();
  NET.nr.on('act',m=>{if(m.isMe&&m.sameTab)return;if(NET.role===1&&m.data&&m.data.a)gotAct(m.data.seq|0,m.data.a)});
  NET.nr.on('req',m=>{if(m.isMe&&m.sameTab)return;if(NET.role===0&&m.data&&m.data.a){const a=m.data.a;if(a.t==='init'||a.t==='rematch'||a.p!==1)return;hostAppend(a)}});
  NET.nr.onPeers(ch=>{const o=ch.peers.find(x=>!x.isMe&&x.kind==='viewer');NET.peer=o||null;netBadge();
-  if(!o)return;const ps=o.presence||{};
+  if(!o){if(!S)syncLobby(null);return};const ps=o.presence||{};
   const bad=ps.role!=null&&ps.ver!==KD_VER;if(bad!==!!NET.verBad){NET.verBad=bad;lastOvKey='';ui()}if(bad)return;
+  if(!S)syncLobby(o);
   if(NET.role===0){
-   if(!S&&ps.role===1){const seed=(Math.random()*4294967295)>>>0;hostAppend({t:'init',seed,quickMap:duelChoice,emblems:[playerEmblem(),ps.emblem],names:[NET.me||'Oyuncu 1',String(ps.name||'Oyuncu 2').slice(0,18)],rid:'init'+seed})}
    const theirs=ps.seq|0;if(theirs<NET.log.length&&Date.now()-NET.lastResend>1200){NET.lastResend=Date.now();for(let i=theirs;i<NET.log.length;i++)NET.nr.emit('act',{seq:i+1,a:NET.log[i]}).catch(()=>{})}}
   oppAim=ps.aim||null;});
  pres();ui();}
 setInterval(()=>{if(NET.mode!=='online'||NET.role!==1||!NET.nr)return;for(const[k,v]of NET.pend){if(!v.t0)v.t0=v.t;if(Date.now()-v.t0>60000){NET.pend.delete(k);pendingView=null;ui();continue}if(Date.now()-v.t>2500){v.t=Date.now();NET.nr.emit('req',{a:v.a}).catch(()=>{})}}},1000);
 // devam eden çevrim içi maç: oda kodu, anahtar, rol ve isim cihazda saklanır; oda sahibi aksiyon günlüğünü de saklar
 const ROOMK='kd-room',ROOM_TTL=3*3600*1000;
-function roomSave(){if(NET.mode!=='online')return;try{const o={code:NET.code,key:NET.key,role:NET.role,me:NET.me,t:Date.now()};if(NET.role===0)o.log=NET.log;localStorage.setItem(ROOMK,JSON.stringify(o))}catch(e){}}
+function roomSave(){if(NET.mode!=='online')return;try{const o={code:NET.code,key:NET.key,role:NET.role,choice:duelChoice,me:NET.me,t:Date.now()};if(NET.role===0)o.log=NET.log;localStorage.setItem(ROOMK,JSON.stringify(o))}catch(e){}}
 function roomLoad(){try{const o=JSON.parse(localStorage.getItem(ROOMK)||'null');if(o&&Date.now()-o.t<ROOM_TTL&&o.code&&o.key)return o}catch(e){}return null}
 function roomClear(){try{localStorage.removeItem(ROOMK)}catch(e){}}
 let roomSaveT=0;function roomSaveSoon(){clearTimeout(roomSaveT);roomSaveT=setTimeout(roomSave,400)}
@@ -4868,12 +5079,12 @@ const standalone0=!!(navigator.standalone||(window.matchMedia&&matchMedia('(disp
 // ana ekrandan açılan uygulama eski bir davet koduna takılmasın: menüye düşer
 if(standalone0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 let INV=standalone0?null:parseInvite(location.hash),OLDINV=!standalone0&&!INV&&oldInvite(location.hash);let menuView=INV?'invite':OLDINV?'oldinv':'main',lastOvKey='';
-addEventListener('hashchange',()=>{const c=parseInvite(location.hash);if(c&&!S&&NET.mode!=='online'){INV=c;menuView='invite';lastOvKey='';screens()}});
+addEventListener('hashchange',()=>{const c=parseInvite(location.hash);if(c&&!S&&NET.mode!=='online'){$('#gateIntro')?.remove();$('#skipWelcome')?.remove();$('#skipPortrait')?.remove();INV=c;if(welcome){welcome='profile';pref('kd-welcome',welcome)}menuView=welcome?'profile':'invite';lastOvKey='';screens()}});
 const reactLine=(el,mk)=>{const R=REACT[reactKey(el,MAPS[mk].el)];return`<span style="color:${R.c};font-weight:800">${ico(R.i)} ${esc(R.n)}</span> <span style="opacity:.75">· ${esc(R.d)}</span>`};
 function mapCard(mk,extra=''){const M=MAPS[mk],E=EL[M.el];return`<div class="mapc" style="--s1:${M.s1};--s2:${M.s2};--img:url(img/sahne/${mk}_ufuk.webp)" ${extra}><h3 style="color:${M.rim}">${M.n}</h3><div class="mel" style="color:${E.c}">${ico('el_'+M.el)} ${E.n} kristalleri</div><p>${esc(M.sp)}</p><div class="rxs">${ELS.map(e=>{const R=REACT[reactKey(e,M.el)];return`<span class="rx" style="--rc:${R.c}" data-n="${esc(R.n.startsWith('Aşırı')?R.n:EL[e].n+': '+R.n)}" data-d="${esc(R.d)}">${ico('el_'+e)}<span>${esc(R.n.split(':')[0])}</span></span>`}).join('')}</div></div>`}
-function goMenu(force){closeTriumph(false);stopHighlight();const wasBot=NET.bot;if(NET.mode==='online'){if(!force&&!confirm('Odadan çıkılsın mı? Maç sona erer.'))return;roomClear();location.href=location.href.split('#')[0];return}
+function goMenu(force){closeTriumph(false);stopHighlight();if(NET.mode==='online'){if(!force&&!confirm('Odadan çıkılsın mı? Maç sona erer.'))return;roomClear();location.href=location.href.split('#')[0];return}
  if(!force&&S&&S.phase!=='over'&&(S.round>1||S.wins.some(w=>w>0))&&!confirm('Seriden çıkılsın mı? İlerleme kaybolur.'))return;
- clearAim();S=null;NET.log=[];NET.bot=0;BOT.busy=false;BOT.aiming=false;NET.mode='local';animQ.length=0;flying=null;menuView=wasBot?'bot':'main';lastOvKey='';ui()}
+ clearAim();S=null;NET.log=[];NET.bot=0;BOT.busy=false;BOT.aiming=false;NET.mode='local';animQ.length=0;flying=null;menuView='main';lastOvKey='';ui()}
 function upgradePreview(k,lv){
  const val=i=>({
   hp:CFG.castle.hp+CFG.castle.upHp*i,
@@ -5048,44 +5259,22 @@ function bookPage(head,body,back){
  ov(`<section class="journal"><header><button id="jback">‹ ${back}</button>${head}</header>
  <div class="pages">${storageIssue?'<div role="alert">Cihaz kaydına erişilemiyor. Yeni sonuçlar kaybolabilir.</div>':''}${body}</div></section>`)
 }
-function closeBook(){menuView='main';lastOvKey='';screens()}
+function closeBook(){if(S)repaintFront();else visit('main',true)}
 function journalStats(v){
  return `<div class="numbers">${[[v.n,quickView?'Düello':'Seri'],[v.w,'Galibiyet'],[percent(v.w,v.n),'Kazanma'],[percent(v.hits,v.shots),'İsabet'],[v.big,'En sert vuruş'],[v.react,'Tepkime']].map(([val,label])=>`<div><b>${val}</b>${label}</div>`).join('')}</div>`
 }
-function editProfile(name){
- let choice=book.crest;
- bookPage('<strong>Profili düzenle</strong>',`<form id="jedit">
- <label>Oyuncu adın<input id="jname" autocomplete="off" maxlength="16" placeholder="Adını yaz" value="${esc(name)}"></label>
- <label>Aynı cihazda rakibin<input id="jpartner" autocomplete="off" maxlength="16" placeholder="Oyuncu 2" value="${esc(book.partner)}"></label>
- <div class="jcrests">${Object.keys(EL).map(el=>`<button type="button" data-crest="${el}" aria-pressed="${el===choice}">${markOf(el)}${EL[el].n}</button>`).join('')}</div>
- <button class="jcta">Kaydet</button></form>`,'Profil');
- $('#jback').onclick=()=>drawJournal();
- const buttons=document.querySelectorAll('[data-crest]');
- buttons.forEach(b=>b.onclick=()=>{choice=b.dataset.crest;buttons.forEach(x=>x.setAttribute('aria-pressed',x===b))});
- $('#jedit').onsubmit=e=>{
-  e.preventDefault();NET.me=$('#jname').value.trim().slice(0,16);
-  book.partner=$('#jpartner').value.trim().slice(0,16);book.crest=choice;
-  saveCareer();try{localStorage.setItem('kd-name',NET.me)}catch(e){storageIssue=true}
-  drawJournal()
- }
-}
+
 function drawJournal(tab=0,scroll=0){
  let name=NET.me;try{name=localStorage.getItem('kd-name')||name}catch(e){}
- const head=`<nav>${['Profil','Geçmiş','Rekabet','Ödüller'].map((n,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">${n}</button>`).join('')}</nav>`;
+ const head=`<nav>${['Kimliğim','Kariyerim','Rekabet','Başarılarım'].map((n,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">${n}</button>`).join('')}</nav>`;
  const empty='<div class="jempty">İlk maçını bitirdiğinde sonuçların burada görünecek.</div>';
  const data=ledger(quickView),past=data.past,all=data.all;
  let body='';
  if(tab===0){
-  const [title,,tone]=titleOf();
-  body=`<div class="jgrid"><div class="sigil" style="--tone:${tone}">
-  <div class="medal">${markOf(book.crest)}</div><strong>${esc(name||'Sen')}</strong>
-  <b>${title}</b><button id="editProfile">Profili düzenle</button></div>
-  <div class="jdata"><h3>${quickView?'Düello':'Seri'} karnesi</h3>${journalStats(all)}
-  <div class="record">${all.shots?`${all.hits} / ${all.shots} isabet · ${all.dmg} kale hasarı`:'Öğretici ve yarım kalan seriler sayılmaz.'}</div>
-  <button class="jrow" data-tab="3">Başarımlar <b>${honours.filter((_,i)=>earned(i)).length} / ${honours.length}　›</b></button></div></div>
-  <footer>Bu tarayıcıda saklanır. Aynı cihazda ilk oyuncunun sonuçları sayılır.</footer>`
+  body=`<div class="identity36">${motes(15)}${badge36(book.crest,name,titleOf()[0])}
+  <div><button id="editProfile">Düzenle</button><button data-soon>${lock36} Kozmetikler</button></div></div>`
  }else if(tab===1){
-  body=`<h3>Son 40 ${quickView?'düello':'seri'}</h3>${past.map((m,i)=>`<button class="jrow" data-match="${i}">
+  body=`${journalStats(all)}<div class="record">${all.hits} / ${all.shots} isabet · ${all.dmg} kale hasarı</div><h3>Son 40 ${quickView?'düello':'seri'}</h3>${past.map((m,i)=>`<button class="jrow" data-match="${i}">
    ${markOf(m.rows[0].el[m.p])}<span>${esc(m.names[1-m.p])}<small>${modes[m.mode]} · ${dateOf(m)}</small></span>
    <b class="${m.won?'win':'loss'}">${m.won?'Zafer':'Yenilgi'}　${m.wins[m.p]} – ${m.wins[1-m.p]}</b> ›</button>`).join('')||empty}`
  }else if(tab===2){
@@ -5100,10 +5289,10 @@ function drawJournal(tab=0,scroll=0){
    return `<button class="jrow" data-award="${i}" style="--tone:${c};--progress:${100*val/max}%" ${done?'':'disabled'} aria-pressed="${active}">
    <i>${['✧','♛','✦','◆','✴','❖'][i]}</i><span>${n}<small>${label}</small></span>
    <b>${done?active?'Seçili':'Kullan':val+' / '+max}</b></button>`
-  }).join('')}</div><footer>Unvan ve arma rengi yalnızca profilini süsler. Seçili unvana dokunarak çıkarabilirsin.</footer>`
+  }).join('')}</div><div class="extras36"><button data-soon>${lock36} Element Ustalığı</button><button data-soon>${lock36} Karakter Gelişimi</button></div><footer>Unvan ve arma rengi yalnızca profilini süsler. Seçili unvana dokunarak çıkarabilirsin.</footer>`
  }
- bookPage(head,(tab===3?'':rivalryTabs())+body,'Menü');
- bindRivalTabs(()=>drawJournal(tab));
+ bookPage(head,(tab===3||tab===0?'':rivalryTabs())+body,'Menü');
+ if(tab===1||tab===2)bindRivalTabs(()=>drawJournal(tab));
  document.querySelectorAll('[data-rival]').forEach(b=>b.onclick=()=>showContest(data.rivals[+b.dataset.rival],name,$('.pages').scrollTop));
  $('.pages').scrollTop=scroll;$('#jback').onclick=closeBook;
  if(!tab)$('#editProfile').onclick=()=>editProfile(name);
@@ -5124,7 +5313,7 @@ function showReport(m,back){
  ].map(([n,f])=>`<div><b>${f(v)}</b>${n}<b>${f(w)}</b></div>`).join('')}</div>`;
  const hero=i=>`<span>${esc(names[i])}</span>`;
  bookPage(`<strong>Maç raporu</strong>`,`<div class="jscore">${hero(p)}<strong>${wins[p]} – ${wins[q]}</strong>${hero(q)}</div>
- ${m.newTitles.length?`<div class="jprize">Yeni unvan · ${m.newTitles.map(i=>honours[i][0]).join(' · ')}<small>Profil → Ödüller’den seçebilirsin.</small></div>`:''}
+ ${m.newTitles.length?`<div class="jprize">Yeni unvan · ${m.newTitles.map(i=>honours[i][0]).join(' · ')}<small>Profil → Başarılarım’dan seçebilirsin.</small></div>`:''}
  ${panel((m.quick?'Hızlı Düello · ':'')+modes[m.mode]+' · '+dateOf(m),scoreStats(rows,p),scoreStats(rows,q))}
  ${rows.map((r,i)=>{
   const side=s=>`<span>${markOf(r.el[s])}${EL[r.el[s]].n}${r.win===s?' · Zafer':''}</span>`;
@@ -5139,115 +5328,13 @@ function bindRematch(){
  b.setAttribute('aria-pressed',String(on));b.disabled=false;
  b.onclick=()=>{if(S.phase!=='over')return;b.disabled=true;send({t:'again',match:rematchToken(),p,on:!on})}
 }
-function bindMenuTypes(){
- const classic=$('#classicMode'),quick=$('#quickMode'),map=$('#menuMap');
- function select(value){
-  duelChoice=value;
-  classic.setAttribute('aria-pressed',String(!value));
-  quick.setAttribute('aria-pressed',String(!!value));
-  map.hidden=!value;
-  map.textContent=MAPS[value]?.n||'Rastgele';
-  map.setAttribute('aria-label','Haritayı değiştir, '+map.textContent);
- }
- select(duelChoice);
- classic.onclick=()=>{audio();select('')};
- quick.onclick=()=>{audio();select(duelChoice||'random')};
- bindMode(map);
-}
-function modeChoice(){
- return `<button id="format" aria-label="Maç türü ve harita">${duelChoice?'Hızlı Düello · '+(MAPS[duelChoice]?.n||'Rastgele'):'Klasik'}　›</button>`
-}
-function bindMode(button=$('#format')){
- button.onclick=()=>{
-  const name=$('#nm')?.value;
-  const back=()=>{lastOvKey='';screens();if(name!=null&&$('#nm'))$('#nm').value=name};
-  const mapOnly=button.id==='menuMap';
-  const options=mapOnly?'':`<div class="formats">
-   <button data-format="" aria-pressed="${!duelChoice}"><b>Klasik</b><small>İki raunt kazanan alır</small></button>
-   <button data-format="random" aria-pressed="${duelChoice==='random'}"><b>Hızlı Düello</b><small>Tek raunt · Rastgele harita</small></button></div>`;
-  bookPage(mapOnly?'<strong>Harita seç</strong>':'<strong>Maç türü</strong>',`${options}
-   <h3>Hızlı Düello · ${mapOnly?'Tek raunt':'Harita seç'}</h3><div class="arenaPick">${MAPK.map(k=>`<button data-format="${k}" aria-pressed="${duelChoice===k}" style="--scene:url(img/sahne/${k}_ufuk.webp)">${markOf(MAPS[k].el)}${MAPS[k].n}</button>`).join('')}</div>
-   ${mapOnly?`<button class="randomMap" data-format="random" aria-pressed="${duelChoice==='random'}">Rastgele harita</button>`:''}
-   ${menuView==='friend'?'<footer>Çevrim içi maç türünü oda sahibi seçer.</footer>':''}`,'Geri');
-  $('#jback').onclick=back;
-  document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{duelChoice=b.dataset.format;back()})
- }
-}
+
 function screens(){
  const d=S;
  if(NET.mode==='online'&&NET.verBad){if(lastOvKey==='ver')return;lastOvKey='ver';
   ov(`<div class="card" style="max-width:520px;text-align:center"><h2>Sayfayı yenile</h2><p class="sub">Rakibin farklı sürümde. İkiniz de sayfayı yenileyin, sonra aynı davet linkiyle tekrar bağlanın.</p><div class="btns" style="justify-content:center"><button class="btn pri" id="vrl">Yenile</button></div></div>`);
   $('#vrl').onclick=()=>location.reload();return}
- if(!d){ // menus
-  climate.key='';
-  if(NET.mode==='online'){const key='wait'+NET.code+NET.role;if(lastOvKey===key)return;lastOvKey=key;
-   const inv=NET.code,link=location.href.split('#')[0]+'#'+inv;
-   ov(`<div class="card" style="max-width:560px;text-align:center"><h2>${NET.role===0?'Oda kuruldu':'Odaya bağlanılıyor'}</h2>${NET.role===0?`<p class="sub">Bu kodu rakibine söyle ya da gönder. O, <b>Arkadaşınla → Koda katıl</b>’a yazar. Kod gönderdikten sonra bu sayfaya geri dön; iPhone arka plandaki sayfayı dondurur.</p><div class="code">${esc(inv)}</div><input class="tx" id="lnk" readonly value="${esc(link)}" style="display:none"><div class="btns" style="justify-content:center"><button class="btn pri" id="cp">Kodu kopyala</button></div>`:`<div class="code">${esc(inv)}</div>`}<p class="sub" style="margin-top:12px">${NET.role===0?'Rakip bekleniyor…':'Oda sahibine bağlanılıyor… Oda sahibinin oyun sayfası ekranda açık olmalı.'}</p><div class="btns" style="justify-content:center"><button class="btn" id="cancel">Vazgeç</button></div></div>`);
-   if($('#cp'))$('#cp').onclick=()=>{try{navigator.clipboard.writeText(inv).then(()=>toast('Kod kopyalandı'),()=>toast('Kodu elle yaz: '+inv))}catch(e){toast('Kodu elle yaz: '+inv)}};
-   $('#cancel').onclick=()=>{location.href=location.href.split('#')[0]};return}
-  if(NET.mode==='online')return;const key='menu'+menuView+(NET.room?'r':'n')+(roomLoad()?'R':'');if(lastOvKey===key)return;lastOvKey=key;
-  let nm='';try{nm=localStorage.getItem('kd-name')||''}catch(e){}
-  if(menuView==='profile'){drawJournal();return}
-  if(menuView==='invite'){ov(`<div class="card" style="max-width:560px"><button class="back" id="back">‹ Ana menü</button><h1>Kale Düellosu</h1><p class="sub">Bir düelloya davet edildin. Oda kodu: <b style="color:var(--gold);letter-spacing:.15em">${esc(INV.code)}</b></p><label style="font-weight:800;font-size:14px">Adın</label><br><input class="tx" id="nm" maxlength="16" value="${esc(nm)}" placeholder="Adını yaz"><div class="btns"><button class="btn pri" id="go" ${NET.room?'':'disabled'}>Düelloya katıl</button></div>${NET.room?'':'<p class="sub" style="margin-top:8px;font-size:13px">Bağlantı hazırlanıyor…</p>'}<p class="sub" style="margin-top:10px;font-size:13px">İpucu: oyun yan çevrilmiş telefonda oynanır.</p></div>`);
-   $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};$('#go').onclick=()=>{audio();const v=($('#nm').value||'').trim().slice(0,16);if(!v)return toast('Önce adını yaz');NET.me=v;try{localStorage.setItem('kd-name',v)}catch(e){}goOnline(1,INV.code,INV.key)};return}
-  if(menuView==='bot'&&false){ov(`<div class="card" style="max-width:520px;text-align:center"><h2>İlk kez mi oynuyorsun?</h2><p class="sub">Kısa öğretici seni kolay bota karşı adım adım oynatır: nişan, rüzgâr, çekirdekler, güçler. 2-3 dakika sürer.</p><div class="btns" style="justify-content:center"><button class="btn pri" id="tgo">Öğreticiyi başlat</button><button class="btn" id="tskip">Atla</button></div></div>`);
-   const seen=()=>{try{localStorage.setItem('kd-tut-offer','1')}catch(e){}};$('#tgo').onclick=()=>{audio();seen();tutStart()};$('#tskip').onclick=()=>{seen();lastOvKey='';screens()};return}
-  if(menuView==='bot'){ov(`<div class="card chapter trials" style="max-width:540px"><button class="back" id="back">‹ Geri</button>${modeChoice()}<h2>Bota karşı</h2><div class="vbtns">${Object.entries(BOTL).filter(([k])=>k!=='egitim').map(([k,v],i)=>`<button class="btn tlv ${k==='orta'?'pri':''}" data-lv="${k}"><span class="ranks">${'◆'.repeat(i+1)}</span><span>${v.n}<small>${['Nişan ve güçleri denemek için.','Rekabetçi oynar, ara sıra ıskalar.','Rüzgârı okur, kristalleri kovalar.'][i]}</small></span></button>`).join('')}</div></div>`);
-   $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};
-   bindMode();
-   document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{audio();BOT.lvl=b.dataset.lv;const v=nm||NET.me||'Sen';NET.mode='local';NET.bot=1;commit({t:'init',seed:(Math.random()*4294967295)>>>0,quickMap:duelChoice,names:[v,'Bot ('+BOTL[BOT.lvl].n+')']})});return}
-  if(menuView==='oldinv'){ov(`<div class="card" style="max-width:520px;text-align:center"><h2>Bu davet linki eski</h2><p class="sub">Link oyunun eski sürümünden kalmış. Rakibinden yeni bir davet linki iste.</p><div class="btns" style="justify-content:center"><button class="btn pri" id="back">Ana menü</button></div></div>`);
-   $('#back').onclick=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}OLDINV=false;menuView='main';lastOvKey='';screens()};return}
-  if(menuView==='join'){ov(`<div class="card" style="max-width:520px"><button class="back" id="back">‹ Geri</button><h2>Koda katıl</h2><p class="sub">Rakibinin ekranındaki 6 karakterlik kodu yaz.</p><div class="jrow"><input class="tx" id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7MPRW" style="text-transform:uppercase;letter-spacing:.3em;font-size:22px;text-align:center"><button class="btn" id="paste">Yapıştır</button></div><div class="btns"><button class="btn pri" id="go">Bağlan</button></div></div>`);
-   const ci=$('#code');ci.oninput=()=>{ci.value=[...ci.value.toUpperCase()].filter(ch=>NETCFG.codeChars.includes(ch)).join('').slice(0,6)};
-   $('#paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();ci.value=t;ci.oninput()}catch(e){toast('Yapıştırılamadı; kodu elle yaz')}};
-   $('#back').onclick=()=>{menuView='friend';lastOvKey='';screens()};$('#go').onclick=()=>{const c=parseInvite(ci.value);if(!c)return toast('Kod 6 karakter olmalı');goOnline(1,c.code)};return}
-  if(menuView==='friend'){ov(`<div class="card chapter party" style="max-width:520px"><button class="back" id="back">‹ Geri</button>${modeChoice()}<h2>Arkadaşınla</h2>
-   <input class="tx" id="nm" maxlength="16" value="${esc(nm)}" placeholder="Adını yaz" aria-label="Adın">
-   <div class="vbtns"><button class="btn pri" id="host" ${NET.room?'':'disabled'}>Oda kur</button><button class="btn" id="join" ${NET.room?'':'disabled'}>Koda katıl</button><button class="btn" id="hot">Aynı cihazda</button></div>
-   ${NET.room?'':'<p class="sub" style="margin-top:8px;font-size:13px">Çevrim içi bağlantı hazırlanıyor…</p>'}</div>`);
-   bindMode();
-   const save=()=>{const v=($('#nm').value||'').trim().slice(0,16);NET.me=v;try{localStorage.setItem('kd-name',v)}catch(e){}return v};
-   $('#back').onclick=()=>{save();menuView='main';lastOvKey='';screens()};
-   $('#hot').onclick=()=>{audio();const v=save()||'Oyuncu 1';NET.mode='local';commit({t:'init',seed:(Math.random()*4294967295)>>>0,quickMap:duelChoice,names:[v,rivalName(v)]})};
-   $('#host').onclick=()=>{audio();save();if(!NET.me)return toast('Önce adını yaz');goOnline(0,newCode())};
-   $('#join').onclick=()=>{audio();save();if(!NET.me)return toast('Önce adını yaz');menuView='join';lastOvKey='';screens()};return}
-  if(menuView==='tut'){const L=TUTL.map((t,i)=>{const dn=tutDoneLv(i+1),open=i===0||tutDoneLv(i);return`<button class="btn tlv ${dn?'done':''} ${open&&!dn&&i>0?'pri':''}" data-tl="${i+1}" ${open?'':'disabled'}><span class="tn">${dn?'✓':i+1}</span><span><b>${t.n}</b><small>${t.d}</small></span></button>`}).join('');
-   ov(`<div class="card chapter study" style="max-width:560px"><button class="back" id="back">‹ Geri</button><h2>Akademi</h2><div class="vbtns tlvs"><button class="btn tlv pri" id="quick"><span class="tn">✦</span><span><b>İlk atış</b><small>Dört hedef · Süresiz talim</small></span></button>${L}</div><div class="btns"><button class="lnk" id="tskipall">${tutAllDone()?'':'Öğreticiyi atla'}</button></div></div>`);
-   $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};
-   $('#quick').onclick=()=>{audio();tutStart(1,false,true)};
-   document.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{audio();tutStart(+b.dataset.tl)});
-   $('#tskipall').onclick=()=>{if(tutAllDone())return;try{localStorage.setItem('kd-tut-done','1')}catch(e){}menuView='main';lastOvKey='';screens()};
-   if(tutAllDone())$('#tskipall').remove();return}
-  if(menuView==='how'){
-   ov(`<div class="card how2">${howHtml()}<div class="btns" style="justify-content:center"><button class="btn" id="tut">Öğreticiyi başlat</button><button class="btn pri" id="back">Anladım</button></div></div>`);
-   $('#back').onclick=()=>{menuView='main';lastOvKey='';screens()};$('#tut').onclick=()=>{audio();menuView='tut';lastOvKey='';screens()};return}
-  const tutDone=tutAllDone()||displayPref('kd-quick',false),rl=roomLoad()&&!INV?roomLoad():null;
-  const mode=(id,n,sub)=>`<button class="btn big" id="${id}"><span>${n}<small>${sub}</small></span><i></i></button>`;
-  const embers=Array.from({length:30},(_,i)=>`<i style="left:${40+hrand(i+9)*62}%;top:${20+hrand(i+50)*66}%;width:${i%3+1}px;height:${i%2+2}px;animation-delay:-${i*.844}s;animation-duration:${3+hrand(i+6)*5}s"></i>`).join('');
-  ov(`<div class="ashfield" aria-hidden="true">${embers}</div><div class="card menu m2"><div class="menuStack"><h1><span>Kale</span> Düellosu<div class="seals" aria-hidden="true">${ELS.map(e=>`<i class="crest crest-${e}"></i>`).join('')}</div></h1>
-  ${rl?`<div id="resume"><b>Oda ${esc(rl.code)}</b><button class="btn pri" id="rgo">Dön</button><button class="btn" id="rdrop">Vazgeç</button></div>`:''}
-  <div class="matchTypes" role="group" aria-label="Maç türü">
-   <button id="classicMode" title="İki raunt kazanan alır"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6l5.5 4.3L12 3l4.5 7.3L22 6l-2.5 11h-15zM5 18.5h14V21H5z"/></svg>Klasik</button>
-   <button id="quickMode" title="Tek raunt"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 2h9l-6 8h6L6 23l4-10H4z"/></svg>Hızlı Düello</button>
-   <button id="menuMap" hidden></button>
-  </div>
-  <div class="mbig">${tutDone?'':mode('tutb','Öğretici','İlk atış · Akademi')}
-   ${mode('bot','Bota karşı','Kolay · Orta · Zor')}
-   ${mode('friend','Arkadaşınla','Oda kur · Katıl · Aynı cihaz')}</div>
-  <div class="lnks">${tutDone?'<button class="lnk" id="tutb">Akademi</button>':''}<button class="lnk" id="howb">Nasıl oynanır?</button>${showA2hs()?'<button class="lnk" id="a2go">Tam ekran</button>':''}</div>
-  </div></div><button id="profile" style="--tone:${titleOf()[2]}">${markOf(book.crest)}Profil</button><button id="soundMenu" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M2 6H6M10 6H22M2 12H14M18 12H22M2 18H8M12 18H22"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>`);
-  bindMenuTypes();
-  $('#profile').onclick=()=>{audio();menuView='profile';lastOvKey='';screens()};
-  $('#soundMenu').onclick=()=>{audio();bmOpen('sound')};
-  const save=()=>NET.me;
-  $('#howb').onclick=()=>{audio();save();menuView='how';lastOvKey='';screens()};
-  $('#tutb').onclick=()=>{audio();save();menuView='tut';lastOvKey='';screens()};
-  if($('#rgo')){$('#rgo').onclick=()=>{audio();const o=roomLoad();if(!o||!NET.room){toast('Bağlantı hazırlanıyor, biraz bekle');return}NET.me=o.me||save()||'Oyuncu';goOnline(o.role,o.code,o.key,o)};$('#rdrop').onclick=()=>{roomClear();lastOvKey='';screens()}}
-  if($('#a2go'))$('#a2go').onclick=()=>{audio();a2hsGuide()};
-  $('#bot').onclick=()=>{audio();save();menuView='bot';lastOvKey='';screens()};
-  $('#friend').onclick=()=>{audio();save();menuView='friend';lastOvKey='';screens()};
-  return}
+ if(!d){climate.key='';showFront();return}
  if(animQ.length)return;
  const ph=d.phase,act=actorOf(d);
  if(triumph||(ph==='shop'||ph==='over')&&performance.now()<overDelay){ov(null);lastOvKey='';return}
@@ -5318,10 +5405,11 @@ function screens(){
   }).join('')}</table>`:'';
   const hero=s=>`<span>${esc(d.names[s])}<i class="crest crest-${d.el[s]}"></i></span>`;
   ov(`<div class="card finale"><h1>${esc(d.names[w])} kazandı!</h1><div class="lineup">${hero(0)}<b>${d.wins[0]} – ${d.wins[1]}</b>${hero(1)}</div>
-  ${summary}<div class="review">${highlight?'<button id="watch" class="lnk">▶ En güçlü atış</button>':''}${pivot&&pivot!==highlight?'<button id="turning" class="lnk">▶ Dönüm noktası</button>':''}${lastReport?`<button class="lnk" id="report">Maç raporu${lastReport.newTitles.length?' ✦':''}</button>`:''}</div><div class="btns" style="justify-content:center"><button class="btn pri" id="rm">Rövanş</button>${NET.bot?'<button class="btn" id="dif">Zorluğu değiştir</button>':''}<button class="btn" id="mm">Ana menü</button></div></div>`);
+  ${summary}<div class="review">${highlight?'<button id="watch" class="lnk">▶ En güçlü atış</button>':''}${pivot&&pivot!==highlight?'<button id="turning" class="lnk">▶ Dönüm noktası</button>':''}${lastReport?`<button class="lnk" id="report">Maç raporu${lastReport.newTitles.length?' ✦':''}</button>`:''}</div><div class="btns" style="justify-content:center"><button class="btn pri" id="rm">Rövanş</button>${NET.bot?'<button class="btn" id="dif">Zorluğu değiştir</button>':''}${!host&&pref("kd-invite-lesson")==="1"?`<button class="btn" id="suggestLesson">İlk Düello</button>`:""}<button class="btn" id="mm">Ana menü</button></div></div>`);
   if($('#report'))$('#report').onclick=()=>showReport(lastReport);
   if($('#watch'))$('#watch').onclick=()=>startHighlight();
   if($('#turning'))$('#turning').onclick=()=>startHighlight(pivot);
+  if($('#suggestLesson')){$('#suggestLesson').onclick=()=>{roomClear();pref('kd-welcome','lesson');location.href=location.href.split('#')[0]};pref('kd-invite-lesson','0')}
   $('#mm').onclick=()=>{audio();goMenu()};if($('#dif'))$('#dif').onclick=()=>{audio();goMenu(true);menuView='bot';lastOvKey='';screens()};if(host)$('#rm').onclick=()=>send({t:'rematch',seed:(Math.random()*4294967295)>>>0,p:0});else bindRematch();return}}
 function howHtml(){const T=(i,h,t)=>`<div class="ht">${i}<div><b>${h}</b><span>${t}</span></div></div>`;
  return`<h2>Nasıl oynanır?</h2><div class="hgrid">
@@ -5334,7 +5422,7 @@ function howHtml(){const T=(i,h,t)=>`<div class="ht">${i}<div><b>${h}</b><span>$
    </div><div class="legend">${Object.entries(PU).map(([k,u])=>`<span style="color:${u.c}">${ico(k)}<span style="color:#d6d0c6">${u.n}</span></span>`).join('')}</div>
    `}
 let draftSel=null;
-const firstOpen=()=>{try{return!localStorage.getItem('kd-first')&&!localStorage.getItem('kd-tut-done')}catch(e){return false}};
+
 let introKey='';
 function intro(d){const el=$('#intro');if(!d||d.phase!=='play'||!d.el[0]){introKey='';travel.start=0;stage.classList.remove('discover');el.classList.remove('on');clearTimeout(intro.t);return}
  const key=d.round+'|'+d.map+'|'+d.el.join();if(introKey===key)return;introKey=key;if(d.tut||d.turnNo>1){el.classList.remove('on');return}
@@ -5351,7 +5439,7 @@ $('#fire').onclick=()=>{audio();fireNow()};$('#cxl').onclick=()=>{pmode=null;bar
 // savaş menüsü: bota karşı ve aynı cihazda oyun durur; çevrim içinde yalnız menü açılır
 let paused=false;
 function bmOpen(why){const bm=$('#bm'),solo=NET.mode!=='online'&&!!S;paused=solo;closePop();bm.classList.add('on');
- bm.innerHTML=`<div class="card"><h2>${why==='sound'?'Ayarlar':why==='hidden'?'Devam edelim mi?':solo?'Duraklatıldı':'Menü'}</h2>${NET.mode==='online'?'<p class="sub">Çevrim içi maç durmaz; süre işlemeye devam eder.</p>':''}<div class="vbtns"><button class="btn pri" id="bmc">${why==='sound'?'Tamam':'Devam'}</button>${why==='hidden'?'':`<div class="vols">${[['s','Efektler','snd'],['m','Müzik','music']].map(([k,n])=>`<label class="vol"><span>${n}</span><input type="range" min="0" max="100" step="5" value="${VOL[k]}" data-k="${k}"><b>${VOL[k]}%</b></label>`).join('')}</div>${fsAvail()?'<button class="btn" id="bmf">Tam ekran</button>':''}<button class="btn" id="bmh">Nasıl oynanır</button><button class="btn" id="bmm">Menüye dön</button>`}</div></div>`;
+ bm.innerHTML=`<div class="card"><h2>${why==='sound'?'Ayarlar':why==='hidden'?'Devam edelim mi?':solo?'Duraklatıldı':'Menü'}</h2>${NET.mode==='online'?'<p class="sub">Çevrim içi maç durmaz; süre işlemeye devam eder.</p>':''}<div class="vbtns"><button class="btn pri" id="bmc">${why==='sound'?'Tamam':'Devam et'}</button>${why==='hidden'?'':`<div class="vols">${[['s','Efektler','snd'],['m','Müzik','music']].map(([k,n])=>`<label class="vol"><span>${n}</span><input type="range" min="0" max="100" step="5" value="${VOL[k]}" data-k="${k}"><b>${VOL[k]}%</b></label>`).join('')}</div>${WEB_EXTRAS&&!isStandalone()?'<button class="btn" id="bmf">Tam ekran</button>':''}<button class="btn" id="allOptions">Tüm ayarlar</button><button class="btn" id="bmh">Nasıl oynanır?</button><button class="btn" id="bmm">Maçtan ayrıl</button>`}</div></div>`;
  $('#bmc').onclick=()=>{audio();bmClose()};if(why==='hidden')return;
  if(inBattle()&&QUAL.battleFps){
   const meter=document.createElement('span');meter.className='fps';meter.textContent=QUAL.battleFps+' FPS';
@@ -5367,7 +5455,24 @@ function bmOpen(why){const bm=$('#bm'),solo=NET.mode!=='online'&&!!S;paused=solo
  toggle('kd-readable','Yazı',stage.classList.contains('readable'),v=>stage.classList.toggle('readable',v),'Büyük','Normal');
  toggle('kd-lean','Grafik',!QUAL.auto,v=>{QUAL.auto=!v;QUAL.lv=v?0:2;QUAL.low=QUAL.n=QUAL.acc=0;if(!v)stage.classList.remove('fastBlit');climate.key='';resize()},'Düşük','Otomatik');
  bm.querySelectorAll('.vol input').forEach(r=>{r.oninput=()=>{audio();const v=+r.value;r.nextElementSibling.textContent=v+'%';r.dataset.k==='s'?setVol(v,null):setVol(null,v)};r.onchange=()=>{if(r.dataset.k==='s')sfx('ui')}});if($('#bmf'))$('#bmf').onclick=()=>{audio();goFS()};
- if(why==='sound'){$('#bmh').remove();$('#bmm').remove();bm.querySelector('.vbtns').append($('#bmc'));return}
+ const full=why==='sound'||why==='all';
+ if(!full){opts.hidden=true;$('#allOptions').onclick=()=>bmOpen('all')}
+ else{
+  for(const id of ['#bmh','#bmm','#allOptions'])$(id).remove();
+  const bar=document.createElement('nav'),box=bm.querySelector('.vbtns'),fs=$('#bmf');
+  bar.className='pref36';box.before(bar);box.append($('#bmc'));
+  bm.querySelector('h2').textContent='Ayarlar';
+  if(why==='all'){$('#bmc').textContent='Geri';$('#bmc').onclick=()=>bmOpen()}
+  const general=document.createElement('div');general.textContent=fs?'':'Tam ekran etkin';box.prepend(general);
+  function pick(i){
+   bar.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+   bm.querySelectorAll('.vol').forEach(v=>v.hidden=i!==0);
+   [...opts.children].forEach((b,j)=>b.hidden=i!==(j===2?1:2));opts.hidden=i===0||i===3;
+   general.hidden=i!==3||!!fs;if(fs)fs.hidden=i!==3;
+  }
+  ['Ses','Grafik','Erişilebilirlik','Genel'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>pick(i);bar.append(b)});
+  pick(0);return
+ }
  $('#bmh').onclick=()=>{bm.innerHTML=`<div class="card how2">${howHtml()}<div class="btns" style="justify-content:center"><button class="btn pri" id="bmb">Geri</button></div></div>`;$('#bmb').onclick=()=>bmOpen()};
  $('#bmm').onclick=()=>{if(!confirm(NET.mode==='online'?'Odadan çıkılsın mı? Maç sona erer.':'Maçtan çıkıp ana menüye dönülsün mü? İlerleme kaybolur.'))return;bmClose();if(TUT.on){tutEnd('main');return}goMenu(true)}}
 function bmClose(){paused=!!(FM.cur&&!FM.slowing);$('#bm').classList.remove('on');$('#bm').innerHTML=''}
@@ -5393,12 +5498,235 @@ function a2hsGuide(){const t=$('#tip');t.classList.add('on','guide');
 function goFS(){const el=document.documentElement;
  if(canFS()){try{if(!(document.fullscreenElement||document.webkitFullscreenElement)){const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);r&&r.catch&&r.catch(()=>iosTip())}else(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){iosTip()}}
  else a2hsGuide()}
-function iosTip(){const t=$('#tip');t.classList.add('on');t.innerHTML=`<b>iPhone'da tam ekran</b><p>Safari'de alttaki <b>Paylaş</b> düğmesine dokun, <b>Ana Ekrana Ekle</b>'yi seç. Sonra oyunu ana ekrandaki <b>Kale Düellosu</b> simgesinden aç: adres çubuğu olmadan tam ekran açılır.</p><p style="opacity:.75">Ana ekrandan açan rakip “Arkadaşınla → Koda katıl”a 6 karakterlik kodu yazar.</p><button class="btn" id="tipx">Tamam</button>`;$('#tipx').onclick=()=>t.classList.remove('on')}
+function iosTip(){const t=$('#tip');t.classList.add('on');t.innerHTML=`<b>iPhone'da tam ekran</b><p>Safari'de alttaki <b>Paylaş</b> düğmesine dokun, <b>Ana Ekrana Ekle</b>'yi seç. Sonra oyunu ana ekrandaki <b>Kale Düellosu</b> simgesinden aç: adres çubuğu olmadan tam ekran açılır.</p><p style="opacity:.75">Ana ekrandan açan rakip “Arkadaşınla Oyna → Katıl”a 6 karakterlik kodu yazar.</p><button class="btn" id="tipx">Tamam</button>`;$('#tipx').onclick=()=>t.classList.remove('on')}
 
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#code'))$('#go').click()});
-ui();requestAnimationFrame(frame);
+// Hazır onayı yalnızca geçerli oda oturumuna ve harita seçimine aittir.
+let lobby=null;
+function newLobby(role,resume){
+ if(role===0&&resume)duelChoice=resume.choice||'';
+ if(role===1)duelChoice='';
+ lobby={ticket:role===0?newCode():'',ready:false,peer:null,remote:false}
+}
+function lobbyPacket(){
+ return S||!lobby?null:{ticket:lobby.ticket,choice:duelChoice,ready:lobby.ready}
+}
+function changeLobby(){
+ lobby.ticket=NET.role?'':newCode();lobby.ready=lobby.remote=false;
+ pres();roomSave();screens()
+}
+function syncLobby(peer){
+ const ps=peer?.presence,packet=ps?.lobby;
+ if(!packet||ps.role!==1-NET.role){
+  if(lobby.peer){lobby.peer=null;changeLobby()}
+  return
+ }
+ if(lobby.peer&&lobby.peer.peer!==peer.peer){
+  lobby.peer=null;changeLobby();return
+ }
+ NET.restoring=false; // Oturuma döndük, henüz maç başlamadı.
+ lobby.peer=peer;
+ if(NET.role===1&&lobby.ticket!==packet.ticket){
+  lobby.ready=false;lobby.ticket=packet.ticket;
+  duelChoice=['random',...MAPK].includes(packet.choice)?packet.choice:''
+ }
+ lobby.remote=!!(lobby.ticket&&packet.ticket===lobby.ticket&&packet.ready);
+ if(NET.role===0&&lobby.ready&&lobby.remote){
+  const seed=(Math.random()*4294967295)>>>0;
+  hostAppend({t:'init',seed,quickMap:duelChoice,emblems:[playerEmblem(),ps.emblem],names:[NET.me||'Oyuncu 1',String(ps.name||'Oyuncu 2').slice(0,18)],rid:'init'+seed});
+  roomSave();return
+ }
+ screens()
+}
+function drawLobby(){
+ const host=NET.role===0,ps=lobby.peer?.presence,inv=NET.code;
+ const key=JSON.stringify(['hall',host,inv,lobby.ready,lobby.remote,lobby.ticket,ps?.name,ps?.emblem,duelChoice,!!NET.nr]);
+ if(lastOvKey===key)return;lastOvKey=key;
+ const flag=(name,emb,ok)=>`<div>${badge36(emb?.crest,name,Number.isInteger(emb?.title)&&honours[emb.title]?.[0]||'Kale Muhafızı')}<b class="${ok?'lit':''}">${ok?'✓ Hazır':'Hazırlanıyor'}</b></div>`;
+ const me=flag(NET.me||('Oyuncu '+(NET.role+1)),playerEmblem(),lobby.ready);
+ const rival=ps?flag(String(ps.name||'Rakip').slice(0,18),ps.emblem,lobby.remote):'<div></div>';
+ mountFront('court hall',`${motes(14)}<button class="retro" id="cancel">‹ Ayrıl</button>
+ <div class="circle36">${host?me:rival}<div class="invite36"><small>ODA KODU</small><b class="code">${esc(inv)}</b><button id="cp">Kodu kopyala</button>
+ <small>${!NET.nr?'Bağlanılıyor…':!ps?host?'Rakip bekleniyor…':'Oda sahibi bekleniyor…':host?'Oda sahibisin':'Odaya katıldın'}</small></div>${host?rival:me}</div>
+ <div class="lobbyBar">${host?formats36():`<b id="chosenMode">${ps?duelChoice?'Hızlı Düello · '+mapName():'Klasik':'Ayarlar bekleniyor'}</b>`}
+ <button class="command prime" id="ready36" aria-pressed="${lobby.ready}" ${!ps||!lobby.ticket?'disabled':''}>${lobby.ready?'Vazgeç':'Hazırım'}</button></div>`);
+ if(host)formatsBind(changeLobby);
+ $('#cancel').onclick=()=>{roomClear();location.href=location.href.split('#')[0]};
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(inv);hintFront('Kod kopyalandı')}catch{hintFront('Oda kodu '+inv)}};
+ $('#ready36').onclick=()=>{if(!lobby.peer||S)return;lobby.ready=!lobby.ready;pres();if(!S)screens()}
+}
+
+
+// Menü akışı. İlk ziyaret durumu öğretici kazanımlarından bağımsız tutulur.
+function pref(k,v){try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)}catch{return null}}
+NET.me=pref('kd-name')||'';
+const newcomer=!pref('kd-profile')&&!['kd-name',careerKey,'kd-tut-done','kd-tut-1','kd-tut-2','kd-tut-3','kd-plays','kd-first','kd-room','kd-quick'].some(k=>pref(k)!==null);
+let welcome=pref('kd-welcome')||'';
+if(newcomer&&!welcome)welcome='lesson';
+if(welcome&&INV)welcome='profile';
+if(welcome){pref('kd-welcome',welcome);menuView=welcome}
+function memorizeProfile(){welcome='';pref('kd-profile','1');pref('kd-welcome','')}
+function frontSound(kind){
+ audio();if(!AC||!GS||muted)return;
+ const t=AC.currentTime;
+ if(kind==='seal'){tone(t,168,82,.095,.21);grain(t,780,110,.047,.18);tone(t+.055,824,820,.017,.44)}
+ else if(kind==='tut'||kind==='how'){grain(t,1830,680,.028,.16);grain(t+.075,980,2320,.015,.14)}
+ else if(kind==='play'||kind==='bot'){grain(t,520,115,.052,.18);tone(t,147,74,.048,.19);tone(t+.04,665,662,.01,.31)}
+ else grain(t,670,180,.04,.105)
+}
+function hintFront(msg='Çok yakında!'){
+ const n=document.createElement('span');n.className='notice36';n.setAttribute('role','status');n.textContent=msg;
+ $('.notice36')?.remove();stage.append(n);setTimeout(()=>n.remove(),1550)
+}
+$('#ov').addEventListener('click',e=>{if(e.target.closest('[data-soon]'))hintFront()});
+function repaintFront(){lastOvKey='';screens()}
+function visit(view,back=false){
+ const root=$('#ov'),old=root.querySelector('.front,.journal,.how2');
+ if(old?.inert)return;
+ frontSound(view);
+ const ms=gentle||!QUAL.lv||!old?.animate?0:back?155:menuView==='main'||view==='bot'?380:180;
+ const bg=getComputedStyle(root).background;
+ const open=()=>{
+  if(S||NET.mode==='online'||old&&!old.isConnected)return;
+  menuView=view;repaintFront();
+  if(!ms)return;
+  const next=root.querySelector('.front,.journal,.how2');
+  if(bg!==getComputedStyle(root).background){
+   const layer=document.createElement('div');layer.style.cssText='position:absolute;inset:0;pointer-events:none';layer.style.background=bg;
+   root.prepend(layer);layer.animate({opacity:[1,0]},ms*.58).onfinish=()=>layer.remove()
+  }
+  next?.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:ms*.58,easing:'ease-out'})
+ };
+ if(!ms)return open();
+ old.inert=true;old.animate({opacity:[1,0]},{duration:ms*.42,fill:'forwards'}).onfinish=open
+}
+function motes(n=20){return `<div class="ashfield" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i style="left:${hrand(i+9)*99}%;top:${25+hrand(i+50)*75}%;width:${i%2+1}px;height:2px;animation-delay:-${i*.844}s;animation-duration:${4+hrand(i+6)*5}s"></i>`).join('')}</div>`}
+const lock36='<svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3h2v12H4V10zm3 0h6V7a3 3 0 0 0-6 0zm2 4v5h2v-5z"/></svg>';
+const badge36=(el,name,title)=>`<div class="standard cloth-${ELS.includes(el)?el:'fire'}">${markOf(el)}<strong>${esc(name||'Sen')}</strong><small>${esc(title)}</small></div>`;
+function mountFront(cls,html,back){
+ ov(`<section class="front ${cls}">${back?'<button id="back" class="retro">‹ Geri</button>':''}${html}</section>`);
+ if(back)$('#back').onclick=()=>visit(back,true)
+}
+function homeFront(){
+ const room=roomLoad();
+ mountFront('gate',`<div class="weather" aria-hidden="true"><i class="mist"></i><i class="storm"></i><i class="pennon"></i><i class="windows"></i><i class="flock">${[0,1,2,3,4].map(i=>`<b style="top:${Math.abs(i-2)*5}px;left:${i*11}px"></b>`).join('')}</i>${motes(28)}</div>
+ <button id="profile" style="--tone:${titleOf()[2]}">${markOf(book.crest)}Profil</button>
+ <button id="soundMenu" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M2 6H6M10 6H22M2 12H14M18 12H22M2 18H8M12 18H22"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>
+ <div class="royal"><h1><span>Kale</span>Düellosu</h1><div class="marks">${ELS.map(markOf).join('')}</div>
+ ${room?`<div class="recover"><button id="rgo">${esc(room.code)} · Dön</button><button id="rdrop" aria-label="Odayı unut">×</button></div>`:''}
+ <button class="command prime" id="bot">Oyna</button>
+ <button class="command" id="friend">Arkadaşınla Oyna</button>
+ <button class="command" id="tutb">Akademi</button></div>`);
+ $('#profile').onclick=()=>visit('profile');$('#soundMenu').onclick=()=>{audio();bmOpen('sound')};
+ $('#bot').onclick=()=>visit('play');$('#friend').onclick=()=>visit('friend');$('#tutb').onclick=()=>visit('tut');
+ if(room){
+  $('#rgo').onclick=()=>{audio();NET.me=room.me||NET.me||'Oyuncu';goOnline(room.role,room.code,room.key,room)};
+  $('#rdrop').onclick=()=>{roomClear();repaintFront()}
+ }
+}
+function playFront(){
+ const modes=[['ranked','Dereceli','Çok yakında!','taht','<i class="banner36"></i>'],['classicMode','Klasik','İki raunt kazan','klasik','<i class="mist"></i>'+motes(15)],['quickMode','Hızlı Düello','Tek raunt','hizli','<i class="storm"></i>']];
+ mountFront('portals',`<h2>Modunu seç</h2><div class="triptych">${modes.map(([id,name,sub,scene,fx],i)=>`<button id="${id}" ${i?'':'data-soon'} style="--art:url(img/sahne/${scene}.webp)"><i class="art36"></i>${fx}<span>${i?'':lock36}<b>${name}</b><small>${sub}</small></span></button>`).join('')}</div>`,'main');
+ for(const id of ['classicMode','quickMode'])$('#'+id).onclick=()=>{duelChoice=id==='quickMode'?'random':'';$('#'+id).classList.add('opening');visit('bot')}
+}
+const mapName=()=>MAPS[duelChoice]?.n||'Rastgele';
+function formats36(bot=false){
+ return `<div class="series36">${bot?'':`<button data-format="" aria-pressed="${!duelChoice}">Klasik</button><button data-format="random" aria-pressed="${!!duelChoice}">Hızlı Düello</button>`}${duelChoice?`<label>Harita <select id="menuMap" aria-label="Harita">${['random',...MAPK].map(k=>`<option value="${k}" ${k===duelChoice?'selected':''}>${MAPS[k]?.n||'Rastgele'}</option>`).join('')}</select></label>`:''}</div>`
+}
+function formatsBind(change=repaintFront){
+ const set=v=>{if(duelChoice===v)return;duelChoice=v;change()};
+ document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>set(b.dataset.format?duelChoice||'random':''));
+ if($('#menuMap'))$('#menuMap').onchange=e=>set(e.target.value)
+}
+function setupFront(bot){
+ const head=bot?(duelChoice?'Hızlı Düello':'Klasik'):'Aynı Cihazda Oyna';
+ mountFront('arrange '+(duelChoice?'swift':'regular'),`<div class="slab"><h2>${head}</h2>
+ ${formats36(bot)}
+ ${bot?`<button class="command" data-soon>${lock36} Çevrim İçi Rakip Bul</button><div class="legend36">Bota karşı</div><div class="ranks36">${Object.entries(BOTL).filter(([k])=>k!=='egitim').map(([k,v],i)=>`<button class="command" data-lv="${k}"><small>${'◆'.repeat(i+1)}</small>${v.n}</button>`).join('')}</div>`:
+ `<p>${esc(NET.me||'Oyuncu 1')}　·　${esc(rivalName(NET.me||'Oyuncu 1'))}</p><button id="startHot" class="command prime">Başla</button>`}</div>`,bot?'play':'friend');
+ formatsBind();
+ document.querySelectorAll('[data-lv],#startHot').forEach(b=>b.onclick=()=>{
+  audio();const v=NET.me||(bot?'Sen':'Oyuncu 1');NET.mode='local';NET.bot=bot?1:0;if(bot)BOT.lvl=b.dataset.lv;
+  commit({t:'init',seed:(Math.random()*4294967295)>>>0,quickMap:duelChoice,names:[v,bot?'Bot ('+BOTL[BOT.lvl].n+')':rivalName(v)]})
+ })
+}
+function friendFront(){
+ mountFront('friends',`<div class="slab"><h2>Arkadaşınla Oyna</h2><button class="command prime" id="host">Yeni Oda Kur</button>
+ <div class="legend36">Oda koduyla katıl</div><div class="join36"><input class="tx" id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7MPRW" aria-label="Oda kodu"><button id="paste" aria-label="Yapıştır">Yapıştır</button><button class="command" id="go">Katıl</button></div>
+ <button class="command" id="hot">Aynı Cihazda Oyna</button></div>`,'main');
+ const ci=$('#code');ci.oninput=()=>{ci.value=[...ci.value.toUpperCase()].filter(ch=>NETCFG.codeChars.includes(ch)).join('').slice(0,6)};
+ $('#paste').onclick=async()=>{try{ci.value=await navigator.clipboard.readText();ci.oninput()}catch{hintFront('Kodu elle yazabilirsin')}};
+ $('#hot').onclick=()=>{duelChoice='';visit('hot')};
+ $('#host').onclick=()=>{audio();duelChoice='';goOnline(0,newCode())};
+ $('#go').onclick=()=>{const c=parseInvite(ci.value);if(!c)return hintFront('6 karakterli oda kodunu yaz');audio();goOnline(1,c.code)}
+}
+function academyFront(){
+ const lessons=TUTL.map((t,i)=>{const done=tutDoneLv(i+1),open=i===0||tutDoneLv(i);return `<button class="lesson36 ${done?'done':open?'next':''}" data-tl="${i+1}" ${open?'':'disabled'}><i>${done?'✓':i+1}</i>${t.n}</button>`}).join('');
+ mountFront('library',`<i class="candles"></i>${motes(26)}<div class="scroll36"><h2>Akademi</h2><div class="legend36">Öğretici</div>
+ <div class="leaves">${lessons}<button class="lesson36" id="quick"><i>✦</i>İlk atış</button></div>
+ <div class="extras36"><button data-soon>${lock36} Antrenman Sahası</button><button data-soon>${lock36} Element Kitabı</button></div>
+ <button id="howb" class="command">Nasıl Oynanır?</button></div>`,'main');
+ $('#quick').onclick=()=>{audio();tutStart(1,false,true)};
+ document.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{audio();tutStart(+b.dataset.tl)});
+ $('#howb').onclick=()=>visit('how')
+}
+function editProfile(name,first=false){
+ let choice=book.crest;
+ mountFront('court tailor',`${motes()}<form id="jedit"><div id="preview36">${badge36(choice,name||'Adın',titleOf()[0])}</div>
+ <div class="sewing"><h2>Adını tarihe yaz</h2>
+ <input class="tx" id="jname" aria-label="Oyuncu adın" autocomplete="off" maxlength="16" required placeholder="Oyuncu adın" value="${esc(name)}">
+ ${first?'':`<input class="tx" id="jpartner" autocomplete="off" maxlength="16" aria-label="Aynı cihazda rakibin" placeholder="Aynı cihazda rakibin" value="${esc(book.partner)}">`}
+ <div class="badges36">${ELS.map(el=>`<button type="button" data-crest="${el}" aria-pressed="${el===choice}">${markOf(el)}${EL[el].n}</button>`).join('')}</div>
+ <button class="command prime jcta">${first?(INV?'Kaydet ve Katıl':'Sancağı Mühürle'):'Kaydet'}</button></div></form>`,first?null:'profile');
+ const buttons=document.querySelectorAll('[data-crest]'),input=$('#jname'),preview=$('#preview36');
+ input.oninput=()=>preview.querySelector('strong').textContent=input.value.trim()||'Adın';
+ buttons.forEach(b=>b.onclick=()=>{choice=b.dataset.crest;buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));preview.innerHTML=badge36(choice,input.value.trim()||'Adın',titleOf()[0])});
+ $('#jedit').onsubmit=e=>{
+  e.preventDefault();const v=input.value.trim().slice(0,16);if(!v)return hintFront('Adını yaz');
+  NET.me=v;book.crest=choice;if(!first)book.partner=$('#jpartner').value.trim().slice(0,16);
+  saveCareer();pref('kd-name',v);memorizeProfile();
+  $('.tailor').inert=true;preview.classList.add('sealed');frontSound('seal');
+  setTimeout(()=>{
+   if(first&&INV){pref('kd-invite-lesson','1');menuView='invite';if(NET.room)goOnline(1,INV.code,INV.key);else repaintFront();return}
+   menuView=first?'main':'profile';repaintFront()
+  },gentle?0:475)
+ }
+}
+function showFront(){
+ if(NET.mode==='online')return drawLobby();
+ const key='menu'+menuView+(roomLoad()?'R':'');if(lastOvKey===key)return;lastOvKey=key;
+ switch(menuView){
+ case 'lesson':return;
+ case 'profile':return welcome?editProfile('',true):drawJournal();
+ case 'play':return playFront();
+ case 'bot':case 'hot':return setupFront(menuView==='bot');
+ case 'friend':return friendFront();
+ case 'tut':return academyFront();
+ case 'invite':case 'oldinv':
+  mountFront('friends',`<div class="slab">${INV?`<h2>Düelloya davet edildin</h2><b class="code">${esc(INV.code)}</b><button id="go" class="command prime">Düelloya Katıl</button>`:'<h2>Bu davet linki eski</h2><p>Yeni bir davet bağlantısı iste.</p>'}</div>`,'main');
+  $('#back').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);INV=null;OLDINV=false;visit('main',true)};
+  if(INV)$('#go').onclick=()=>{audio();goOnline(1,INV.code,INV.key)};return;
+ case 'how':
+  ov(`<div class="card how2">${howHtml()}<div class="btns"><button class="btn pri" id="back">Akademi’ye dön</button></div></div>`);
+  $('#back').onclick=()=>visit('tut',true);return;
+ default:homeFront()
+ }
+}
+function beginWelcome(){
+ if(welcome!=='lesson')return;
+ const skip=document.createElement('button');skip.id='skipWelcome';skip.textContent='Atla ›';skip.onclick=()=>{audio();tutEnd()};stage.append(skip);
+ const portrait=skip.cloneNode(true);portrait.id='skipPortrait';portrait.textContent='Öğreticiyi atla';portrait.onclick=skip.onclick;$('#rot').append(portrait);
+ if(gentle||!QUAL.lv)return tutStart(1);
+ // Yalnız ilk açılışta, dokunarak hemen geçilebilen kısa giriş.
+ const intro=document.createElement('button');intro.id='gateIntro';
+ intro.innerHTML=`<span>${markOf('fire')}İlk Düello<small>Akademi · 1</small></span>`;
+ stage.append(intro);
+ const enter=()=>{intro.remove();clearTimeout(timer);if(welcome==='lesson'&&!S)tutStart(1)};
+ const timer=setTimeout(enter,1600);intro.onclick=enter
+}
+
 (async()=>{let r=null;try{if(window.claude&&window.claude.use)r=await window.claude.use('room')}catch(e){}
- if(!r&&window.WebSocket)r=makeMqttTransport();if(r){NET.room=r;lastOvKey='';ui()}})();
+ if(!r&&window.WebSocket)r=makeMqttTransport();if(r){NET.room=r;if(!welcome&&menuView==='invite')repaintFront()}})();
 // ================= BOT =================
 const BOTL={egitim:Object.assign({n:'Öğretici'},CFG.bot.egitim),kolay:Object.assign({n:'Kolay'},CFG.bot.kolay),orta:Object.assign({n:'Orta'},CFG.bot.orta),zor:Object.assign({n:'Zor'},CFG.bot.zor)};
 for(const k in BOTL)for(const f in CFG.bot[k])Object.defineProperty(BOTL[k],f,{get(){return CFG.bot[k][f]},set(v){CFG.bot[k][f]=v},enumerable:true});
@@ -5509,10 +5837,11 @@ function tutStart(lv,keep,quick=false){lv=lv||1;Object.assign(TUT,{on:true,lv,qu
  NET.mode='local';NET.bot=1;BOT.lvl='egitim';BOT.busy=false;BOT.aiming=false;clearAim();animQ.length=0;flying=null;fmReset();
  commit({t:'init',seed:20261210+lv,names:[NET.me||'Sen',quick?'Talim Kalesi':'Bot (Akademi)']});
  S.tut=lv;S.map=quick?'kul':CFG.tut.map[lv-1];S.first=1;S.picker=0;commit({t:'el',p:0,el:'fire'});commit({t:'el',p:1,el:'earth'});lastOvKey='';ui()}
-function tutEnd(toMenu){TUT.quick=false;TUT.on=false;TUT.lv=0;fmReset();$('#cring').classList.remove('on');BOT.lvl='orta';
+function tutEnd(toMenu){if(welcome==='lesson'){$('#skipWelcome')?.remove();$('#skipPortrait')?.remove();welcome=pref('kd-profile')?'':'profile';pref('kd-welcome',welcome);toMenu=welcome||'main'}
+ TUT.quick=false;TUT.on=false;TUT.lv=0;fmReset();$('#cring').classList.remove('on');BOT.lvl='orta';
  clearAim();S=null;NET.log=[];NET.bot=0;BOT.busy=false;BOT.aiming=false;animQ.length=0;flying=null;menuView=toMenu||'main';lastOvKey='';ui()}
 function tutOverCard(d){const lv=TUT.lv,won=d.wins[0]>d.wins[1];try{localStorage.setItem('kd-tut-'+lv,'1');if(lv===3)localStorage.setItem('kd-tut-done','1')}catch(e){}
- const last=lv>=3;
+ if(welcome==='lesson'){tutEnd();return}const last=lv>=3;
  ov(`<div class="card" style="max-width:520px;text-align:center"><h2>${last?'Artık hazırsın!':'Bölüm '+lv+' bitti'}</h2><p class="sub">${won?'Kazandın.':'Bot bu sefer kazandı, olsun.'} ${last?'Gerçek maçta üç raundun ikisini alan kazanır; altın, tezgâh ve mağaza ilk maçında karşına çıkacak.':'Sıradaki bölüm: <b>'+TUTL[lv].n+'</b>. '+TUTL[lv].d}</p>
  <div class="btns" style="justify-content:center">${last?'<button class="btn pri" id="cdone">Bota karşı oyna</button>':'<button class="btn pri" id="cnextlv">Sonraki bölüm</button>'}${last?'':'<button class="btn" id="cagain">Tekrar oyna</button>'}<button class="btn" id="cmenu">Ana menü</button></div></div>`);
  if($('#cdone'))$('#cdone').onclick=()=>{audio();tutEnd('bot')};
@@ -5577,6 +5906,7 @@ function fmGold(a,b){if(TUT.on||NET.mode==='online'||!b.P||b.phase!=='play'){FM.
 function tezGlow(){try{return!localStorage.getItem('kd-tez-used')}catch(e){return false}}
 window.__kd={KD_VER,QUAL,SBUF,MUS,SND,sfx,get soundState(){return AC?.state},get parts(){return parts},fxTest(){const x=W/2,y=520;boomFx(x,y,'#ff6a2b',true);reactFx('firestorm',x,y);impactFx('fire',x+80,y,true);impactFx('earth',x-80,y,true);banner('Test','#ff6a2b','rage')},NETCFG,AIMCFG,get lastShot(){return lastShot},DEBUG,get S(){return S},set S(v){S=v},apply,makeSim,simStep,send,commit,NET,EL,WP,PW,MAPS,UPG,RARE,TEZ,PU,CFG,hasR,costOf,newSeries,structRect,applyEvents,valid,botShot,botPower,botScore,BOTL,TUT,ui,get flying(){return flying},get animQ(){return animQ},get aimSet(){return aimSet},get pmode(){return pmode},get oppAim(){return oppAim},BOT};
 Object.assign(window.__kd,{fire,setW(w){sel.w=w},get cam(){return cam},FM,fm,fmClose,fmReset,tutStart,tutAllDone,fmTest(){fmReset();FM.q.push({key:'test',html:'<b>Deneme kartı.</b> İki cümleye kadar açıklama burada durur; sahayı ve kaleleri kapatmaz.',pt:{x:800,y:400},slow:false});fmNext()},toastTest(){tq.length=0;bq.length=0;toast('Deneme bildirimi: rakip bir güç kullandı')}});
+ui();requestAnimationFrame(frame);beginWelcome();
 }
 </script>
 </body>
