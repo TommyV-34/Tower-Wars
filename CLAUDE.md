@@ -1,6 +1,6 @@
 # Kale Düellosu (Tower Wars) — proje notu
 
-Claude Code bu repoda çalışmaya başlamadan önce bunu okumalı. Tarihli kararlar `docs/KARAR_GUNLUGU.md`'de, sprint planları kökte (`SPRINT_*_PLANI.md`).
+Claude Code işe başlarken bu dosyayı ve kökteki `YOL_HARITASI.md` dosyasını okumalı. Her güncellemede yol haritasına son durumu, testleri ve açık işleri yaz. Canlı sürümü yalnızca yayın doğrulanınca güncelle. Tarihli kararlar `docs/KARAR_GUNLUGU.md` içinde. Eski `SPRINT_*_PLANI.md` dosyaları arşivdir.
 
 ## Faik ile çalışma şekli
 
@@ -16,7 +16,7 @@ Claude Code bu repoda çalışmaya başlamadan önce bunu okumalı. Tarihli kara
 - 1v1, sıra tabanlı, tarayıcıda topçu/kale oyunu. Faik ve kız arkadaşı Berra iPhone'da oynuyor; ana ekrana eklenmiş tam ekran web uygulaması olarak (linkler Safari'de açıldığı için koda katılma elle yazılır).
 - Eski bir flash kale oyunundan ilham; telifli isim, marka, karakter yok.
 - Görsel hedef: "çocuk oyunu gibi durmasın". Karanlık, atmosferik, boyalı karanlık fantastik.
-- Sırada: görsel yenileme, mobil uygulama (`app/` altında Capacitor).
+- Güncel sprint ve sıradaki işler `YOL_HARITASI.md` içinde.
 
 ## Yayın
 
