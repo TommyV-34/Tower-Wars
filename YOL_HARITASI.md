@@ -1,16 +1,16 @@
 # Element Wars · Güncel yol haritası
 
-**16 Aralık 2026** · [Canlı oyun](https://tommyv-34.github.io/Tower-Wars/game.html?v=7b80ba9) · [Sprint 3.5 menü güncellemesi](https://github.com/TommyV-34/Tower-Wars/commit/7b80ba9)
+**16 Aralık 2026** · [Canlı oyun](https://tommyv-34.github.io/Tower-Wars/game.html?v=d9fe163) · [Sprint 3.6](https://github.com/TommyV-34/Tower-Wars/commit/d9fe163)
 
-**Şu an** Sprint 3.6 yerelde tamamlandı. Yayın doğrulanana kadar canlı sürüm Sprint 3.5. Gerçek iPhone’da ses, akıcılık ve iki cihazlı maç deneyimi için geri bildirim bekleniyor. Arkadaş turnuvası mobil uygulama ve hesap sistemi hazır olana kadar ertelendi.
+**Şu an** Sprint 3.6 GitHub Pages’te yayında. Gerçek iPhone’da ses, akıcılık ve iki cihazlı maç deneyimi için geri bildirim bekleniyor. Arkadaş turnuvası mobil uygulama ve hesap sistemi hazır olana kadar ertelendi.
 
-**Canlı menü** Klasik ve Hızlı Düello ana menüde yan yana. Hızlı Düello seçilince harita seçimi açılıyor. Başlık ve kartlar küçültüldü.
+**Canlı menü** OYNA → Klasik veya Hızlı Düello → bot zorluğu. Arkadaşınla Oyna → Yeni Oda Kur, kodla katıl veya Aynı Cihazda Oyna. Akademi’de öğretici, talim ve oyun rehberi var.
 
 ## Sprint 3.6 · Menü ve oyuncu deneyimi
 
-**Durum** Yerel sürüm hazır. İlk giriş, menüler, profil ve lobi uygulandı. Oda ayarları değişince hazır onayları sıfırlanıyor. İki cihazda da çevrim içi sürüm 12 olmalı. Maç kuralları, fizik ve ekonomi korunuyor.
+**Durum** `d9fe163` yayında. İlk giriş, menüler, profil ve lobi uygulandı. Oda ayarları değişince hazır onayları sıfırlanıyor. İki cihazda da çevrim içi sürüm 12 olmalı. Maç kuralları, fizik ve ekonomi korunuyor.
 
-**Açık işler** GitHub Pages doğrulaması ve fiziksel iPhone’da Safari, ana ekran, sessiz mod ve iki cihazlı internet bağlantısı kontrolü. Dereceli, otomatik çevrim içi eşleştirme, Antrenman Sahası, Element Kitabı, kozmetik seçimi, ustalık ve karakter gelişimi kilitli. Sprint 4 kapsamı aşağıda.
+**Açık işler** Fiziksel iPhone’da Safari, ana ekran, sessiz mod ve iki cihazlı internet bağlantısı kontrolü. Dereceli, otomatik çevrim içi eşleştirme, Antrenman Sahası, Element Kitabı, kozmetik seçimi, ustalık ve karakter gelişimi kilitli. Sprint 4 kapsamı aşağıda.
 
 ### Uygulanan tasarım kararları
 
@@ -130,7 +130,7 @@ Meşalelerle aydınlanan taht odasının merkezinde oyuncunun sancağı, adı ve
 
 İlk altı özellik yayında. Arkadaş turnuvası bu sprintin kapsamı dışında.
 
-| İş | Önceki sürüm · Sprint 3 | Canlı sürüm · Sprint 3.5 |
+| İş | Önceki sürüm · Sprint 3 | Sprint 3.5 |
 |---|---|---|
 | Ezeli Rakipler | Rekabet ekranında rakip başına galibiyet, mağlubiyet, oran ve son skor var. | Profilde yedi satırlık karşılaştırma ve son beş serinin sonuç işaretleri. Maç girişinde sade karşılaştırma ve rekabet cümlesi. |
 | Rövanş | Çevrim içi rövanşı oda sahibi başlatıyor. | İki oyuncu da hazır olunca yeni seri aynı odada otomatik başlar. Bekleyen oyuncu vazgeçebilir. |
@@ -180,8 +180,11 @@ Hesap sistemi, cihazlar arası oyuncu kimliği ve bulut kayıtları ayrıca gör
 | Sprint 2 · `770a2a1` | Menü sesi, harita atmosferi, element ve tepkime sesleri, savunma ve isabet efektleri, parçalı kale yıkımı. |
 | Sprint 3 · `c123d3b` | Yerel profil, son 40 serinin geçmişi, rekabet istatistikleri, altı unvan, arma seçimi, ayrıntılı maç raporu ve yenilenen Alev Perdesi. |
 | Sprint 3.5 · `1540e9c` | Ezeli Rakipler, karşılıklı rövanş, Hızlı Düello, dönüm noktası tekrarı, element finalleri ve dinamik savaş alanı. |
+| Sprint 3.6 · `d9fe163` | Yeni ana menü, resimli modlar, ilk giriş, sancaklı profil, Akademi, ayarlar ve iki onaylı lobi. |
 
 ## Güncelleme kaydı
+
+- **16 Aralık 2026** — Sprint 3.6 yayını doğrulandı. GitHub Pages’te `game.html` ve beş yeni WebP dosyası `d9fe163` sürümüyle eşleşti. Chromium ve WebKit’te 844×390 dokunmatik emülasyonda ilk giriş, profil oluşturma, tekrar açılış ve OYNA → Klasik → Kolay → element seçimi → savaş akışı geçti. Gerçek iPhone ve internet üzerinden iki fiziksel cihaz kontrolü açık.
 
 - **16 Aralık 2026** — Sprint 3.6 yerel sürümü tamamlandı. `python tools/tum_testler.py` 8/8 geçti. Dört telefon düzeninde küçük yazı ve dokunma hedefi bulgusu yok. Dört kat işlemci yavaşlatmalı patlama testinde düşük grafikte ortalama 56 FPS, en düşük 52 FPS ölçüldü. Chromium ve WebKit’te öğreticiyi bitirme ve atlama, profil, Akademi, davet, elle kod girişi, harita değişikliği, lobiye dönüş, çift onay, maç raporu ve rövanş denendi. İki istemci yerel MQTT sunucularında çalıştı. Ek görsel ve nişan kontrolü geçti. Web Audio kontrolü Chromium’da yapıldı. WebKit emülatöründe ses desteği yoktu. Gerçek cihaz ve canlı yayın kontrolleri bekliyor.
 
