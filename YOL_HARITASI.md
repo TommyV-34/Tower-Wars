@@ -1,10 +1,10 @@
 # Element Wars · Güncel yol haritası
 
-**16 Aralık 2026** · [Canlı oyun](https://tommyv-34.github.io/Tower-Wars/game.html?v=1540e9c) · [Sprint 3.5 sürümü](https://github.com/TommyV-34/Tower-Wars/commit/1540e9c)
+**16 Aralık 2026** · [Canlı oyun](https://tommyv-34.github.io/Tower-Wars/game.html?v=7b80ba9) · [Sprint 3.5 menü güncellemesi](https://github.com/TommyV-34/Tower-Wars/commit/7b80ba9)
 
 **Şu an** Sprint 3.5 GitHub Pages’te yayında. Gerçek iPhone’da ses, akıcılık ve iki cihazlı maç deneyimi için geri bildirim bekleniyor. Arkadaş turnuvası mobil uygulama ve hesap sistemi hazır olana kadar ertelendi.
 
-**Yerelde** Ana menüde Klasik ve Hızlı Düello yan yana. Hızlı Düello seçilince harita seçimi açılıyor. Başlık ve kartlar küçültüldü. Bu düzenleme henüz yayında değil.
+**Canlı menü** Klasik ve Hızlı Düello ana menüde yan yana. Hızlı Düello seçilince harita seçimi açılıyor. Başlık ve kartlar küçültüldü.
 
 ## Sprint 3.5 · Önceki sprintlerden kalanlar
 
@@ -99,6 +99,7 @@ Hesap sistemi, cihazlar arası oyuncu kimliği ve bulut kayıtları ayrıca gör
 
 ## Güncelleme kaydı
 
+- **16 Aralık 2026** — Menü güncellemesi `7b80ba9` GitHub Pages’te doğrulandı. Canlı dosya yerel sürümle eşleşti. WebKit ve Chromium’da 844×390 telefon emülasyonunda ana menüden Hızlı Düello seçilip Kül Vadisi’nde aynı cihazda maça girildi.
 - **16 Aralık 2026** — Ana menüde maç türü ve harita seçimi eklendi. Bot ve arkadaş ekranlarından seçim değiştirilebiliyor. Chromium ve WebKit’te Sprint 3.5 testleri ve dört telefon boyutunda yerleşim kontrolleri geçti. İşlemcinin dört kat yavaşlatıldığı savaş testinde 29 FPS, tek başına tekrarda 41 FPS ölçüldü (hedef 45). İki sabit tohumla karşılaştırmada önceki sürüm 34 ve 55, yeni menülü sürüm 45 ve 56 FPS verdi. Gerçek cihaz ölçümü yok. Oyun kuralları ve çevrim içi sürüm değişmedi.
 - **16 Aralık 2026** — Sprint 3.5 yayınlandı. GitHub Pages’teki oyun dosyası `1540e9c` ile eşleşti. Chromium ve WebKit’te canlı menüden Kül Vadisi’nde aynı cihazda Hızlı Düello açıldı. Tezgâhtan cephane alımı, Alev Perdesi, atış ve sıra değişimi doğrulandı. İki oyunculu çevrim içi kontroller yerel sunucularda yapıldı.
 - **16 Aralık 2026** — Sprint 3.5 yerel testleri geçti. Tam paket 8/8, telefon emülasyonu 0 bulgu. Chromium ve WebKit’te Hızlı Düello, profil, son isabet, tekrar, iki tarayıcıyla hazır olma, vazgeçme ve rövanş doğrulandı. Düşük grafik stres testinde 4 kat işlemci yavaşlatmasıyla 47–48 FPS ölçüldü. Web Audio kontrolü Chromium’da yapıldı. Gerçek iPhone, cihazdaki ses ve canlı yayın kontrolü bekliyor. Çevrim içi sürüm 11 olduğu için iki oyuncu da aynı sürümü açmalı.
