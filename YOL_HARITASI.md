@@ -1,8 +1,8 @@
 # Element Wars · Güncel yol haritası
 
-**16 Aralık 2026** · [Canlı oyun](https://tommyv-34.github.io/Tower-Wars/game.html?v=c123d3b) · [Sprint 3 sürümü](https://github.com/TommyV-34/Tower-Wars/commit/c123d3b)
+**16 Aralık 2026** · [Canlı oyun](https://tommyv-34.github.io/Tower-Wars/game.html?v=1540e9c) · [Sprint 3.5 sürümü](https://github.com/TommyV-34/Tower-Wars/commit/1540e9c)
 
-**Şu an** Sprint 3.5 · Altı başlık yerelde hazır. GitHub Pages’te Sprint 3 yayında. Sprint 3.5 için yayın onayı bekleniyor. Arkadaş turnuvası mobil uygulama ve hesap sistemi hazır olana kadar ertelendi.
+**Şu an** Sprint 3.5 GitHub Pages’te yayında. Gerçek iPhone’da ses, akıcılık ve iki cihazlı maç deneyimi için geri bildirim bekleniyor. Arkadaş turnuvası mobil uygulama ve hesap sistemi hazır olana kadar ertelendi.
 
 ## Sprint 3.5 · Önceki sprintlerden kalanlar
 
@@ -46,9 +46,9 @@
 - Toprak · Kraterler ve parçalanmış kayalar
 - Hava · Yıldırım izleri ve savrulmuş enkaz
 
-İlk altı satır yerelde tamamlandı. Arkadaş turnuvası bu sprintin kapsamı dışında.
+İlk altı özellik yayında. Arkadaş turnuvası bu sprintin kapsamı dışında.
 
-| İş | Canlı sürüm · Sprint 3 | Yerel sürüm · Sprint 3.5 |
+| İş | Önceki sürüm · Sprint 3 | Canlı sürüm · Sprint 3.5 |
 |---|---|---|
 | Ezeli Rakipler | Rekabet ekranında rakip başına galibiyet, mağlubiyet, oran ve son skor var. | Profilde yedi satırlık karşılaştırma ve son beş serinin sonuç işaretleri. Maç girişinde sade karşılaştırma ve rekabet cümlesi. |
 | Rövanş | Çevrim içi rövanşı oda sahibi başlatıyor. | İki oyuncu da hazır olunca yeni seri aynı odada otomatik başlar. Bekleyen oyuncu vazgeçebilir. |
@@ -93,9 +93,11 @@ Hesap sistemi, cihazlar arası oyuncu kimliği ve bulut kayıtları ayrıca gör
 | Sprint 1 · `2d75ad3`, `f049b8b` | Akademi ve İlk Atış talimi, seçim ve mağaza iyileştirmeleri, büyük yazı, dinamik müzik, kayıt tabanlı sesler ve Tezgâh. |
 | Sprint 2 · `770a2a1` | Menü sesi, harita atmosferi, element ve tepkime sesleri, savunma ve isabet efektleri, parçalı kale yıkımı. |
 | Sprint 3 · `c123d3b` | Yerel profil, son 40 serinin geçmişi, rekabet istatistikleri, altı unvan, arma seçimi, ayrıntılı maç raporu ve yenilenen Alev Perdesi. |
+| Sprint 3.5 · `1540e9c` | Ezeli Rakipler, karşılıklı rövanş, Hızlı Düello, dönüm noktası tekrarı, element finalleri ve dinamik savaş alanı. |
 
 ## Güncelleme kaydı
 
+- **16 Aralık 2026** — Sprint 3.5 yayınlandı. GitHub Pages’teki oyun dosyası `1540e9c` ile eşleşti. Chromium ve WebKit’te canlı menüden Kül Vadisi’nde aynı cihazda Hızlı Düello açıldı. Tezgâhtan cephane alımı, Alev Perdesi, atış ve sıra değişimi doğrulandı. İki oyunculu çevrim içi kontroller yerel sunucularda yapıldı.
 - **16 Aralık 2026** — Sprint 3.5 yerel testleri geçti. Tam paket 8/8, telefon emülasyonu 0 bulgu. Chromium ve WebKit’te Hızlı Düello, profil, son isabet, tekrar, iki tarayıcıyla hazır olma, vazgeçme ve rövanş doğrulandı. Düşük grafik stres testinde 4 kat işlemci yavaşlatmasıyla 47–48 FPS ölçüldü. Web Audio kontrolü Chromium’da yapıldı. Gerçek iPhone, cihazdaki ses ve canlı yayın kontrolü bekliyor. Çevrim içi sürüm 11 olduğu için iki oyuncu da aynı sürümü açmalı.
 - **16 Aralık 2026** — Arkadaş turnuvası ertelendi. Sprint 3.5’in altı başlığı kesinleşti.
 - **16 Aralık 2026** — Dinamik savaş alanı seçildi. Sırada arkadaş turnuvasının kapsamı var. Geliştirme başlamadı.
