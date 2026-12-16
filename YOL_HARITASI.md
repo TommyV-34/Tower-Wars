@@ -4,6 +4,8 @@
 
 **Şu an** Sprint 3.5 GitHub Pages’te yayında. Gerçek iPhone’da ses, akıcılık ve iki cihazlı maç deneyimi için geri bildirim bekleniyor. Arkadaş turnuvası mobil uygulama ve hesap sistemi hazır olana kadar ertelendi.
 
+**Yerelde** Ana menüde Klasik ve Hızlı Düello yan yana. Hızlı Düello seçilince harita seçimi açılıyor. Başlık ve kartlar küçültüldü. Bu düzenleme henüz yayında değil.
+
 ## Sprint 3.5 · Önceki sprintlerden kalanlar
 
 **Ezeli Rakipler · Onaylanan karar** Karşılaştırma profilden her zaman açılabilecek. Çevrim içi maçın başında kısa, atlanabilir bir sinematik gösterilecek. Rövanşlarda tekrarlanmayacak.
@@ -97,6 +99,7 @@ Hesap sistemi, cihazlar arası oyuncu kimliği ve bulut kayıtları ayrıca gör
 
 ## Güncelleme kaydı
 
+- **16 Aralık 2026** — Ana menüde maç türü ve harita seçimi eklendi. Bot ve arkadaş ekranlarından seçim değiştirilebiliyor. Chromium ve WebKit’te Sprint 3.5 testleri ve dört telefon boyutunda yerleşim kontrolleri geçti. İşlemcinin dört kat yavaşlatıldığı savaş testinde 29 FPS, tek başına tekrarda 41 FPS ölçüldü (hedef 45). İki sabit tohumla karşılaştırmada önceki sürüm 34 ve 55, yeni menülü sürüm 45 ve 56 FPS verdi. Gerçek cihaz ölçümü yok. Oyun kuralları ve çevrim içi sürüm değişmedi.
 - **16 Aralık 2026** — Sprint 3.5 yayınlandı. GitHub Pages’teki oyun dosyası `1540e9c` ile eşleşti. Chromium ve WebKit’te canlı menüden Kül Vadisi’nde aynı cihazda Hızlı Düello açıldı. Tezgâhtan cephane alımı, Alev Perdesi, atış ve sıra değişimi doğrulandı. İki oyunculu çevrim içi kontroller yerel sunucularda yapıldı.
 - **16 Aralık 2026** — Sprint 3.5 yerel testleri geçti. Tam paket 8/8, telefon emülasyonu 0 bulgu. Chromium ve WebKit’te Hızlı Düello, profil, son isabet, tekrar, iki tarayıcıyla hazır olma, vazgeçme ve rövanş doğrulandı. Düşük grafik stres testinde 4 kat işlemci yavaşlatmasıyla 47–48 FPS ölçüldü. Web Audio kontrolü Chromium’da yapıldı. Gerçek iPhone, cihazdaki ses ve canlı yayın kontrolü bekliyor. Çevrim içi sürüm 11 olduğu için iki oyuncu da aynı sürümü açmalı.
 - **16 Aralık 2026** — Arkadaş turnuvası ertelendi. Sprint 3.5’in altı başlığı kesinleşti.

@@ -689,50 +689,73 @@ body{background:#040a10}
 #stage .ranks{width:54px;color:var(--gold);font-size:14px;text-align:center}
 /* Ana sahne ve üç oyun yolu */
 #stage #ov:has(.m2){padding:0;background:linear-gradient(0deg,#03080f 2%,#03080fb0 26%,transparent 60%),linear-gradient(100deg,#02060da6,transparent 60%),url(img/sahne/duello.webp) 50% 36%/cover;justify-content:center;overflow:hidden}
-#stage #ov .card.menu.m2{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:94%;height:100%;max-height:none;max-width:none;margin:0;background:none;border:none;box-shadow:none;backdrop-filter:none;overflow:visible;padding:0 var(--edge) var(--foot)}
-#stage #ov .m2 h1{font:900 calc(6.4*var(--u))/.99 Cinzel,serif;letter-spacing:.025em;text-align:center;margin:auto auto auto 0;text-shadow:none;color:#ffdfa5;background:linear-gradient(#ba7c35,#fff2c9 22%,#c59c63 39%,#fff8dc 56%,#f8e4ba 73%,#b47b3c 92%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 2px #03080c)}
+#stage #ov .card.menu.m2{position:relative;display:flex;align-items:center;width:92%;height:100%;max-height:none;max-width:none;margin:0;background:none;border:none;box-shadow:none;backdrop-filter:none;overflow:visible;padding:0 var(--edge) var(--foot)}
+.menuStack{display:flex;flex-direction:column;align-items:center;width:clamp(422px,53%,850px);max-width:100%}
+.menuStack:has(#tutb.big){width:clamp(560px,65%,1020px)}
+#stage #ov .m2 h1{font:900 min(4.85 * var(--u),84px)/.99 Cinzel,serif;letter-spacing:.025em;text-align:center;margin:0 0 calc(4*var(--u));text-shadow:none;color:#ffdfa5;background:linear-gradient(#ba7c35,#fff2c9 22%,#c59c63 39%,#fff8dc 56%,#f8e4ba 73%,#b47b3c 92%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 2px #03080c)}
 #stage .m2 h1 span{display:flex;align-items:center;justify-content:center;font-size:.65em;letter-spacing:.36em;margin:0 0 .18em .36em;gap:.46em}
 #stage .m2 h1 span::before,#stage .m2 h1 span::after{content:'';height:.22em;width:22%;background:linear-gradient(90deg,transparent,#ffd289);clip-path:polygon(0 44%,85% 35%,93% 0,100% 50%,93% 100%,85% 65%,0 56%)}
 #stage .m2 h1 span::after{transform:rotate(180deg);margin-left:-.36em}
-#stage .m2 .mbig{display:flex;flex-direction:row;gap:calc(1.55*var(--u));width:100%;max-width:none;margin:0}
+.matchTypes{position:relative;display:flex;align-items:stretch;width:clamp(342px,76%,570px);max-width:100%;margin-bottom:clamp(12px,1.6*var(--u),24px);background:linear-gradient(90deg,#08131ee6,#060e18fa,#08131ee6);border:1px solid #bc98567a;box-shadow:0 6px 16px #0005}
+.matchTypes:has(#menuMap:not([hidden])){width:clamp(388px,88%,680px)}
+.matchTypes::before,.matchTypes::after{content:"";position:absolute;right:102%;top:50%;width:10%;height:1px;background:linear-gradient(90deg,transparent,#dbb676)}
+.matchTypes::after{right:auto;left:102%;transform:rotate(180deg)}
+.matchTypes button{position:relative;flex:1;display:flex;justify-content:center;align-items:center;gap:.55em;min-height:44px;padding:.66em .25em;background:transparent;border:0;color:#e3d6be;cursor:pointer;font:800 clamp(14px,1.65*var(--u),21px)/1.15 "Nunito Sans",sans-serif;white-space:nowrap;touch-action:manipulation}
+.matchTypes svg{width:1.24em;height:1.24em;fill:currentColor;color:#dab677}
+.matchTypes button[aria-pressed=true]{background:linear-gradient(#76512750,#462d1599),radial-gradient(ellipse at bottom,#a96d2899,transparent 77%);box-shadow:inset 0 0 0 1px #e2b267ab;color:#fff2cd;text-shadow:0 1px 3px #000}
+.matchTypes [aria-pressed=true] svg{color:#ffcf74;filter:drop-shadow(0 0 6px #fa860591)}
+.matchTypes [aria-pressed=true]::after{content:"";position:absolute;width:7px;height:7px;bottom:-4px;background:#ffe1a0;box-shadow:0 0 7px #fd9f39;transform:rotate(45deg)}
+.matchTypes button:hover{color:white;background-color:#bb89432b}
+.matchTypes #menuMap{flex:.86;font-size:clamp(12px,1.45*var(--u),18px);color:#ffdfa7}
+.matchTypes #menuMap[hidden]{display:none}
+.matchTypes #menuMap::after{content:"";width:.4em;height:.4em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:.25em}
+#stage .m2 .mbig{display:flex;flex-direction:row;gap:calc(1.1*var(--u));width:100%;max-width:none;margin:0}
 #stage .m2 #tutb.big,.chapter.study{--sc:0%;--lit:#ffcb73}
 #stage .m2 #bot,.chapter.trials{--sc:50%;--lit:#ff8144}
 #stage .m2 #friend,.chapter.party{--sc:100%;--lit:#80deff}
-#stage .m2 .btn.big{flex:1;min-width:0;isolation:isolate;overflow:hidden;position:relative;display:flex;align-items:flex-end;justify-content:flex-start;flex-direction:row;text-align:left;border:0;border-radius:0;gap:1em;min-height:0;height:calc(19.7*var(--u));padding:calc(1.67*var(--u));font:800 clamp(14px,calc(2.53*var(--u)),38px)/1 Cinzel,serif;letter-spacing:.01em;clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);background:linear-gradient(132deg,#ffdfa1,#624b39 23%,var(--lit) 56%,#754826 80%,#e1b978);box-shadow:none;transition:transform .23s ease,filter .23s ease}
+#stage .m2 .btn.big{flex:1;min-width:0;isolation:isolate;overflow:hidden;position:relative;display:flex;align-items:flex-end;justify-content:flex-start;flex-direction:row;text-align:left;border:0;border-radius:0;gap:1em;min-height:0;height:clamp(84px,12.2*var(--u),196px);padding:clamp(10px,1.2*var(--u),20px);font:800 clamp(15px,1.94*var(--u),29px)/1 Cinzel,serif;letter-spacing:.01em;clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);background:linear-gradient(132deg,#ffdfa1,#624b39 23%,var(--lit) 56%,#754826 80%,#e1b978);box-shadow:none;transition:transform .23s ease,filter .23s ease}
 #stage .m2 .big::before,.chapter::before{content:"";position:absolute;display:block;background:url(img/destan.webp) 82% var(--sc) / auto 300% no-repeat;inset:1.4px;z-index:-2;clip-path:inherit;opacity:1;pointer-events:none;border:0;width:auto;height:auto;transform:none;transition:transform .55s}
 #stage .m2 .big::after{content:"";position:absolute;inset:1px;display:block;width:auto;height:auto;pointer-events:none;clip-path:inherit;background:linear-gradient(0deg,#040811 1%,#050a12e6 15%,#070a138a 38%,transparent 69%);z-index:-1;margin:0;transform:none;border:none}
 #stage .m2 .big>span{position:relative;text-shadow:0 2px 5px black;color:#fff2d4}
-#stage .m2 .big small{display:block;font:650 clamp(11px,calc(1.74*var(--u)),22px)/1.23 'Nunito Sans',sans-serif;color:#f4ede1;margin:4px 0 0;opacity:.94;letter-spacing:0}
-#stage .m2 .big i{position:absolute;right:7%;bottom:23%;width:.46em;height:.46em;border-right:2px solid var(--lit);border-top:2px solid var(--lit);transform:rotate(45deg);box-shadow:1px -1px 0 #0008}
-#stage .m2 .big:hover::before{transform:scale(1.04)}
-#stage .m2 .lnks{width:100%;gap:0;margin:0;justify-content:center;display:flex;height:calc(6.4*var(--u));min-height:44px;align-items:center}
-#stage .m2 .lnk{margin:0;text-decoration:none;color:#ead5af;text-shadow:0 2px 3px black;white-space:nowrap;padding:0 3%;font-size:clamp(12px,calc(1.86*var(--u)),20px)}
+#stage .m2 .big small{display:block;font:650 clamp(12px,1.37*var(--u),17px)/1.23 'Nunito Sans',sans-serif;color:#f4ede1;margin:4px 0 0;opacity:.94;letter-spacing:0}
+#stage .m2 .big i{position:absolute;right:6%;bottom:30%;width:.46em;height:.46em;border-right:2px solid var(--lit);border-top:2px solid var(--lit);transform:rotate(45deg);box-shadow:1px -1px 0 #0008}
+@media(hover:hover) and (pointer:fine){#stage .m2 .big:hover::before{transform:scale(1.04)}}
+#stage .m2 .lnks{width:100%;gap:0;margin:0;justify-content:center;display:flex;height:min(5*var(--u),80px);min-height:44px;align-items:center}
+#stage .m2 .lnk{margin:0;text-decoration:none;color:#ead5af;text-shadow:0 2px 3px black;white-space:nowrap;padding:0 4%;font-size:clamp(13px,1.58*var(--u),17px)}
 #stage .m2 .lnk+.lnk{background:linear-gradient(#826843,#826843) 0 50% / 1px 1.15em no-repeat}
 #ov .m2::before,#ov .m2::after{display:none}
 #soundMenu{position:absolute;right:max(13px,var(--edge));top:12px;border-radius:50%;border:1px solid #cfad72b3;background:#08131ed6;display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
 #soundMenu svg{width:21px;fill:none;stroke:#ffdf9c;stroke-width:1.5;stroke-linecap:round}
-#stage #resume{display:flex;position:absolute;right:5%;top:25%;align-items:center;justify-content:center;background:#050b12ed;border:1px solid #edbc7d;gap:6px;margin:0;padding:3px 6px;font-size:13px;color:#fff2bc;max-width:48%}
+#stage #resume{display:flex;align-items:center;justify-content:center;background:#050b12ed;border:1px solid #edbc7d;gap:6px;margin:0 auto 9px;padding:3px 6px;font-size:13px;color:#fff2bc}
+#stage #ov .m2:has(#resume) h1{margin-bottom:clamp(6px,1.4*var(--u),20px)}
 #stage #resume .btn{font-size:13px;padding:6px}
-#stage #ov .m2:has(#resume) h1{font-size:calc(5.5*var(--u))}
 #ov .ashfield{position:absolute;inset:0;pointer-events:none;contain:strict;overflow:hidden}
 .ashfield i{position:absolute;background:#ffe7a6;border-radius:90%;box-shadow:0 0 6px 2px #ff6216ae;animation:driftUp 6s linear infinite;opacity:0}
 @keyframes driftUp{0%{opacity:0;transform:translate(0,10px) rotate(-30deg)}22%{opacity:.8}66%{opacity:.34;transform:translate(-6vw,-19vh) rotate(45deg)}100%{opacity:0;transform:translate(-4vw,-36vh) rotate(116deg)}}
 @media(orientation:landscape){
- #stage .m2:not(:has(#tutb.big)) .big:before{background-size:max(100%,calc(59.1*var(--u))) auto}
  #stage .draft{overflow-y:auto}
 }
 body.port #stage #ov:has(.m2){align-items:flex-end;justify-content:center;background:linear-gradient(transparent 14%,#03080e15 32%,#050c14 64%),url(img/sahne/duello.webp) 93% top / auto 62% no-repeat,#060d15;padding:0 0 max(1.4vh,var(--foot))}
-body.port #stage #ov .card.m2{width:min(90%,500px);height:100%;margin:0;justify-content:flex-end;padding:0}
-body.port #stage #ov .m2 h1{font-size:clamp(34px,min(13vw,6.9vh),63px);margin:0 auto 3.6vh;filter:drop-shadow(0 3px 2px #000) drop-shadow(0 0 21px #040810)}
-body.port #stage .m2 .mbig{display:flex;flex-direction:column;gap:1.22vh;flex:none}
-body.port #stage .m2 .btn.big{flex:none;align-items:center;min-height:54px;height:clamp(60px,min(12.5vh,29vw),136px);font-size:clamp(16px,4.86vw,27px);padding:4%;gap:0}
-body.port #stage .m2 .big::before{background-size:100% 300%}
+body.port #stage #ov .card.m2{width:min(88%,460px);height:100%;margin:0;align-items:flex-end;padding:0}
+body.port .menuStack{width:100%}
+body.port #stage #ov .m2 h1{font-size:clamp(30px,min(10.8vw,5.6vh),54px);margin:0 auto 2.6vh;filter:drop-shadow(0 3px 2px #000) drop-shadow(0 0 21px #040810)}
+body.port #stage .m2 .mbig{display:flex;flex-direction:column;gap:1vh;flex:none}
+body.port #stage .m2 .btn.big{flex:none;align-items:center;min-height:54px;height:clamp(56px,min(9.2vh,23vw),105px);font-size:clamp(16px,4.25vw,22px);padding:4%;gap:0}
+body.port .matchTypes{width:100%}
+body.port .matchTypes::before,body.port .matchTypes::after{display:none}
+body.port .matchTypes:has(#menuMap:not([hidden])) button{padding-inline:3px;gap:.3em}
+body.port .matchTypes #menuMap{flex:1.15}
+@media(max-width:420px){
+ body.port .matchTypes:has(#menuMap:not([hidden])) svg{display:none}
+ body.port .matchTypes:has(#menuMap:not([hidden])) #classicMode{flex:.74}
+}
+body.port #stage .m2 .big::before{background-size:100% auto}
 body.port #stage .m2 .big::after{background:linear-gradient(90deg,#040811fb,#060b13d9 32%,#060b1320 90%)}
 body.port #stage .m2 .big i{bottom:47%;right:5%}
 body.port #stage .m2 .big small{font-size:clamp(12px,3.15vw,16px);margin-top:6px}
 body.port #stage .m2 .lnks{margin-top:1vh;min-height:44px}
-body.port #stage .m2 .lnk{font-size:14px}
-body.port #stage #resume{width:100%;max-width:none;position:static;margin:0 auto 9px}
+body.port #stage .m2 .lnk{font-size:13px;padding-inline:3%}
+body.port #stage #resume{width:100%}
 body.port #stage #ov .m2:has(#resume) h1{margin-bottom:1vh;font-size:min(11vw,6vh)}
 body.port #soundMenu{top:max(14px,var(--safeT));bottom:auto;right:16px}
 body.port #stage .back{position:static;display:block;margin:0 0 6px;padding:4px 10px}
@@ -1275,6 +1298,7 @@ body.port #stage #ov .chapter #format{top:max(14px,var(--safeT));right:5%;paddin
 .formats button{padding:.85em .25em}
 .formats b{font:800 1.25em Cinzel,serif}
 .arenaPick{grid-template-columns:repeat(4,1fr)}
+.journal .randomMap{width:100%;margin-top:.8em}
 .journal .arenaPick button{padding:.7em .14em;color:#ffe6b7;text-shadow:0 2px 4px black;background:linear-gradient(#05112455,#07101bf5),var(--scene) center/cover}
 .arenaPick .crest{margin:auto auto .4em;width:clamp(35px,11vh,100px)}
 .journal .arenaPick button[aria-pressed=true]{border-color:#f6cb85}
@@ -5115,17 +5139,35 @@ function bindRematch(){
  b.setAttribute('aria-pressed',String(on));b.disabled=false;
  b.onclick=()=>{if(S.phase!=='over')return;b.disabled=true;send({t:'again',match:rematchToken(),p,on:!on})}
 }
-function modeChoice(){
- return `<button id="format" aria-label="Maç türü ve harita">${duelChoice?'Hızlı Düello · '+(MAPS[duelChoice]?.n||'Rastgele'):'Klasik / Hızlı Düello'}　›</button>`
+function bindMenuTypes(){
+ const classic=$('#classicMode'),quick=$('#quickMode'),map=$('#menuMap');
+ function select(value){
+  duelChoice=value;
+  classic.setAttribute('aria-pressed',String(!value));
+  quick.setAttribute('aria-pressed',String(!!value));
+  map.hidden=!value;
+  map.textContent=MAPS[value]?.n||'Rastgele';
+  map.setAttribute('aria-label','Haritayı değiştir, '+map.textContent);
+ }
+ select(duelChoice);
+ classic.onclick=()=>{audio();select('')};
+ quick.onclick=()=>{audio();select(duelChoice||'random')};
+ bindMode(map);
 }
-function bindMode(){
- $('#format').onclick=()=>{
+function modeChoice(){
+ return `<button id="format" aria-label="Maç türü ve harita">${duelChoice?'Hızlı Düello · '+(MAPS[duelChoice]?.n||'Rastgele'):'Klasik'}　›</button>`
+}
+function bindMode(button=$('#format')){
+ button.onclick=()=>{
   const name=$('#nm')?.value;
   const back=()=>{lastOvKey='';screens();if(name!=null&&$('#nm'))$('#nm').value=name};
-  bookPage('<strong>Maç türü</strong>',`<div class="formats">
+  const mapOnly=button.id==='menuMap';
+  const options=mapOnly?'':`<div class="formats">
    <button data-format="" aria-pressed="${!duelChoice}"><b>Klasik</b><small>İki raunt kazanan alır</small></button>
-   <button data-format="random" aria-pressed="${duelChoice==='random'}"><b>Hızlı Düello</b><small>Tek raunt · Rastgele harita</small></button></div>
-   <h3>Hızlı Düello · Harita seç</h3><div class="arenaPick">${MAPK.map(k=>`<button data-format="${k}" aria-pressed="${duelChoice===k}" style="--scene:url(img/sahne/${k}_ufuk.webp)">${markOf(MAPS[k].el)}${MAPS[k].n}</button>`).join('')}</div>
+   <button data-format="random" aria-pressed="${duelChoice==='random'}"><b>Hızlı Düello</b><small>Tek raunt · Rastgele harita</small></button></div>`;
+  bookPage(mapOnly?'<strong>Harita seç</strong>':'<strong>Maç türü</strong>',`${options}
+   <h3>Hızlı Düello · ${mapOnly?'Tek raunt':'Harita seç'}</h3><div class="arenaPick">${MAPK.map(k=>`<button data-format="${k}" aria-pressed="${duelChoice===k}" style="--scene:url(img/sahne/${k}_ufuk.webp)">${markOf(MAPS[k].el)}${MAPS[k].n}</button>`).join('')}</div>
+   ${mapOnly?`<button class="randomMap" data-format="random" aria-pressed="${duelChoice==='random'}">Rastgele harita</button>`:''}
    ${menuView==='friend'?'<footer>Çevrim içi maç türünü oda sahibi seçer.</footer>':''}`,'Geri');
   $('#jback').onclick=back;
   document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{duelChoice=b.dataset.format;back()})
@@ -5183,13 +5225,19 @@ function screens(){
   const tutDone=tutAllDone()||displayPref('kd-quick',false),rl=roomLoad()&&!INV?roomLoad():null;
   const mode=(id,n,sub)=>`<button class="btn big" id="${id}"><span>${n}<small>${sub}</small></span><i></i></button>`;
   const embers=Array.from({length:30},(_,i)=>`<i style="left:${40+hrand(i+9)*62}%;top:${20+hrand(i+50)*66}%;width:${i%3+1}px;height:${i%2+2}px;animation-delay:-${i*.844}s;animation-duration:${3+hrand(i+6)*5}s"></i>`).join('');
-  ov(`<div class="ashfield" aria-hidden="true">${embers}</div><div class="card menu m2"><h1><span>Kale</span> Düellosu<div class="seals" aria-hidden="true">${ELS.map(e=>`<i class="crest crest-${e}"></i>`).join('')}</div></h1>
+  ov(`<div class="ashfield" aria-hidden="true">${embers}</div><div class="card menu m2"><div class="menuStack"><h1><span>Kale</span> Düellosu<div class="seals" aria-hidden="true">${ELS.map(e=>`<i class="crest crest-${e}"></i>`).join('')}</div></h1>
   ${rl?`<div id="resume"><b>Oda ${esc(rl.code)}</b><button class="btn pri" id="rgo">Dön</button><button class="btn" id="rdrop">Vazgeç</button></div>`:''}
+  <div class="matchTypes" role="group" aria-label="Maç türü">
+   <button id="classicMode" title="İki raunt kazanan alır"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6l5.5 4.3L12 3l4.5 7.3L22 6l-2.5 11h-15zM5 18.5h14V21H5z"/></svg>Klasik</button>
+   <button id="quickMode" title="Tek raunt"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 2h9l-6 8h6L6 23l4-10H4z"/></svg>Hızlı Düello</button>
+   <button id="menuMap" hidden></button>
+  </div>
   <div class="mbig">${tutDone?'':mode('tutb','Öğretici','İlk atış · Akademi')}
    ${mode('bot','Bota karşı','Kolay · Orta · Zor')}
    ${mode('friend','Arkadaşınla','Oda kur · Katıl · Aynı cihaz')}</div>
   <div class="lnks">${tutDone?'<button class="lnk" id="tutb">Akademi</button>':''}<button class="lnk" id="howb">Nasıl oynanır?</button>${showA2hs()?'<button class="lnk" id="a2go">Tam ekran</button>':''}</div>
-  </div><button id="profile" style="--tone:${titleOf()[2]}">${markOf(book.crest)}Profil</button><button id="soundMenu" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M2 6H6M10 6H22M2 12H14M18 12H22M2 18H8M12 18H22"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>`);
+  </div></div><button id="profile" style="--tone:${titleOf()[2]}">${markOf(book.crest)}Profil</button><button id="soundMenu" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M2 6H6M10 6H22M2 12H14M18 12H22M2 18H8M12 18H22"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>`);
+  bindMenuTypes();
   $('#profile').onclick=()=>{audio();menuView='profile';lastOvKey='';screens()};
   $('#soundMenu').onclick=()=>{audio();bmOpen('sound')};
   const save=()=>NET.me;

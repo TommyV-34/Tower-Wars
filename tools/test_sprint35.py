@@ -55,15 +55,26 @@ def enter_arena(page):
 def local_match(page, url):
     page.goto(url)
     map_checks(page)
-    page.tap("#bot")
-    page.tap("#format")
+    assert page.get_attribute("#classicMode", "aria-pressed") == "true"
+    page.tap("#quickMode")
+    assert page.inner_text("#menuMap") == "Rastgele"
+    page.tap("#menuMap")
     page.tap("[data-format=buz]")
+    page.tap("#bot")
+    assert "Donmuş Geçit" in page.inner_text("#format")
+    page.tap("#back")
+    assert page.inner_text("#menuMap") == "Donmuş Geçit"
+    page.tap("#bot")
     page.tap("[data-lv=kolay]")
     assert page.evaluate("__kd.S.map==='buz' && __kd.S.quickMap==='buz' && !!__kd.NET.bot")
     page.reload()
+    page.tap("#quickMode")
+    page.tap("#classicMode")
+    assert not page.is_visible("#menuMap")
     page.tap("#friend")
     page.fill("#nm", "Faik")
     page.tap("#format")
+    assert page.get_attribute('[data-format=""]', "aria-pressed") == "true"
     page.tap("[data-format=kul]")
     page.tap("#hot")
     assert page.evaluate("__kd.S.map==='kul' && __kd.S.quickMap==='kul'")
