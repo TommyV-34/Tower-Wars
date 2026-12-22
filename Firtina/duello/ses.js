@@ -1,0 +1,51 @@
+// A separate gain so shot ducking and the music slider stay independent.
+let sceneDuck,duckOwner;
+const boltVoices=new Set(),takeBags=new Map();
+const takes=(...families)=>families.flatMap(f=>[0,1,2].map(i=>'amb_'+f+i));
+const mapSamples={
+ kul:['amb_ember','amb_pressure','amb_pass','amb_pass1','amb_pass2','amb_cinder',...takes('vent','block')],
+ buz:['bogaz','sancak','amb_frost','amb_backwash',...takes('curl','surf')],
+ kanyon:['vadi','catirti','yarilma','dokuntu','heyelan','amb_scree',...takes('slide','block')],
+ firtina:takes('fork','arcs')
+};
+function nextTake(family){
+ let b=takeBags.get(family);
+ if(!b){b={left:[],last:-1};takeBags.set(family,b)}
+ if(!b.left.length)b.left=[0,1,2];
+ const options=b.left.filter(i=>i!==b.last);
+ const id=options[Math.floor(Math.random()*options.length)];
+ b.left.splice(b.left.indexOf(id),1);b.last=id;return id
+}
+function releaseMusic(map){
+ if(!sceneDuck||duckOwner!==map)return;
+ const t=AC.currentTime,g=sceneDuck.gain;
+ g.cancelScheduledValues(t);g.setTargetAtTime(1,t,.06);duckOwner=null
+}
+function cue(map,key,level,pan=0,{to=pan,travel=1,delay=0,rate=.966+Math.random()*.068,offset=0,dip=0}={}){
+ if(!GS||AC.state!=='running'||paused||muted||document.hidden||energyV.away!==null||musWant()!==map)return;
+ const buf=SBUF['amb_'+key]?.[0];if(!buf)return;
+ const voices=map==='kul'?ashVoices:map==='buz'?iceVoices:map==='kanyon'?groveVoices:boltVoices;
+ if(voices.size>=10)return;
+ const t=AC.currentTime+delay,n=AC.createBufferSource(),g=AC.createGain(),p=AC.createStereoPanner?.();
+ n.buffer=buf;n.playbackRate.value=rate;n.connect(g);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level*(p?1:.707),t+(offset?.035:.002));
+ if(p){
+  p.pan.setValueAtTime(pan,t);
+  if(to!==pan)p.pan.linearRampToValueAtTime(to,t+travel);
+  g.connect(p);p.connect(GS)
+ }else g.connect(GS);
+ voices.add(n);
+ n.onended=()=>{voices.delete(n);n.disconnect();g.disconnect();p?.disconnect()};
+ n.start(t,offset);
+ if(dip&&VOL.s>0){
+  duckOwner=map;
+  const gain=sceneDuck.gain;
+  gain.cancelScheduledValues(t);
+  gain.setTargetAtTime(.76,t,.025);
+  gain.setTargetAtTime(1,t+dip,.19)
+ }
+}
+function stopBoltAudio(){
+ for(const n of boltVoices){n.disconnect();n.stop()}
+ boltVoices.clear();releaseMusic('firtina')
+}

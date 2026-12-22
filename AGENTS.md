@@ -4,10 +4,9 @@ Codex işe başlarken bu dosyayı ve kökteki `YOL_HARITASI.md` dosyasını okum
 
 ## Yeni sohbet · Görsel güncellemeye buradan devam et
 
-17 Aralık 2026 itibarıyla aktif iş **Fırtına Zirvesi’nin yerel Efekt Sahası**. Aynı projede “kaldığımız yerden devam” dendiğinde önce [yol haritasının başını](YOL_HARITASI.md), [onaylı örnekleri ve testleri](Firtina/GERI_BILDIRIM.md) ve [sanat yönünü](docs/SANAT_YONU.md) oku. Görsel işe başlarken son karşılaştırmanın **SONRA** karelerine bak. Tarihçedeki eski düello, kanatlı perde ve üç hedef seçimi güncel tasarımı anlatmıyor.
+22 Aralık 2026'da Faik, onaylı Efekt Sahası görünümünün ve seslerinin ana oyuna aktarımını onayladı. Güncel testler ve açık işler için önce yol haritasının başını, `Firtina/GERI_BILDIRIM.md` ve `docs/SANAT_YONU.md` dosyalarını oku.
 
-- **Sınır** — Görsel çalışma şimdilik yalnızca `Firtina/` içinde. Oynanabilir sayfa `Firtina/Duello.html`, kaynaklar `Firtina/duello/`. Ana oyun, GitHub ve canlı yayın ayrı bir sonraki aşama. Demoyu ana oyuna kopyalama.
-- **Kaldığımız yer** — Faik Su ve Hava’nın son dört düzeltmesini de onayladı. 10 tepkimenin Hava içeren 4’ü görsel olarak tamam. Sırada diğer 6’sı var. İlk öneri, aynı sahada çekirdeğin elementini seçebilmek. Bu kontrol henüz yapılmadı. Onaylı görselleri sebepsiz yeniden açma.
+- **Ortak kaynaklar** — `game.html` ve yerel Efekt Sahası aynı `Firtina/duello/` kaynaklarını kullanır. `python Firtina/duello/kur.py` çevrim dışı `Firtina/Duello.html` dosyasını üretir. Deneme kontrolleri ve sınırsız kaynaklar yalnız demoya aittir. Üretilen HTML ve kontrol kayıtları commit'e girmez. Yayın için ayrı onay gerekir.
 - **Çıta** — Faik’in ifadesiyle “C’nin ihtişamıyla B’nin oynanış okunaklılığı”. Fırtına Zirvesi’ndeki derinlik, resimsi malzeme ve çevreyle etkileşim her ölçekte sürmeli. Önceki sohbetin A/B/C/D harfleri yerine kaydedilmiş görsel tarifi kullan.
 
 ## Faik ile çalışma şekli
@@ -31,7 +30,7 @@ Codex işe başlarken bu dosyayı ve kökteki `YOL_HARITASI.md` dosyasını okum
 - Repo github.com/TommyV-34/Tower-Wars (public), GitHub Pages. Canlı: https://tommyv-34.github.io/Tower-Wars/game.html
 - Pages 1-2 dk'da yayınlar; önbelleği atlatmak için `?v=N`.
 
-## Mimari (game.html, tek dosya, ~260 KB)
+## Mimari (game.html ve Firtina/duello)
 
 - Canvas 2D (dünya 1600×900, ekrana ölçeklenir) + HTML overlay'ler. Dış bağımlılık yok; fontlar `fonts/`, görseller `img/`.
 - **Ayarlar:** denge sayıları dosya başındaki `CFG`'de (mermi, güç, tepkime, harita, yükseltme, nadir, tezgâh, bot, isabet `CFG.hit`, telafiler). Nişan `AIMCFG`, kalite `QUAL`, çevrim içi `NETCFG`, görsel yuvaları `ASSETS`, parça görselleri `CFG.parts`, ses `SND`. `KD_VER` kural/aksiyon/protokol değişen her yayında artar.
@@ -58,14 +57,14 @@ Codex işe başlarken bu dosyayı ve kökteki `YOL_HARITASI.md` dosyasını okum
 - Mağaza (kalıcı, her biri en fazla 2 kez): Sur Güçlendirme (+28 can, 120), Geniş Cephanelik (her özelden +2, 110), Odak Taşı (güç −%15, 130), Keskin Mancınık (hasar +%10, 130), Ruh Kaynağı (+4 güç/tur, 120). Kaybeden 120, kazanan 60 altın; başlangıç 80.
 - Nadir teklifler: her raunt arası her oyuncuya havuzdan 2 tane (`rnd(S)`), tek seviye, mor kart. Havuz 11 kart (`CFG.rare`, `off:1` olanlar teklif edilmez): Pazarlıkçı (tezgâh −%25, 90), Öncü Darbe (ilk atış ×2, 90), Fırtına Pusulası (rüzgâr −%30, 80), Şans Sandığı (rastgele bir nadir kart, 60), Son Nefes (raunt başına bir kez 1 canla ayakta, 90), Vampir Taşı (verilen hasarın %15'i onarım, 90), Altın Avcısı (Altın Kesesi ×2, isabet +5 altın, 80) ve 4 element imzası (Kor Mührü, Derin Buz, Çifte Siper, Durgun Göz; yalnız o elementle oynarken işler). Yeni kart havuzu büyütmez, en zayıfın yerine geçer. Mağaza kartı: büyük simge + tek büyük değer (`UPV`), simge resmi `img/shop/<anahtar>.png` konursa kullanılır.
 - Tezgâh (atışta): özel mermi +1 (70), onarım +25 (90), güç iksiri +30 (60).
-- Yaşayan harita (`CFG.live`) ilk kez 14. atıştan sonra, ardından her 3 atışta bir iki kaleye vurur (Kül Vadisi volkan, Kırık Kanyon deprem, Donmuş Geçit buzlu dalga, Fırtına Zirvesi yıldırım). Uyarı felaketten önceki son atışta gelir. Hasar, telafi canı hariç en yüksek canın %3’ünden başlar ve her felakette 1 yüzde puanı artar. Haritanın elementiyle oynayana 0,85 çarpanı uygulanır. Kalkan ve kubbe hasarı engellemez. İki kale de düşecekse güçlü olan 1 canla kalır. Öğretici ve antrenmanda felaket yoktur. Efekt Sahası aynı takvimi hasarsız oynatır. Takvim `liveIndex`, hasar `liveTick`, ana oyundaki efekt `liveFx` içindedir.
+- Yaşayan harita (`CFG.live`) ilk kez 14. atıştan sonra, ardından her 3 atışta bir iki kaleye vurur (Kül Vadisi volkan, Kırık Kanyon deprem, Donmuş Geçit buzlu dalga, Fırtına Zirvesi yıldırım). Uyarı felaketten önceki son atışta gelir. Hasar, telafi canı hariç en yüksek canın %3’ünden başlar ve her felakette 1 yüzde puanı artar. Haritanın elementiyle oynayana 0,85 çarpanı uygulanır. Kalkan ve kubbe hasarı engellemez. İki kale de düşecekse güçlü olan 1 canla kalır. Öğretici ve antrenmanda felaket yoktur. Efekt Sahası aynı takvimi hasarsız oynatır. Takvim `liveIndex`, hasar `liveTick`, görüntü ve çarpma zamanlaması `Firtina/duello/olay.js` içindedir. `liveFx` yalnızca yedek sahnede çalışır.
 - Tur 30 sn. Atış: sapan gibi geri çek (tam güç için max(150 px, sahne ×0,18), `AIMCFG`), sonra ATEŞ. Parmağın altında çember: kenar tam güç, merkezden parmağa güç barı, ileri yön oku (`drawStick`). Nişan mermi değişince kalır; yeniden dokununca çember parmak eski nişanın ucunda olacak şekilde açılır, sürükleme kaldığı yerden 1:1 sürer. Kale 200 can. Güç 100'e kadar, tur başına +20.
 
 ### Tek kale canı
 - İsabet yüksekliği yalnız görsel konumu belirler. Hasar tek kale canından düşer. Nişan, tur başına 20 taban güç, cephane, satın alma ve sandıklar isabet yüksekliğinden etkilenmez.
 
 ### Çekirdekler ve tepkimeler
-- Orta sahada haritanın elementinden 2 kristal çekirdek. Mermi geçerse alır (tek kullanım, bir tur sonra yeniden doğar; mermi başına 1; bölünen parçalar miras alır). Power-up sınırı 4.
+- Orta sahada haritanın elementinden 2 kristal çekirdek. Mermi geçerse alır (tek kullanım, bir tur sonra yeniden doğar; atış başına en fazla bir çekirdek, ilk temas eden parça tepkimeyi alır). Power-up sınırı 4.
 - Mermi elementi + harita elementi: Ateş+Su **Buhar** (rakip önizleme göremez) · Ateş+Toprak **Magma** (kale 3 tur 5 yanar, iyileşme yok; yalnız isabette) · Ateş+Hava **Ateş Fırtınası** (kaleye iki ayrı %25 ek darbe) · Su+Toprak **Çamur** (rakip menzili −%20) · Su+Hava **Don** (rakip güç kullanamaz) · Toprak+Hava **Kum Fırtınası** (rüzgâr en sert, rakibe karşı).
 - Aynı element = **Aşırı Yükleme**: Ateş +%50 hasar; Su rakibin en güçlü savunmasını söker; Toprak kubbe/perde/engelden geçer; Hava rakip kaleye kilitlenir.
 

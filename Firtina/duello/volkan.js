@@ -1,6 +1,6 @@
 // Local effects range. A preview owns only its camera, audio and weather.
 const volcanoButton=$('#trialVolcano'),volcanoDelay=9.8;
-let eruptionV=null,ashHeat=0,lastBlastTurn=0;
+let lastBlastTurn=0;
 let calderaTake=0,ashTail=-10;
 // Fixed-size ballistic trail storage shared by successive eruptions.
 const wakeBuffers=[Array.from({length:57},()=>({})),Array.from({length:79},()=>({}))];
@@ -8,24 +8,24 @@ const ventV={x:550,y:274};
 function openCaldera(preview){
  const delay=preview?volcanoDelay:.48;
  const variant=calderaTake++%3;
- const impacts=S.P.map((p,s)=>({
+ const impacts=D().P.map((p,s)=>({
   x:XS(s,111),y:550+(p.castle/p.cmax<=.35?48:p.castle/p.cmax<=.7?20:0),
   launch:.19+.085*s,hit:1.97+.17*s,seed:183+212*s+97*variant,variant
  }));
  for(const b of impacts)seedWake(b);
  eruptionV={variant,t:0,delay,preview,impacts,age:-delay,initial:ashHeat,phase:0};
- volcanoButton.setAttribute('aria-pressed','true');
- volcanoButton.setAttribute('aria-label','Volkan önizlemesini durdur');
+ volcanoButton?.setAttribute('aria-pressed','true');
+ volcanoButton?.setAttribute('aria-label','Volkan önizlemesini durdur');
  bar()
 }
 function closeCaldera(){
  if(eruptionV.preview)ashTail=-10;
  ashHeat=eruptionV.initial;eruptionV=null;
- volcanoButton.setAttribute('aria-pressed','false');
- volcanoButton.setAttribute('aria-label','Kül Vadisi’nin dört aşamasını izle');
+ volcanoButton?.setAttribute('aria-pressed','false');
+ volcanoButton?.setAttribute('aria-label','Kül Vadisi’nin dört aşamasını izle');
  bar()
 }
-volcanoButton.onclick=()=>{
+if(volcanoButton)volcanoButton.onclick=()=>{
  if(paused||S?.map!=='kul'||!S.range)return;
  if(eruptionV){stopCalderaAudio();closeCaldera();return}
  if(busy()||drag||pmode)return;
@@ -62,7 +62,7 @@ function tickVolcano(d,dt){
     cue('kul',sound,.177,-.22,{to:s?.74:-.74,travel:.93,rate:s?.96:1.04})
    }
    if(e.age<b.hit||e.phase!==1+s)continue;
-   e.phase++;
+   e.phase++;impactSide(s);
    cue('kul','block'+((e.rock+s)%3),.333,s?.69:-.67,{dip:.24});
    if(s)cue('kul','cinder',.12,.52,{to:-.45,travel:1.64,delay:.21});
    if(!gentle)shake=Math.max(shake,10)

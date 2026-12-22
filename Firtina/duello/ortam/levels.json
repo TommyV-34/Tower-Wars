@@ -1,0 +1,34 @@
+{
+  "rain": {
+    "gain": 0.023174,
+    "overlap": 2.3
+  },
+  "soft": {
+    "gain": 0.023442,
+    "overlap": 1.15
+  },
+  "harsh": {
+    "gain": 0.023442,
+    "overlap": 1.7
+  },
+  "strike1": {
+    "gain": 0.107152,
+    "overlap": 0
+  },
+  "strike2": {
+    "gain": 0.153109,
+    "overlap": 0
+  },
+  "strike3": {
+    "gain": 0.144544,
+    "overlap": 0
+  },
+  "strike4": {
+    "gain": 0.11885,
+    "overlap": 0
+  },
+  "strike5": {
+    "gain": 0.186209,
+    "overlap": 0
+  }
+}

@@ -1,0 +1,9 @@
+#sceneCover:not([hidden]){position:absolute;inset:0;z-index:200;display:grid;place-items:center;background:linear-gradient(#070e1cd9,#080a14e8),url(../../img/sahne/duello.webp) center/cover;color:#ffe1a1;font:800 18px Cinzel,serif}
+#stage #act #row .slot:not([data-swap]) em{display:block;font-size:max(11px,.85em);line-height:1.12;bottom:0;right:0;min-width:1em;padding:0 2px;background:#080f1ee0;color:#ffecbd}
+#stage #hud .stockV{position:absolute;top:89%;display:flex;gap:9px;color:#ffd783;font:800 max(11px,.84em)/1.2 "Nunito Sans";text-shadow:0 1px 3px #000,0 1px 4px #000}
+#stage #hud .stockV b+b{color:#ddc3ff}
+#stage #hud .rightV .stockV{right:23%;flex-direction:row-reverse}
+#stage #hud .clockV #tmt{display:grid;place-items:center}
+#stage #hud .clockV #tmt:empty:after{content:'—'}
+
+#stage #hud .plateV .stockV,#stage #hud .plateV .stockV b,#stage #hud .plateV .lineV small{font-size:max(11.5px,.94em)}

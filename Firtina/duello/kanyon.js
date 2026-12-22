@@ -1,26 +1,24 @@
 // Worlds share the real shot counter. Landscape damage lives outside the
 // reducer: previews never change a castle, the ammunition, or a pillar.
-const riftButton=$('#trialRift'),groveV={storm:0,awake:0,age:-10,damage:0,level:0,
- last:0,warning:0,wind:0,nextBird:1.1,pebble:0,clock:0};
-let riftEvent=null;
+const riftButton=$('#trialRift');
 const faultStops=[.1,.313,.58,.83,1];
 const scarAt=n=>faultStops[Math.min(4,n)];
 function openRift(preview){
  const g=groveV,wait=preview?8:.63;
  riftEvent={t:0,age:-wait,wait,preview,phase:0,from:g.damage,light:g.storm,
   startWarn:g.warning,stage:g.level};
- riftButton.setAttribute('aria-pressed','true');
- riftButton.setAttribute('aria-label','Deprem gösterisini durdur');bar()
+ riftButton?.setAttribute('aria-pressed','true');
+ riftButton?.setAttribute('aria-label','Deprem gösterisini durdur');bar()
 }
 function endRift(){
  const e=riftEvent,g=groveV;
  if(e.preview){g.damage=e.from;g.storm=e.light;g.warning=e.startWarn;g.shed=null}
  else{g.level=e.stage+1;g.damage=scarAt(g.level)}
  g.age=-10;riftEvent=null;
- riftButton.setAttribute('aria-pressed','false');
- riftButton.setAttribute('aria-label',riftButton.title);bar()
+ riftButton?.setAttribute('aria-pressed','false');
+ riftButton?.setAttribute('aria-label',riftButton.title);bar()
 }
-riftButton.onclick=()=>{
+if(riftButton)riftButton.onclick=()=>{
  if(paused||S?.map!=='kanyon'||!S.range)return;
  if(riftEvent){
   stopGrove();endRift()
@@ -31,7 +29,7 @@ riftButton.onclick=()=>{
 };
 function tickCanyon(d,dt){
  const g=groveV,turn=d.turnNo,after=CFG.live.after;
- g.clock+=dt;g.wind+=dt*(.37+1.34*g.storm);
+ g.clock+=dt;g.wind+=dt*(d.range?.37+1.34*g.storm:d.wind);
  const old=g.warning;
  if(!riftEvent){
   g.storm+=(softV((turn-2)/(after-2))-g.storm)*Math.min(1,dt*1.17);
@@ -67,6 +65,7 @@ function tickCanyon(d,dt){
   if(a>=.68&&e.phase===1){e.phase=2;groveSound('heyelan',.62+.12*v,.123)}
   if(a>=1.4&&e.phase===2){e.phase=3;groveSound('sky_kanyon',.77+.05*v,.113)}
   if(a>=2.05&&e.phase===3){
+   impactSide(0);impactSide(1);
    e.phase=4;
    cue('kanyon','block'+e.take,.382,.06,{rate:.72+.054*e.take,dip:.38});
    cue('kanyon','scree',.21,.42,{to:-.32,delay:.19+e.take*.04,travel:1.55});
@@ -461,7 +460,7 @@ function canyonFront(c){
  c.save();
  for(let i=0;i<groveLeaves.length;i++){
   const [x,y,z,phase]=groveLeaves[i],t=g.clock;
-  const xx=(x+(109*g.wind+29*Math.sin(t+phase))*z)%1760-80;
+  const xx=((x+(109*g.wind+29*Math.sin(t+phase))*z)%1760+1760)%1760-80;
   const yy=(y+(51*t+42*g.wind+29*Math.cos(t*.71+phase))*z)%990-56;
   if(i>46||xx>765)continue;
   c.globalAlpha=(.27+.31*z)*(1-softV((xx-390)/375));

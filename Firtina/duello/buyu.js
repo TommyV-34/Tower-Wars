@@ -3,13 +3,13 @@ function magicAge(type,id){return myth.clock-(myth.birth.get(type+id)??-20)}
 function mythTick(d,dt){
  if(!d?.P||paused)return;
  myth.clock+=dt;
- if(d.map==='firtina'&&!trialV)autoRidge(d);
+ if(d.range&&d.map==='firtina'&&!trialV)autoRidge(d);
  if(trialV)tickTrial(dt);
- if(d.map==='kul')tickVolcano(d,dt);
- if(d.map==='buz')tickFjord(d,dt);
- if(d.map==='kanyon')tickCanyon(d,dt);
+ if((sceneReady()||eruptionV)&&d.map==='kul')tickVolcano(d,dt);
+ if((sceneReady()||surgeV)&&d.map==='buz')tickFjord(d,dt);
+ if((sceneReady()||riftEvent)&&d.map==='kanyon')tickCanyon(d,dt);
  for(const o of myth.lastObs)if(!d.obs.some(b=>b.id===o.id)){
-  if(o.k==='pillar'){crumbleSpire(o);continue}
+  if(o.k==='pillar'){if(sceneReady())crumbleSpire(o);continue}
   fractureWard(o.x,o.y);myth.birth.delete('skystone'+o.id)
  }
  myth.lastObs=d.obs;
@@ -173,7 +173,7 @@ function riftSky(c,s,P,t){
  }
 }
 function drawObs(c,ob,st,t){
- if(ob.k==='pillar')return drawSpire(c,ob);
+ if(ob.k==='pillar'&&sceneReady())return drawSpire(c,ob);
  if(ob.k!=='sky')return priorObs(c,ob,st,t);
  const r=obsRect(ob,st),ratio=(ob.hp??CFG.pw.skystone.hp)/CFG.pw.skystone.hp;
  const age=magicAge('skystone',ob.id),u=softV(age/.39);

@@ -1,5 +1,7 @@
 # Element Wars · Güncel yol haritası
 
+**22 Aralık 2026 · Ana oyun ve ortak sahne** — Faik’in onayıyla dört harita, ses, savaş paneli, nişan ve efektler ortak kaynağa geçti. Atış başına ilk temas tek çekirdek alıyor. Hasar kayıtta aynı, ekranda çarpma anında. KD_VER 13. Yerel test_aktarim.py 32 raunt geçişi, 12 takvim olayı ve 4 yıkılmada geçti. Üç öğretici ve ilk_oyuncu.py hatasız. Çevrim içi geri dönüş, boyutlar, telefon ve karşılaştırmalar doğrulanıyor. Yayın yok.
+
 **22 Aralık 2026 · Gelgit Topu** — Hasar ve mermi bilgisi 58. `kur.py` çalıştı, iki HTML’de de 58 doğrulandı. Sırada görsel ve ses aktarımı var. Yayın yok.
 
 **22 Aralık 2026 · Tek kale canı** — Ana oyunda isabet yüksekliği yalnız efekt konumunu belirliyor. Üç ders, bot serisi ve ana paketin 8 kontrolü geçti. Efekt Sahası’nda 240 karşılaştırmada fark yok. 24 tekrarlı ölçümde Su %43,9 ve ilk atan %55 ile hedef dışında. Denge ayarı ve yayın yapılmadı.

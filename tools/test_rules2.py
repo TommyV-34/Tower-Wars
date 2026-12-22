@@ -73,7 +73,7 @@ JS = r"""
   old=K.apply(old,{t:'shot',p,w:'boulder',ang:.7,pow:.8,out:[{k:'hit',s:o,d:22,zone:'vault'}]});
   chk(old.P[o].castle===hp-19&&old.P[o].energy===20&&stock(old.P[o])===stock(S.P[o]),'eski kayıt');
   const water=cp(S);water.el[p]='water';water.P[p].ammo.tidal=1;
-  chk(hp-strike(water,'tidal',0).P[o].castle===52,'Gelgit Topu');
+  chk(K.WP.tidal.dmg===58&&hp-strike(water,'tidal',0).P[o].castle===58,'Gelgit Topu');
   const fire=cp(S);fire.el[p]='fire';fire.P[p].ammo.flare=fire.P[p].ammo.magma=1;
   chk(hp-strike(fire,'flare',1).P[o].castle===46,'Güneş Patlaması');
   let bomb=strike(fire,'magma',2);

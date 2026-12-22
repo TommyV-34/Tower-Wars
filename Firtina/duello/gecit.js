@@ -1,8 +1,7 @@
 // Donmuş Geçit. All times in seconds on the unpaused visual clock.
 // A shot increments turnNo only after its simulation is committed.
-const waveButton=$('#trialWave'),iceHit=2.10;
-const frostV={storm:0,awake:0,age:-10,drift:0,last:0};
-let surgeV=null,tideCount=0;
+const waveButton=$('#trialWave');
+let tideCount=0;
 const iceVoices=new Set();
 function fjordSound(key,rate,volume,offset=0){
  if(!AC||!GS||muted||paused||document.hidden||AC.state!=='running'||musWant()!=='buz')return;
@@ -22,16 +21,16 @@ function stopFjordAudio(){
 function openFjord(preview){
  const wait=preview?6.85:.80;
  surgeV={variant:tideCount++%3,preview,t:0,age:-wait,wait,phase:0,initial:frostV.storm,lanterns:frostV.awake};
- waveButton.setAttribute('aria-pressed','true');
- waveButton.setAttribute('aria-label','Batık Donanma’yı durdur');bar()
+ waveButton?.setAttribute('aria-pressed','true');
+ waveButton?.setAttribute('aria-label','Batık Donanma’yı durdur');bar()
 }
 function closeFjord(){
  frostV.age=-10;
  if(surgeV.preview){frostV.storm=surgeV.initial;frostV.awake=surgeV.lanterns}
- surgeV=null;waveButton.setAttribute('aria-pressed','false');
- waveButton.setAttribute('aria-label',waveButton.title);bar()
+ surgeV=null;waveButton?.setAttribute('aria-pressed','false');
+ waveButton?.setAttribute('aria-label',waveButton.title);bar()
 }
-waveButton.onclick=()=>{
+if(waveButton)waveButton.onclick=()=>{
  if(paused||S?.map!=='buz'||!S.range)return;
  if(surgeV){stopFjordAudio();closeFjord();return}
  if(busy()||drag||pmode)return;
@@ -74,7 +73,9 @@ function tickFjord(d,dt){
    e.phase=3;
    cue('buz','curl'+((e.take+1)%3),.194,.09,{to:.62,travel:1.55,offset:.41})
   }
+  if(a>=iceHit+.077)impactSide(1);
   if(a>=iceHit&&e.phase===3){
+   impactSide(0);
    e.phase=4;
    cue('buz','surf'+e.take,.354,-.56,{dip:.39});
    cue('buz','surf'+((e.take+2)%3),.32,.58,{delay:.077});
@@ -84,7 +85,7 @@ function tickFjord(d,dt){
   }
   if(a>=(e.preview?6.8:5.52))closeFjord()
  }
- f.drift+=dt*(.21+.79*f.storm)*(.92+.21*Math.sin(myth.clock*1.45))
+ f.drift+=dt*(d.range?.21+.79*f.storm:d.wind)*(.92+.21*Math.sin(myth.clock*1.45))
 }
 function waveRecoil(c,side){
  const t=surgeV.age-iceHit-.077*side;if(t<0||t>.73)return;
@@ -187,7 +188,7 @@ function fjordFront(c){
   c.fillStyle='#edfaff';
   const t=myth.clock;
   for(const [x,y,z,p] of snowSea){
-   const X=(x+z*(drift*119+23*Math.sin(t+p)))%1680-37;
+   const X=((x+z*(drift*119+23*Math.sin(t+p)))%1680+1680)%1680-37;
    const Y=(y+z*(34*t+51*drift))%970-33;
    c.globalAlpha=(.11+.29*storm)*(.84+.16*Math.sin(p+2*t));
    c.fillRect(X,Y,z*(1+storm),z)

@@ -1,10 +1,10 @@
 // A replayable range cue. The clock, weather override and recoil are visual only.
-let trialV=null,lastStrikeTurn=0,boltTake=0;
+let lastStrikeTurn=0,boltTake=0;
 const trialButton=$('#trialBolt'),strikeAt=1.84;
 function trialArm(s,seed){
- const x=XS(s,107.5),inward=s?-1:1,frac=S.P[s].castle/S.P[s].cmax;
+ const x=XS(s,107.5),inward=s?-1:1,frac=D().P[s].castle/D().P[s].cmax;
  const roof=frac<=.35?48:frac<=.7?20:0;
- const crown=[x,({fire:557,earth:536,air:544,water:550})[S.el[s]]+roof],root=[XS(s,368+hrand(seed+53)*178),127+hrand(seed+33)*96];
+ const crown=[x,({fire:557,earth:536,air:544,water:550})[D().el[s]]+roof],root=[XS(s,368+hrand(seed+53)*178),127+hrand(seed+33)*96];
  const at=(u,y)=>[x+u*inward,y];
  const trunk=sparkPath(root,crown,seed,7,.205);
  const leads=[[800,149],[676,26],[503,52],[249,88],[693,213]].map(([u,y],i)=>
@@ -18,13 +18,13 @@ function trialArm(s,seed){
   sparkPath(crown,at(u,y),112+i*47+seed,6,.17));
  return {x,crown,root,trunk,leads,branches,web,inward,seed}
 }
-trialButton.onclick=()=>startRidgeBolt(true);
+if(trialButton)trialButton.onclick=()=>startRidgeBolt(true);
 function startRidgeBolt(manual){
- if(!S?.range||S.map!=='firtina'||paused||busy()||drag||pmode)return;
+ if(manual&&(!S?.range||S.map!=='firtina'||paused||busy()||drag||pmode))return;
  if(manual)audio();closePop();hideLp();
  const seed=Math.floor(Math.random()*99999);
  trialV={variant:boltTake++%3,t:0,sky:0,charge:0,light:0,hit:false,arms:[trialArm(0,seed),trialArm(1,seed+434)]};
- trialButton.disabled=true;bar();ridgeAudio.thunderclap(false,trialV.variant)
+ if(trialButton)trialButton.disabled=true;bar();ridgeAudio.thunderclap(false,trialV.variant)
 }
 function autoRidge(d){
  if(d!==S||!d.range||liveIndex(d)<0||d.turnNo===lastStrikeTurn||d.P[1].castle<=0)return;
@@ -36,14 +36,14 @@ function tickTrial(dt){
  e.sky=softV(e.t/1.32)*softV((4.55-e.t)/1.54);
  e.charge=softV((e.t-.24)/1.46)*softV((.89-t)/.9)*(gentle?.28:1);
  if(t>=0&&!e.hit){
-  e.hit=true;e.offset=t;
+  e.hit=true;e.offset=t;impactSide(0);impactSide(1);
   ridgeAudio.thunderclap(true,e.variant);
   if(!gentle)shake=Math.max(shake,9)
  }
  const age=t-(e.offset||0);
  e.light=e.hit?(gentle?.14*Math.exp(-3*age):.86*Math.exp(-6*age)+.19*Math.exp(-Math.abs(age-.16)*19)):0;
  if(e.t>=4.55){
-  trialV=null;trialButton.disabled=false;bar()
+  trialV=null;if(trialButton)trialButton.disabled=false;bar()
  }
 }
 function trialRecoil(c,e,s){
