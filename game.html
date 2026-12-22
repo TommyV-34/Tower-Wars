@@ -1616,15 +1616,15 @@ const CFG={
  feel:{big:30,camZoom:.12,camIn:.1,camHold:.15,camOut:.25,shakeBase:6,shakePerDmg:.5,shakeMax:28,numSmall:28,numBig:58,numPop:.22,low:.6},
  // Ani Ölüm: raundun 'after'. turundan sonra (iki tarafın turları toplam) atış hasarı her tur 'step' kadar artar. after:0 kapalı.
  sd:{after:0,step:.1},
- // yaşayan harita (Ani Ölüm'ün yerine): after. turdan sonra her tur iki kaleye birden, en yüksek canın yüzdesi kadar hasar;
- // pct başlangıç, step her tur artış; haritanın elementiyle oynayan kale own kadarını alır. Kalkan ve kubbeyi deler. Öğreticide yok.
- live:{after:24,pct:.02,step:.01,own:.85},
+ // İlk felaket after atıştan sonra, devamı every atışta bir. Hasar en yüksek canın
+ // pct oranından başlar, her felakette step kadar artar. Harita elementi çarpanı own.
+ live:{after:14,every:3,pct:.03,step:.01,own:.85},
  dome:{overflow:1},
  bot:{kolay:{noise:.09,grid:6,pw:.42,core:.3,pup:.3,miss:.1},orta:{noise:.08,grid:7,pw:.7,core:.5,pup:.6,miss:.03},zor:{noise:.04,grid:10,pw:.85,core:1,pup:1,miss:0},egitim:{noise:.12,grid:5,pw:.25,core:0,pup:0,miss:.3}}
 };
 const W=1600,H=900,G=900,DT=1/60;
 // Oyun sürümü: kural/aksiyon değişen her yayında bir artır. Çevrim içi iki taraf farklıysa maç başlamaz.
-const KD_VER=12;
+const KD_VER=13;
 const DEBUG=/[?&]debug=1/.test(location.search);
 const EL={
  fire:{n:'Ateş',c:'#ff6a2b',c2:'#ffb347',pw:['devour','curtain','crimson'],wp:['lava','flare','magma'],am:CFG.ammo.fire,d:'Saf hasar ve yanma · buz kubbesini 1,5 kat eritir'},
@@ -1935,7 +1935,16 @@ function startTurn(S){
  checkRoundEnd(S,p)}
 // yaşayan harita: iki kale aynı anda vurulur (telafi canı hesaba girmez, yoksa harita onu geri alır); ikisi birden düşecekse canı (oranca) çok olan 1 canla ayakta kalır, raunt yine biter
 function liveDmg(S,s,k){const L=CFG.live,P=S.P[s],base=P.cmax-(S.cb===s?CFG.comeback.hp:0);return Math.max(1,Math.round(base*(L.pct+L.step*k)*(S.el[s]===mapEl(S)?L.own:1)))}
-function liveTick(S){const L=CFG.live;if(S.tut||S.train||!L.after||S.turnNo<=L.after)return;const k=S.turnNo-L.after-1;
+// turnNo yeni turun numarasıdır. Felaket yoksa -1, ilk felakette 0 döner.
+function liveIndex(d,turnNo=d.turnNo){
+ const {after,every}=CFG.live,elapsed=turnNo-1-after;
+ if(d.tut||d.train||!after||elapsed<0||elapsed%every!==0)return -1;
+ return elapsed/every
+}
+const liveNext=d=>d.shotsLeft===1&&liveIndex(d,d.turnNo+1)>=0;
+function liveTick(S){
+ S.liveHit=null;
+ const k=liveIndex(S);if(k<0)return;
  const pre=[0,1].map(s=>S.P[s].castle),dm=[0,1].map(s=>liveDmg(S,s,k));
  for(const s of[0,1])damage(S,null,s,null,dm[s],{noDome:true});
  if(S.P[0].castle<=0&&S.P[1].castle<=0){const f=s=>pre[s]-dm[s],w=f(0)===f(1)?(pre[0]/S.P[0].cmax>=pre[1]/S.P[1].cmax?0:1):f(0)>f(1)?0:1;S.P[w].castle=1}
@@ -2636,16 +2645,15 @@ function loopEdges(b){
 }
 function tensionPulse(){
  if(!VOL.m||!MUS.active||!S||MUS.cur!==S.map||S.phase!=='play'||S.tut||S.train||film||paused||document.hidden||AC.state!=='running'||$('#intro.on'))return;
- const turns=CFG.live.after?CFG.live.after-S.turnNo:Infinity;
+ const late=liveNext(S);
  const danger=S.P.some(p=>p.castle<=p.cmax*.25);
- if(turns>3&&!danger)return;
+ if(!late&&!danger)return;
  const t=AC.currentTime;if(t<MUS.nextBeat)return;
- const late=turns<=0;
- MUS.nextBeat=t+(late?1.3:danger?1.7:2.4);
+ MUS.nextBeat=t+(late?1.3:1.7);
  const gain=(late?.086:.057)*CFG.snd.music;
  tone(t,156,68,gain,.65,'triangle',GM);
  grain(t,485,140,gain*2,.43,1,.009,GM);
- if(late||danger)tone(t+.23,183,91,gain*.68,.34,'triangle',GM)
+ tone(t+.23,183,91,gain*.68,.34,'triangle',GM)
 }
 setInterval(tensionPulse,150);
 async function musicTick(){
@@ -3055,10 +3063,10 @@ function consumeSimFx(sim){if(sim.fxi==null)sim.fxi=0;while(sim.fxi<sim.fx.lengt
  else if(f.k==='deflect'){airFx(f.x,f.y,.9);sfx('zap',false,f.x)}
  else if(f.k==='zap'){boltArcs(f.x,f.y,.7,.25);light(f.x,f.y,200,'#fff6c0',.8,.3);sparks(f.x,f.y,12,'#fff27a',{grav:0,v0:200,v1:500,life:.3,size:1.6});sfx('zap',false,f.x)}
  else if(f.k==='flare'){const x0=f.x,y0=f.y,x1=f.tx,y1=f.ty;cos.push({t:0,dur:.5,draw(c,k){for(let i=0;i<3;i++){const t=Math.min(1,k*1.2+Math.random()*.05),x=lerp(x0,x1,t),y=lerp(y0,y1,t)-Math.sin(t*Math.PI)*90;Q({kind:'flame',x,y,vx:(Math.random()-.5)*50,vy:-40,life:.4,size:16,grav:-60,drag:.9,hot:1})}},end(){fireFx(x1,y1,.55)}})}}}
-// ---- yaşayan harita: uyarı (bir tur önce), her tur olay efekti ve süren hava. Hasar reducer'da (liveTick), burada yalnız görüntü ve ses.
+// ---- yaşayan harita: uyarı son atıştan önce, olay ve atmosfer efekti felaket turunda.
 const LIVE={kul:{w:'Volkan kaynıyor…',c:'#ff6a2b',vx:1301,vy:265},kanyon:{w:'Yer titriyor…',c:'#e0a440'},buz:{w:'Buzlu dalgalar kabarıyor…',c:'#9fe8ff'},firtina:{w:'Fırtına yaklaşıyor…',c:'#fff27a'}};
-const liveOn=d=>!!(d&&d.phase==='play'&&!d.tut&&!d.train&&CFG.live.after&&d.turnNo>CFG.live.after);
-function liveWarnFx(mk){const L=LIVE[mk];if(!L)return;banner(L.w,L.c,null,'Sıradaki turdan itibaren iki kale de hasar alır');sfx('live_warn');
+const liveOn=d=>d?.phase==='play'&&liveIndex(d)>=0;
+function liveWarnFx(mk){const L=LIVE[mk];if(!L)return;banner(L.w,L.c,null,'Bu atıştan sonra iki kale de hasar alır');sfx('live_warn');
  if(mk==='kul'){light(L.vx,L.vy,260,'#ff5a1f',.6,1.6);smoke(L.vx,L.vy-30,10,'#2a1a14',{size:40,a:.5,vy:-70,sp:40,l0:2,l1:3})}
  else if(mk==='kanyon'){shake=Math.max(shake,8)}
  else if(mk==='buz'){for(const s of[0,1]){const r=structRect(s);smoke(r.x+r.w/2,gy(r.x+r.w/2),6,'#eaf8ff',{size:26,a:.35,vy:-30,sp:120})}}
@@ -3078,7 +3086,7 @@ function liveFx(mk,dm){const L=LIVE[mk];if(!L)return;sfx('live_'+mk);
      if(Math.random()<.6)Q({kind:'glow',x:x+(Math.random()-.5)*40,y:g0-h+Math.random()*20,vx:dir*rnd2(40,160),vy:-rnd2(40,160),life:.6,size:rnd2(2,4),col:'#ffffff',a:.9,grav:400})},
     end(){waterFx(x1,T.r.y+T.r.h*.85,1.2);iceFx(x1,T.r.y+T.r.h*.7,1);shake=Math.max(shake,10)}})}}
  else if(mk==='firtina'){for(const s of[0,1]){const T=tgt(s);setTimeout(()=>{boltArcs(T.x,T.r.y+10,1.3,.5,true);boltFx(T.x,T.r.y+30,1);shake=Math.max(shake,12)},s*220)}}
- if(NET.mode!=='online'&&!TUT.on)fm('live','<b>'+esc(MAPS[mk].n)+'</b> uyandı: bundan sonra her tur iki kale de hasar alır ve hasar her tur büyür. Haritanın elementiyle oynayan daha az etkilenir.',null,{slow:0})}
+ if(NET.mode!=='online'&&!TUT.on)fm('live','<b>'+esc(MAPS[mk].n)+'</b> uyandı. İki kale de her '+CFG.live.every+' atışta bir hasar alır. Hasar her felakette artar. Haritanın elementiyle oynayan daha az etkilenir.',null,{slow:0})}
 // olay sürerken hafif hava: kül, toz, köpük, şimşek
 function liveAmb(d,dt){if(!liveOn(d)||QUAL.lv===0)return;const mk=d.map,r=Math.random();
  if(mk==='kul'&&r<.5)Q({kind:'glow',x:Math.random()*W,y:-10,vx:rnd2(-20,20),vy:rnd2(60,120),life:6,size:rnd2(1.5,3),col:r<.15?'#ff8a3a':'#8a7a70',a:.7});
@@ -4053,7 +4061,7 @@ function diffShow(d){if(!d.P){shown=d;return}
   if(d.phase==='play'&&(d.turn!==shown.turn||d.turnNo!==shown.turnNo)&&canAct(d.turn)&&!(NET.mode==='local'&&!NET.bot))sfx('turn');
   if(shown.phase==='play'&&d.phase!=='play'&&d.wins&&shown.wins){const w=d.wins[0]>shown.wins[0]?0:d.wins[1]>shown.wins[1]?1:-1;if(w>=0&&(d.phase!=='over'||d.tut)){const mine=NET.mode==='local'&&!NET.bot?true:w===meSide();setTimeout(()=>sfx(d.phase==='over'&&mine?'series':mine?'win':'lose'),900)}}
   if(d.phase==='play'&&(d.turn!==shown.turn||d.turnNo!==shown.turnNo)&&NET.mode==='online'&&canAct(d.turn))toast('Senin sıran!');
-  if(d.phase==='play'&&!d.tut&&!d.train&&CFG.live.after&&d.turnNo===CFG.live.after&&shown.turnNo!==d.turnNo)liveWarnFx(d.map);
+  if(d.phase==='play'&&liveNext(d)&&(shown.turnNo!==d.turnNo||shown.shotsLeft!==d.shotsLeft))liveWarnFx(d.map);
   if(d.liveHit&&(!shown.liveHit||shown.liveHit.n!==d.liveHit.n))liveFx(d.map,d.liveHit.d);
   if(d.phase==='play'&&(d.turn!==shown.turn||d.turnNo!==shown.turnNo))fmTurn(d);fmGold(shown,d)}
  else if(d.phase==='play'&&(!shown||!shown.P)){fmTurn(d);fmGold(null,d)}

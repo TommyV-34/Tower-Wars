@@ -27,6 +27,32 @@ JS = r"""
  // Sprint 2: yeni nadir kartlar ve öğretici kilitleri
  {const chk=(c,m)=>{if(!c){errs++;out.push('KURAL HATASI: '+m)}};
   let S=K.newSeries(7,['A','B']);S=K.apply(S,{t:'el',p:S.picker,el:'fire'});S=K.apply(S,{t:'el',p:S.picker,el:'water'});const p=S.turn,o=1-p,cp=x=>JSON.parse(JSON.stringify(x));
+  // Use empty shot outcomes to isolate map damage. Expectations are independent of CFG.
+  const miss=v=>K.apply(v,{t:'shot',p:v.turn,w:'boulder',ang:0,pow:0,out:[]});
+  for(const [map,own] of Object.entries({kul:'fire',buz:'water',kanyon:'earth',firtina:'air'})){
+   let v=cp(S);v.map=map;v.el=[own==='air'?'water':'air',own];v.turnNo=13;
+   for(const q of v.P){q.cmax=q.castle=200;q.dome={k:'rune',hp:25,max:25}}
+   const expected={15:[6,5],18:[8,7],21:[10,9],24:[12,10]},trace=[];
+   for(let n=14;n<=24;n++){
+    const hp=v.P.map(q=>q.castle);v=miss(v);
+    const got=v.P.map((q,i)=>hp[i]-q.castle),want=expected[n]||[0,0];
+    trace.push(n+'='+got.join('/'));
+    chk(v.turnNo===n&&got.every((a,i)=>a===want[i]),map+' hasar '+n+' '+got);
+    chk(v.P.every(q=>q.dome?.hp===25),map+' kalkan '+n);
+    chk(expected[n]?v.liveHit?.n===n&&String(v.liveHit.d)===String(want):!v.liveHit,map+' efekt '+n)
+   }
+   out.unshift(map+' '+trace.join(' '));
+   for(const mode of ['tut','train']){
+    const u=cp(v);u.turnNo=14;u[mode]=1;u.P.forEach(q=>q.castle=200);
+    const after=miss(u);
+    chk(after.turnNo===15&&!after.liveHit&&after.P.every(q=>q.castle===200),map+' '+mode)
+   }
+   v.turnNo=14;v.cb=0;v.P[0].cmax+=K.CFG.comeback.hp;
+   chk(miss(v).liveHit.d[0]===6,map+' telafi');
+   v.P[0].castle=5;v.P[1].castle=2;
+   const end=miss(v);
+   chk(end.P[0].castle===1&&end.P[1].castle<=0&&end.rw===0,map+' iki kale')
+  }
   let T=cp(S);T.rare[p].vampire=1;T.P[p].castle=100;T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,zone:'core',d:40}]});chk(T.P[p].castle===106,'vampir');
   T=cp(S);T.rare[p].hunter=1;let g0=T.gold[p];T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,zone:'core',d:20}]});chk(T.gold[p]-g0===17,'altın avcısı');
   T=cp(S);T.rare[o].last=1;T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,zone:'core',d:999}]});chk(T.P[o].castle===1&&T.phase==='play','son nefes');
