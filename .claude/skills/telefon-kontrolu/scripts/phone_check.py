@@ -30,7 +30,7 @@ UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.
 # Mağazaya atla: element seçimi bitmemişse bitirir, rakip kaleyi tek "atış" olayıyla yıkar, raunt arası mağazayı açar.
 TO_SHOP_JS = r"""() => { const k = window.__kd; let S = k.S; if (!S) return false;
   for (let i = 0; i < 4 && S.phase === 'draft'; i++) { const e = Object.keys(k.EL).find(x => !S.el.includes(x)); S = k.apply(S, {t: 'el', p: S.picker, el: e}); }
-  if (S.phase === 'play') { const p = S.turn; S = k.apply(S, {t: 'shot', p, w: 'boulder', ang: 0, pow: 0, out: [{k: 'hit', s: 1 - p, zone: 'core', d: 999}]}); }
+  if (S.phase === 'play') { const p = S.turn; S = k.apply(S, {t: 'shot', p, w: 'boulder', ang: 0, pow: 0, out: [{k: 'hit', s: 1 - p, d: 999}]}); }
   S.gold = [400, 400]; k.S = S; k.ui(); return S.phase; }"""
 
 # büyük patlama + tepkime anında 2,5 sn boyunca kare hızı (en kötü 0,5 sn'lik dilim ve ortalama), son kalite seviyesi
@@ -69,7 +69,7 @@ MEASURE_JS = r"""() => {
   return out; }""".replace("%MIN_FONT%", str(MIN_FONT)).replace("%MIN_TAP%", str(MIN_TAP))
 
 
-# Yasak bölgeler: iki kale (zayıf nokta işaretleriyle), orta saha + atış yayının geçtiği gökyüzü (dünya y 200-590,
+# Yasak bölgeler: iki kale, orta saha + atış yayının geçtiği gökyüzü (dünya y 200-590,
 # x 200-1400), ATEŞ düğmesi. Hiçbir kart, bildirim, ipucu, düğme ya da balon bunlara binmemeli. HUD panelleri muaf.
 COLLIDE_JS = r"""() => { const k = window.__kd; const cv = document.querySelector('#cv'); if (!k || !cv) return null;
   const c = cv.getBoundingClientRect(), K = c.width / 1600, out = [];

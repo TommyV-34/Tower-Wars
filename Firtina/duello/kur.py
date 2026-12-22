@@ -99,46 +99,11 @@ sub("if(from)smoke(from.x,from.y,Math.min(6,2+n/5|0)", "if(from&&!S?.range)smoke
 s=section(s," if(id==='devour'&&core){for(let i=0;i<46","// big banners","}")
 
 sub("if(!co.on||(live&&live.cored.has(co.id)))continue;","if(!co.on){sleepCore(c,co,t);continue}if(live&&live.cored.has(co.id))continue;")
-sub("for(const b of Ps.zburn)burnMark(c,s,b.z,t);","if(Ps.castle>0){burnMark(c,s,Ps,t);riftSky(c,s,Ps,t)}shakeStone(c,s,t);")
-s=section(s,"  if(pmode&&pmode.id==='crimson'&&pmode.zone","  for(const s of[0,1]){const Ps=d.P[s]","")
-# One health pool. Impact bands still locate flames, splash and bounce effects.
+sub("for(const b of Ps.zburn)burnMark(c,s,b.band,t);","if(Ps.castle>0){burnMark(c,s,Ps,t);riftSky(c,s,Ps,t)}shakeStone(c,s,t);")
 def drop_line(prefix):
     matches=[line for line in s.splitlines() if line.lstrip().startswith(prefix)]
     if len(matches)!=1:raise Exception((prefix,len(matches)))
     sub(matches[0]+'\n','')
-for prefix in [
- "if(zone&&T.z[zone]>0", "function stealAmmo(", "if(e.tidal&&zone",
- "if(e.s!==p&&vaultAlive", "if(id==='crimson')a.zone=", "if(id==='crimson'){pmode=",
- "if(pmode&&pmode.id==='crimson'){const w=", "else if(m.id==='crimson')",
- '<div class="zs">', "\u0024{T(pic('eye'),'Zayıf noktalar'",
-]:drop_line(prefix)
-sub("z:{watch:zmax(S,p),core:zmax(S,p),vault:zmax(S,p)},zm:zmax(S,p),","")
-sub("let stolen=false,dealt=0;","let dealt=0;")
-sub(",vaultAlive=zone==='vault'&&T.z.vault>0&&!(S.tut&&S.tut<3)","")
-sub("if(P.z.vault<=0){feed(S,S.names[p]+': mahzen kırık, mermi alınamadı',1);return}","")
-sub("if(h.z&&P.noHeal<=0)for(const z of ZONES)P.z[z]=Math.min(zmax(S,p),P.z[z]+h.z);","")
-sub("(P.z.core>0?EN.regen:EN.regenBroken)","EN.regen")
-sub("P.z.vault>0&&P.ammo","P.ammo")
-sub("Ps.z.vault<=0?'Mahzen kırık':","")
-sub(",Ps.z.watch<=0?'Gözcü kırık: önizlemen kısa':''","")
-sub("(Pp.z.watch>0?W/4:W/8)","(W/4)")
-sub("P.blind?1.8:P.z.watch<=0?1.3:1","P.blind?1.8:1")
-sub("if(a.id==='crimson'&&!ZONES.includes(a.zone))return false;","")
-sub("O.zburn.push({z:a.zone,","O.zburn.push({z:'core',")
-sub("const broken=ZONES.filter(z=>before.z[z]>0&&after.z[z]===0);","const broken=[];")
-s=section(s,"  if(TUT.on&&b.tut===3)for(const z of ZONES)","  if(!dv)continue;","")
-sub("let zy=r.y;for(const z of ZONES)if(b.P[s].z[z]<a.P[s].z[z]){zy=zoneY(z);break}",
-    "const zy=zoneY((flying||animQ[0])?.sim.ev.findLast(e=>e.s===s&&e.zone)?.zone||'core');")
-s=section(s," if(tap&&!pmode&&Math.hypot(e.clientX-tap.x","tap=null;if(was","")
-s=section(s,"function zoneTap(w){","$('#hp').addEventListener('scroll'","")
-s=section(s,"  if(pmode.id==='crimson'){const O=","  const mx=Math.max(1,MAPS[d.map].wind);","")
-sub("Seçtiğin rakip zayıf noktası 3 tur, her tur 8 yanar","Rakip kale 3 tur boyunca tur başına 8 hasar alır")
-sub(r"Rakibin 3 zayıf noktasına 8\'er hasar; sıradaki turunda önizlemesi titrer","Kaleye toplam 24 hasar verir ve rakibin sonraki nişanını sarsar")
-sub("Patlama diğer iki zayıf noktaya da sıçrar","İsabet, kaleye iki ek hasar darbesi verir")
-sub("Çarptığı yerden komşu zayıf noktaya alev sıçratır, ıskalasa bile","Kalenin yakınına düşse bile alev sıçratır")
-sub("Büyük hasar, vurduğu zayıf noktayı 3 tur yakar","Büyük hasar verir ve kaleyi 3 tur yakar")
-sub("Zayıf nokta 3 tur yanar","Kale 3 tur yanar ve iyileşemez")
-sub("Vurulan zayıf nokta 3 tur yanar, o süre kale iyileşemez","Kale 3 tur boyunca yanar ve iyileşemez")
 sub("Rakibin menzili kısaldı","Rakibin menzili %20 kısaldı")
 sub("  if(pmode.id==='skystone'){row.innerHTML=","  if(ritualBar(d,p,row,fb,hint))return;\n  if(pmode.id==='skystone'){row.innerHTML=")
 sub(" if(flying){closePop();hideLp();"," a.classList.toggle('ritual',!!(pmode&&show));row.classList.remove('ritualRow');a.style.setProperty('--aura',show?elShade(d.el[d.turn]):'#ffbe63');if(flying){closePop();hideLp();")
@@ -152,7 +117,7 @@ s=section(s,"  if(pmode&&pmode.id==='skystone'&&pmode.x!=null&&canAct(d.turn))",
 sub("   if(Ps.curtain>0)drawCurtain(c,s,t);","")
 sub("  for(const ob of d.obs){if(live", "  for(const side of [0,1])if(d.P[side].castle>0&&d.P[side].curtain>0)drawCurtain(c,side,t);\n  for(const ob of d.obs){if(live")
 sub('function drawCurtain(c,s,t){','function priorCurtain(c,s,t){')
-sub('function burnMark(c,s,z,t){','function priorBurnMark(c,s,z,t){')
+sub('function burnMark(c,s,band,t){','function priorBurnMark(c,s,band,t){')
 sub('x:u.x,y:u.y-34,t:0,txt:PU[u.type].n','x:u.x,y:u.y<255?u.y+88:u.y-34,t:0,pickup:true,txt:PU[u.type].n')
 sub('for(const f of floats){const F=CFG.feel,pt=', '''const labels=[];
  for(const label of floats){
@@ -170,7 +135,7 @@ s=section(s," c.strokeStyle=col;c.lineWidth=1.3;c.globalAlpha=.16+.4*fl;"," cons
    rayV(c,C.x+Math.cos(a)*R,C.y+Math.sin(a)*R,35,col,op);
  }
 ''')
-sub('function drawFort(c,s,el,P,t,mk,zones){','function priorFort(c,s,el,P,t,mk,zones){')
+sub('function drawFort(c,s,el,P,t,mk){','function priorFort(c,s,el,P,t,mk){')
 sub('function drawCore(c,co,mel,t,d,sel){','function priorCore(c,co,mel,t,d,sel){')
 sub('function drawPup(c,u,t){','function priorPup(c,u,t){')
 sub("function drawStick(c){","function priorStick(c){")
@@ -233,7 +198,7 @@ sub("if(sim.dome[t]>0&&!pr.domed&&!pr.ghost&&inDome(t,pr.x,pr.y)){","""if(sim.do
   if(sim.dome[t]>0&&!pr.domed&&!pr.ghost&&inDome(t,pr.x,pr.y)){""")
 sub("sim.fx.push({k:'react',r:pr.react,x,y})","if(pr.react!=='magma'||hit)sim.fx.push({k:'react',r:pr.react,x,y,hit,angle:Math.atan2(pr.vy,pr.vx),radius:pr.r})")
 sub("function resetStageFx(){","function resetStageFx(){bores.fill(null);")
-sub("T.zburn.push({z:e.zone||'core',a:M.dmg","T.zburn.push({magma:true,z:e.zone||'core',a:M.dmg")
+sub("T.zburn.push({band:e.band,a:M.dmg","T.zburn.push({magma:true,band:e.band,a:M.dmg")
 sub("if(da&&!db){for(let i=0;i<70;", "if(da&&!db&&!(da.sample&&b.coreEl==='water'&&b.el[0]==='water'&&flying?.sim.ev.some(e=>e.r==='over_water'))){for(let i=0;i<70;")
 sub("if(Ps.castle>0){burnMark(c,s,Ps,t);","if(Ps.castle>0){surfaceReaction(c,s,Ps);burnMark(c,s,Ps,t);")
 # Preserve real action, timing and simulation code; package the backdrop separately.
@@ -333,13 +298,11 @@ s=section(s," $('#bmh').onclick=()=>{bm.innerHTML=", "function bmClose()", '''
  };
  $('#bmm').onclick=()=>location.reload()}''')
 sub('function statuses(Ps){return STATI', 'function statuses(Ps){if(Ps.castle<=0)return [];return STATI')
-sub('3 tur boyunca kaleye +10 can ve zayıf noktalarına +15 onarım','3 atış boyunca her tur kaleye +10 can')
-sub("if(w==='tidal')return C.dmg+' + bölgeye '+C.tidal;","")
-sub('Büyük hasar; vurduğu zayıf noktaya ekstra 10','Tek ağır darbe')
+sub('3 tur boyunca her tur kaleye +10 can','3 atış boyunca her tur kaleye +10 can')
 sub("if(id==='frost')addDome(S,p,CFG.pw.frost.hp+(hasR(S,p,'sig_water')?CFG.rare.sig_water.hp:0),'ice');","if(id==='frost'){addDome(S,p,CFG.pw.frost.hp+(hasR(S,p,'sig_water')?CFG.rare.sig_water.hp:0),'ice');P.dome.k='ice'}")
 s=section(s," else if(f.k==='zap'){boltArcs", " else if(f.k==='flare'&&", " else if(f.k==='zap'){arcStrike(f.x,f.y,false);sfx('zap',false,f.x)}")
 
-sub('P.heals.push({a:R.hp,t:R.turns,z:R.zone})','P.heals=[{a:R.hp,t:R.turns}]')
+sub('P.heals.push({a:R.hp,t:R.turns})','P.heals=[{a:R.hp,t:R.turns}]')
 sub("if(Ps.heals.length)healing(c,s,t,.82);","if(Ps.heals.length)northRain(c,s,t);")
 sub("if(Ps.windWall)drawWall(c,s,t);","if(Ps.windWall)northWall(c,s,t);")
 sub("if(d.P[s].dome)drawDome(c,s,d.P[s].dome,t);","if(d.P[s].dome)(d.P[s].dome.k==='ice'?northDome:drawDome)(c,s,d.P[s].dome,t);")
@@ -388,7 +351,7 @@ fx=fx.replace("!['life','bolt'].includes(name)","!['life','bolt','lavaField'].in
 for k in ('yelve','kopuk','poyraz','bulut','ocak','girdap','cephe','curuf','tac','kil','kor'):
     pack[k]=data(here/(k+'.webp'),'image/webp')
 sounds={p.as_posix():data(p,'audio/mpeg') for p in Path('snd').rglob('*.mp3')
-        if not p.name.startswith('sky_firtina') and ('muzik_' not in p.name or 'firtina' in p.name or 'menu' in p.name or p.name in ('muzik_kul.mp3','muzik_buz.mp3','muzik_kanyon.mp3'))}
+        if not p.name.startswith(('sky_firtina','zone')) and ('muzik_' not in p.name or 'firtina' in p.name or 'menu' in p.name or p.name in ('muzik_kul.mp3','muzik_buz.mp3','muzik_kanyon.mp3'))}
 sounds['snd/liste.json']=data('snd/liste.json','application/json')
 # CC0 rock samples from rubberduck's sfx_breaking_and_falling.zip.
 quarry=('catirti','yarilma','dokuntu','heyelan','vadi','bogaz','sancak')
@@ -412,7 +375,7 @@ s=re.sub(r'<link rel="(?:preload|apple-touch-icon)"[^>]*>','',s)
 s=s.replace('url(img/sahne/duello.webp)','linear-gradient(#06091b70,#010611b3)')
 sub('<base href="../">','')
 used=['img/patlama.webp']+[p.as_posix() for p in Path('img/pu').glob('*.webp')]
-used+=['img/ic/'+i+'.webp' for i in 'tez eye gem vault'.split()]
+used+=['img/ic/'+i+'.webp' for i in 'tez gem'.split()]
 used+=['img/shop/'+k+'.webp' for k in ['energy','ammo','hp']]
 
 media={k:data(k,'image/webp') for k in used if Path(k).is_file()}
@@ -421,7 +384,8 @@ s=s.replace('src="img/ic/\'+id+\'.webp"','src="\'+mediaV[\'img/ic/\'+id+\'.webp\
 s=s.replace('src="img/${icon}.webp"','src="${mediaV[\'img/\'+icon+\'.webp\']}"')
 sub("catch{return bloomTiles[id]=tile}","catch{return null}")
 sub("floats.push({x:XS(s,296),y:zy-51,t:0,txt:'−'+m,c:m>=CFG.feel.big?'#ffcf4d':'#ff5d5d',big:m>=CFG.feel.big,dmg:1});","damageCall(s,m,zy);")
-sub('const r=structRect(s),x=s?r.x-14:r.x+r.w+14,col=EL[el].c;', 'const r=structRect(s),x=s?r.x-14:r.x+r.w+14,col=elShade(el);')
+# Preserve the range's original Gelgit damage, independent of the main game.
+sub('tidal:{dmg:52}', 'tidal:{dmg:58}')
 # One passive target, no opponent queue, clock, inventory cost or victory screen.
 sub("const mapEl=S=>MAPS[S.map].el;", "const mapEl=S=>S.range?S.coreEl:MAPS[S.map].el;")
 sub("function spawnPups(S,n){if(S.train", "function spawnPups(S,n){if(S.range||S.train")
@@ -436,7 +400,7 @@ sub("if(gentle||s.tut||s.train||","if(gentle||s.range||s.tut||s.train||")
 sub("if(d&&d.phase==='play')timerTick(d,rdt);","if(d?.range)tickRange(rdt);")
 sub("if(a.w!=='boulder')P.ammo[a.w]--;","if(!S.range&&a.w!=='boulder')P.ammo[a.w]--;")
 sub("if(id==='crimson')O.zburn.push","if(S.range&&id==='crimson')O.zburn=O.zburn.filter(b=>!b.rain);if(id==='crimson')O.zburn.push")
-sub("O.zburn.push({z:'core',","O.zburn.push({rain:true,z:'core',")
+sub("O.zburn.push({a:CFG.pw.crimson.dmg","O.zburn.push({rain:true,a:CFG.pw.crimson.dmg")
 sub("invoke(p,id,core,a,post);","if(id==='crimson')myth.rifts=[];invoke(p,id,core,a,post);")
 sub("function commit(a,animated){","function commit(a,animated){if(a.t==='power')restoreRange();")
 sub("if(!aimSet||aimSet.pow<.05){toast(", "const repeat=aimSet||lastShot[d.round+'|'+d.turn];if(!repeat||repeat.pow<.05){toast(")

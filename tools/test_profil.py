@@ -26,7 +26,7 @@ SERIES = """([seed, role, mode])=>{
   }
   for(const el of ['fire','water'])c({t:'el',p:k.S.picker,el});
   const p=k.S.turn,s=r===1?0:1;
-  c({t:'shot',p,w:'boulder',ang:.7,pow:.8,out:[{k:'hit',s,d:400,zone:'core'}]})
+  c({t:'shot',p,w:'boulder',ang:.7,pow:.8,out:[{k:'hit',s,d:400}]})
  }
  return k.S.wins
 }"""

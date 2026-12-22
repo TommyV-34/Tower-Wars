@@ -14,15 +14,27 @@ Seçenekler:
     --harita buz,kul  yalnız bu haritalar (hızlı deneme)
     --chrome PATH     belirli bir tarayıcı (yoksa Playwright Chromium, o da yoksa Edge/Chrome)
 """
-import argparse, asyncio, json, os, socket, subprocess, sys, time
+import argparse, asyncio, json, os, time
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 HERE = os.path.dirname(os.path.abspath(__file__))
 ELS = ['fire', 'water', 'earth', 'air']; MAPS = ['kul', 'buz', 'kanyon', 'firtina']
 TR = {'fire': 'Ateş', 'water': 'Su', 'earth': 'Toprak', 'air': 'Hava', 'kul': 'Kül Vadisi', 'buz': 'Donmuş Geçit', 'kanyon': 'Kırık Kanyon', 'firtina': 'Fırtına Zirvesi'}
 BOTMODEL = {'kolay': dict(noise=.09, grid=6, pw=.45), 'orta': dict(noise=.05, grid=8, pw=.7), 'zor': dict(noise=.025, grid=10, pw=.85)}
 
 
-def free_port():
-    s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
+class BalanceServer(ThreadingHTTPServer):
+    # Altı bağımsız sayfa görsellerini ve seslerini paralel ister.
+    request_queue_size = 128
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *args):
+        pass
+
 
 
 async def launch(pw, chrome):
@@ -50,7 +62,7 @@ def jobs_for(a):
             for x, y in pairs: J.append(dict(kind='round', a=x, b=y, map=mp, models=[H, B], opts=dict(map=mp), lvl=a.seviye))
     elif a.mod == 'yukseltme':
         UPS = ['hp', 'ammo', 'cost', 'dmg', 'energy']
-        RARES = ['treasure', 'haggle', 'armor', 'vanguard', 'resonance', 'luck', 'compass', 'last', 'vampire', 'hunter', 'sig_fire', 'sig_water', 'sig_earth', 'sig_air']
+        RARES = ['treasure', 'haggle', 'vanguard', 'resonance', 'luck', 'compass', 'last', 'vampire', 'hunter', 'sig_fire', 'sig_water', 'sig_earth', 'sig_air']
         items = a.ogeler.split(',') if a.ogeler else ['yok'] + UPS + RARES
         for up in items:
             sig = up.startswith('sig_') and up[4:]
@@ -92,17 +104,17 @@ async def main():
     ap.add_argument('--kaydet', action='store_true')
     ap.add_argument('--root', default='.')
     ap.add_argument('--chrome', default=None)
-    ap.add_argument('--ogeler', default=None, help='yukseltme modunda yalnız bu öğeler, ör. yok,hp,armor')
+    ap.add_argument('--ogeler', default=None, help='yukseltme modunda yalnız bu öğeler, ör. yok,hp,vanguard')
     ap.add_argument('--harita', default=None, help='virgülle haritalar, ör. buz,kul (yalnız insan/usta/bot)')
     a = ap.parse_args()
     if a.harita:
         global MAPS; MAPS = [m for m in a.harita.split(',') if m in MAPS]
     from playwright.async_api import async_playwright
-    port = free_port()
-    srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=a.root,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    time.sleep(1.0)
     simjs = open(os.path.join(HERE, 'sim_insan.js'), encoding='utf-8').read()
+    # İşletim sistemi portu bağlarken seçer. İlk sayfadan önce sunucu dinlemede.
+    srv = BalanceServer(('127.0.0.1', 0), partial(Quiet, directory=a.root))
+    port = srv.server_port
+    Thread(target=srv.serve_forever, daemon=True).start()
     try:
         async with async_playwright() as pw:
             b = await launch(pw, a.chrome)
@@ -130,7 +142,8 @@ async def main():
             await asyncio.gather(*[worker(p) for p in pages])
             await b.close()
     finally:
-        srv.terminate()
+        srv.shutdown()
+        srv.server_close()
     out = summarize(a, res, gercek_bot); out['sure_sn'] = round(time.time() - t0)
     show(a, out)
     if a.kaydet:

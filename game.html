@@ -67,10 +67,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 .pl.r .bar b{inset:0 0 0 auto}
 .bar.en b{background:linear-gradient(90deg,var(--c),#fff)}
 .bar span{position:absolute;inset:0;font-size:calc(var(--u)*.75);line-height:calc(var(--u)*.9);font-weight:800;padding:0 6px;text-shadow:0 1px 2px #000}
-.mini{display:flex;gap:6px;margin-top:calc(var(--u)*.35);font-size:calc(var(--u)*.9);color:var(--mut);flex-wrap:wrap}
-.pl.r .mini{justify-content:flex-end}
-.mini em{font-style:normal;color:var(--ink)}
-.mini .dead{color:#ff6b6b;text-decoration:line-through}
 .fx{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;min-height:calc(var(--u)*1.3)}.pl.r .fx{justify-content:flex-end}
 .fx span{font-size:calc(var(--u)*.8);padding:0 5px;border-radius:6px;background:rgba(255,255,255,.1);font-weight:700;white-space:nowrap}
 .mid{text-align:center;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:calc(var(--u)*.5) calc(var(--u)*1);min-width:calc(var(--u)*15)}
@@ -419,8 +415,6 @@ body:not(.battle) .corner{display:none}
 #hp .hr{display:flex;gap:6px;align-items:flex-start;margin-top:5px}
 #hp .hr .ic{width:calc(17px*var(--s));height:calc(17px*var(--s));flex:none;margin-top:1px}
 #hp .hr span{flex:1}
-#hp .zs{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-weight:800}
-#hp .zs .dead{color:#ff7b7b;text-decoration:line-through}
 #lp{font-size:calc(13px*var(--s))}
 /* toasts: one at a time, under the round box */
 #toasts{top:auto;bottom:calc(86px*var(--s) + env(safe-area-inset-bottom,0px));width:auto;max-width:60%}
@@ -464,7 +458,7 @@ input.tx{min-height:44px}
 .shead .btn{margin:0}
 #opst{white-space:nowrap}
 @media (max-height:500px){.ugrid{grid-template-columns:repeat(4,minmax(0,1fr))}.card .sub{margin-bottom:.4em}}
-/* zone and panel taps get a balloon; menus readable sizes */
+/* panel taps get a balloon; menus readable sizes */
 .mi i{font-size:11px;padding:0 4px}
 .rx{font-size:12px}
 .rxs .rx{font-size:11px}
@@ -879,7 +873,7 @@ body.port #stage #edet .ei .pic{width:22px;height:22px}
 #stage .tlv:disabled{opacity:.65}
 #stage #hp{--gap:calc(10px + var(--foot));bottom:var(--gap);left:50%;transform:translateX(-50%);width:min(65%,480px);max-height:calc(34% - var(--gap));padding:4px 8px;font-size:calc(12px*var(--s));overflow:auto;pointer-events:auto;touch-action:pan-y}
 #stage:has(#act.on) #hp{--gap:calc(65px*var(--s) + var(--foot))}
-#stage #hp .hr,#stage #hp .zs{margin-top:2px}
+#stage #hp .hr{margin-top:2px}
 #stage.lean #act *,#stage.lean #hud *,#stage.lean #corner *{filter:none!important;box-shadow:none!important;animation:none!important;backdrop-filter:none!important}
 #stage.lean #act .slot.sel::before{outline:2px solid var(--c)}
 #stage.lean #act .slot:disabled{opacity:.52}
@@ -1575,7 +1569,7 @@ body.port #stage #ov .chapter #format{top:max(14px,var(--safeT));right:5%;paddin
 // ================= AYARLAR (CFG) =================
 // Bütün denge sayıları burada. Oyun, bot ve simülasyon bu nesneden okur. Deneme: __kd.CFG.wp.magma.dmg=40
 const CFG={
- castle:{hp:200,upHp:28,zone:45},
+ castle:{hp:200,upHp:28},
  // arayüz: mermi değişince alttaki açıklama kaç saniye görünür
  ui:{hintSec:2.5},
  // ses: müzik seviyesi (efektlere göre)
@@ -1584,22 +1578,22 @@ const CFG={
  fm:{stop:.15,slow:.8,slowK:.25,zoom:.12},
  // öğretici bölümleri: kale canı, harita, ekrandaki en fazla küre, rüzgârın normale çıktığı tur
  tut:{hp:[120,160,200],map:['kul','buz','kanyon'],pups:2,windRamp:8},
- energy:{start:70,max:100,regen:20,regenBroken:10,upRegen:4},
+ energy:{start:70,max:100,regen:20,upRegen:4},
  gold:{start:80,win:60,lose:120,dmgShare:.6,domeShare:.4},
  turnSec:30,
  wind:{acc:210,headwind:.9},
  ammo:{fire:[4,4,2],water:[6,4,2],earth:[5,3,2],air:[7,4,3]},
- wp:{boulder:{dmg:22},lava:{dmg:14,chunk:8},flare:{dmg:30,flare:16},magma:{dmg:46,burn:7,burnT:3},orb:{dmg:28},spikes:{dmg:18},tidal:{dmg:58,tidal:10},
+ wp:{boulder:{dmg:22},lava:{dmg:14,chunk:8},flare:{dmg:30,flare:16},magma:{dmg:46,burn:7,burnT:3},orb:{dmg:28},spikes:{dmg:18},tidal:{dmg:52},
   spark:{dmg:15},lance:{dmg:38},fist:{dmg:44},blade:{dmg:22},tornado:{dmg:36},bolt:{dmg:48}},
- pw:{devour:{cost:30,mul:1.25},curtain:{cost:45,turns:2,mul:.6},crimson:{cost:50,dmg:8,turns:3},current:{cost:30},frost:{cost:55,hp:40,max:60},rain:{cost:50,hp:10,turns:3,zone:15},
-  seal:{cost:30},skystone:{cost:45,hp:25},quake:{cost:55,dmg:8},magnet:{cost:30,r:115},airshield:{cost:55,mul:.25,turns:0,pass:['fist','lance']},tailwind:{cost:30}},
+ pw:{devour:{cost:30,mul:1.25},curtain:{cost:45,turns:2,mul:.6},crimson:{cost:50,dmg:8,turns:3},current:{cost:30},frost:{cost:55,hp:40,max:60},rain:{cost:50,hp:10,turns:3},
+  seal:{cost:30},skystone:{cost:45,hp:25},quake:{cost:55,dmg:8,hits:3},magnet:{cost:30,r:115},airshield:{cost:55,mul:.25,turns:0,pass:['fist','lance']},tailwind:{cost:30}},
  react:{needHit:['magma'],overWater:'one',magma:{dmg:5,turns:3},firestorm:.25,mud:.8,overFire:1.5,iceMelt:1.5},
  map:{kul:{wind:.8,splash:95},buz:{wind:.8,splash:68,bounce:.42},kanyon:{wind:.7,splash:68,pillarHp:60},firtina:{wind:.9,splash:68}},
  up:{hp:{c:120},ammo:{c:110,n:2},cost:{c:130,cut:.15,start:0},dmg:{c:130,add:.1},energy:{c:120}},
  tez:{ammo:{c:70},fix:{c:90,hp:25},juice:{c:60,en:30}},
  // nadir teklifler: her raunt arası her oyuncuya havuzdan 2 tane (tek seviye). el: yalnız o elementle oynarken işler.
- // nadir havuz 11 kart: off:1 olanlar teklif edilmez (Sprint 2'de ölçümle çıkarıldı: Hazine Sandığı, Rezonans, Taş Zırh, Şans Tılsımı)
- rare:{offers:2,treasure:{c:80,per:50,add:10,max:50,off:1},haggle:{c:90,cut:.25},armor:{c:90,zone:75,off:1},vanguard:{c:90,mul:2},resonance:{c:80,mul:1.3,off:1},
+ // nadir havuz 11 kart: off:1 olanlar teklif edilmez (Sprint 2'de ölçümle çıkarıldı: Hazine Sandığı, Rezonans, Şans Tılsımı)
+ rare:{offers:2,treasure:{c:80,per:50,add:10,max:50,off:1},haggle:{c:90,cut:.25},vanguard:{c:90,mul:2},resonance:{c:80,mul:1.3,off:1},
   luck:{c:80,off:1},compass:{c:80,mul:.7},chance:{c:60},last:{c:90},vampire:{c:90,share:.15},hunter:{c:80,gold:2,hit:5},sig_fire:{c:130,el:'fire',burn:1},sig_water:{c:90,el:'water',max:80,hp:20},sig_earth:{c:90,el:'earth',n:2},sig_air:{c:80,el:'air'}},
  pu:{gold:40,repair:20,rage:1.5,shield:25,charge:30,backfire:12},
  // isabet alanları: görselden bağımsız sayılar. Kale dikdörtgeni sol kale içindir (sağdaki aynası). vis: merminin görünen yarıçapı.
@@ -1609,7 +1603,7 @@ const CFG={
  comeback:{hp:30},
  // vuruş hissi: büyük isabet eşiği (hasar), kamera yakınlaşması (oran) ve süreleri (sn), sarsıntı, hasar rakamı. Düşük kalitede efektler 'low' ile çarpılır.
  // parçalı görseller (img/parca/). Dosya yoksa kod çizimi. Mancınık: tek mancınık, element rengi kodla parıltı.
- // base:0 = yalnız kol (Faik: gövde havada duruyor ve zayıf noktayı örtüyordu). gövde: genişlik ve dönme göbeğinin yeri (resmin oranı, 0-1); kol: uzunluk, dönme noktası (resim oranı), dinlenme açısı.
+ // base:0 = yalnız kol. gövde: genişlik ve dönme göbeğinin yeri (resmin oranı, 0-1); kol: uzunluk, dönme noktası (resim oranı), dinlenme açısı.
  parts:{cat:{base:0,baseW:64,baseAx:.449,baseAy:.19,baseDy:0,armLen:50,armPx:.106,armPy:.55},
   core:{size:58,pulse:.06,wobble:.25},
   dome:{blend:'screen',crack:[.75,.5,.25]}},
@@ -1636,27 +1630,22 @@ const ELS=['fire','water','earth','air'];
 const PW={
  devour:{n:'Çekirdeği Yut',cost:30,role:'Çekirdek',d:'Bir kristali tüketir. Sıradaki atışın %25 ek hasar verir'},
  curtain:{n:'Alev Perdesi',cost:45,role:'Savunma',d:'2 tur boyunca alev perdesinden geçen mermiler %40 az hasar verir'},
- crimson:{n:'Kızıl Yağmur',cost:50,role:'İmza',d:'Seçtiğin rakip zayıf noktası 3 tur, her tur 8 yanar'},
+ crimson:{n:'Kızıl Yağmur',cost:50,role:'İmza',d:'Rakip kale 3 tur boyunca tur başına 8 hasar alır'},
  current:{n:'Akıntı',cost:30,role:'Çekirdek',d:'Bir kristali orta sahada istediğin yere taşır'},
  frost:{n:'Buz Kubbesi',cost:55,role:'Savunma',d:'Kalene 40 canlı buz kubbesi (en fazla 60); ateş 1,5 kat hızlı eritir'},
- rain:{n:'Şifa Yağmuru',cost:50,role:'İmza',d:'3 tur boyunca kaleye +10 can ve zayıf noktalarına +15 onarım'},
+ rain:{n:'Şifa Yağmuru',cost:50,role:'İmza',d:'3 tur boyunca her tur kaleye +10 can'},
  seal:{n:'Mühür',cost:30,role:'Çekirdek',d:'Bir kristali mühürler: rakibin sıradaki turunda ona tepkime vermez'},
  skystone:{n:'Kaya Siperi',cost:45,role:'Savunma',d:'Kendi sahanda seçtiğin yere 25 canlı, mermileri tutan bir kaya'},
- quake:{n:'Deprem',cost:55,role:'İmza',d:'Rakibin 3 zayıf noktasına 8\'er hasar; sıradaki turunda önizlemesi titrer'},
+ quake:{n:'Deprem',cost:55,role:'İmza',d:'Kaleye toplam 24 hasar verir ve rakibin sonraki nişanını sarsar'},
  magnet:{n:'Mıknatıs',cost:30,role:'Çekirdek',d:'Bu tur mermin yakınından geçtiği kristali kendine çeker'},
  airshield:{n:'Rüzgâr Duvarı',cost:55,role:'Savunma',d:'İlk mermiyi dörtte bir hasarla geri yansıtır; Toprak Yumruğu ve Taş Mızrak geçer'},
  tailwind:{n:'Rüzgâr Hâkimi',cost:30,role:'İmza',d:'Bu tur rüzgâr diner; rakibin sıradaki turunda rüzgârı sen seçersin'}
 };
 for(const k in PW)Object.defineProperty(PW[k],'cost',{get(){return CFG.pw[k].cost},set(v){CFG.pw[k].cost=v},enumerable:true});
-const ZONES=['watch','core','vault'];let ZMAX=CFG.castle.zone;
-const ZN={watch:'Gözcü',core:'Çekirdek',vault:'Mahzen'};
-const ZSN={watch:'nişan çizgisi kısaldı',core:'güç dolumu yarıya indi',vault:'yeni özel mermi alınamaz'};
-const ZS={watch:['nişan çizgin kısaldı','rakibin nişan çizgisi kısaldı'],core:['güç dolumun yarıya indi','rakibin güç dolumu yarıya indi'],vault:['yeni özel mermi alamazsın','rakip yeni özel mermi alamaz']};
-const ZD={watch:'Kırılırsa nişan önizlemesi kısalır',core:'Kırılırsa güç dolumu yarıya iner',vault:'Her vuruşta 1 özel mermi kaybettirir; kırılırsa yeni mermi alınamaz'};
 const REACT={
  steam:{n:'Buhar Patlaması',c:'#e6f4ff',i:'steam',s:'Rakip nişan çizgisini göremez',d:'Rakip sıradaki turunda nişan önizlemesini göremez'},
- magma:{n:'Magma',c:'#ff5a1f',i:'magma',s:'Zayıf nokta 3 tur yanar',d:'Vurulan zayıf nokta 3 tur yanar, o süre kale iyileşemez'},
- firestorm:{n:'Ateş Fırtınası',c:'#ff9a3c',i:'firestorm',s:'Patlama yayıldı',d:'Patlama diğer iki zayıf noktaya da sıçrar'},
+ magma:{n:'Magma',c:'#ff5a1f',i:'magma',s:'Kale 3 tur yanar ve iyileşemez',d:'Kale 3 tur boyunca yanar ve iyileşemez'},
+ firestorm:{n:'Ateş Fırtınası',c:'#ff9a3c',i:'firestorm',s:'Patlama yayıldı',d:'İsabet, kaleye iki ek hasar darbesi verir'},
  mud:{n:'Çamur',c:'#a77b4a',i:'mud',s:'Rakibin menzili kısaldı',d:'Rakibin menzili sıradaki turunda %20 düşer'},
  freeze:{n:'Don',c:'#bff0ff',i:'frost',s:'Rakip güç kullanamaz',d:'Rakip sıradaki turunda güç kullanamaz'},
  sand:{n:'Kum Fırtınası',c:'#e6c27a',i:'sand',s:'Rüzgâr rakibe karşı',d:'Rakibin sıradaki turunda rüzgâr en sert haliyle ona karşı eser'},
@@ -1670,11 +1659,11 @@ const reactKey=(el,mel)=>el===mel?'over_'+el:PAIR[[el,mel].sort().join('|')];
 const WP={
  boulder:{n:'Kaya',dmg:22,r:11,d:'Sınırsız, orta hasar'},
  lava:{n:'Lav Topu',dmg:14,r:11,split:'impact',d:'Çarpınca 5 lav parçasına dağılır'},
- flare:{n:'Güneş Patlaması',dmg:30,r:9,flare:16,d:'Çarptığı yerden komşu zayıf noktaya alev sıçratır, ıskalasa bile'},
- magma:{n:'Magma Bombası',dmg:46,r:15,burn:1,d:'Büyük hasar, vurduğu zayıf noktayı 3 tur yakar'},
+ flare:{n:'Güneş Patlaması',dmg:30,r:9,flare:16,d:'Kalenin yakınına düşse bile alev sıçratır'},
+ magma:{n:'Magma Bombası',dmg:46,r:15,burn:1,d:'Büyük hasar verir ve kaleyi 3 tur yakar'},
  orb:{n:'Güç Küresi',dmg:19,r:11,amp:1,d:'Değdiği kürelerin etkisi 2 kat'},
  spikes:{n:'Buz Dikenleri',dmg:15,r:6,multi:3,d:'Yan yana 3 diken'},
- tidal:{n:'Gelgit Topu',dmg:52,r:16,tidal:1,d:'Büyük hasar; vurduğu zayıf noktaya ekstra 10'},
+ tidal:{n:'Gelgit Topu',dmg:52,r:16,d:'Tek ağır darbe'},
  spark:{n:'Kıvılcım Kaya',dmg:14,r:10,split:'apex',d:'Tepe noktasında 3 kayaya bölünür'},
  lance:{n:'Taş Mızrak',dmg:36,r:8,pierce:1,d:'Kaya siperini deler; kalkana yarısını verip yarısıyla içeri girer'},
  fist:{n:'Toprak Yumruğu',dmg:44,r:15,smash:1,d:'Engelleri parçalar, rüzgâr duvarından geçer; kalkana yarı yarıya'},
@@ -1685,7 +1674,7 @@ const WP={
 for(const k in WP)Object.defineProperty(WP[k],'dmg',{get(){return CFG.wp[k].dmg},set(v){CFG.wp[k].dmg=v},enumerable:true});
 // mermi hasar özeti: çok parçalılarda toplam olası hasar
 function wpDmg(w){const C=CFG.wp[w];if(w==='lava')return'çarpınca 5 parça · toplam ~'+(C.dmg+5*C.chunk);if(w==='spikes')return'3 diken · toplam ~'+3*C.dmg;if(w==='spark')return'tepede 3 parça · toplam ~'+3*C.dmg;
- if(w==='flare')return C.dmg+' + '+C.flare+' alev';if(w==='magma')return C.dmg+' + yanma '+C.burn+'×'+C.burnT;if(w==='tidal')return C.dmg+' + bölgeye '+C.tidal;return C.dmg+' hasar'}
+ if(w==='flare')return C.dmg+' + '+C.flare+' alev';if(w==='magma')return C.dmg+' + yanma '+C.burn+'×'+C.burnT;return C.dmg+' hasar'}
 const PU={
  gold:{n:'Altın Kesesi',c:'#ffd257',w:2},crate:{n:'Cephane Sandığı',c:'#d8a05a',w:2},repair:{n:'Onarım Işığı',c:'#7dffb0',w:1.5},
  rage:{n:'Öfke Rünü',c:'#ff5a5a',w:1.5},shield:{n:'Kalkan Rünü',c:'#9fb8ff',w:1.5},charge:{n:'Element Yükü',c:'#c99bff',w:1.5},mystery:{n:'Gizemli Küre',c:'#ffffff',w:2}
@@ -1694,7 +1683,7 @@ const PU={
 const PUD={gold:()=>'+'+CFG.pu.gold+' altın',crate:()=>'rastgele bir özel mermiden +1',repair:()=>'kaleye +'+CFG.pu.repair+' can',rage:()=>'sonraki atışın %'+Math.round((CFG.pu.rage-1)*100)+' daha güçlü',shield:()=>'kalenin önüne +'+CFG.pu.shield+' kalkan',charge:()=>'+'+CFG.pu.charge+' güç',mystery:()=>'rastgele bir etki; iyi de çıkabilir kötü de'};
 const UPG={hp:{n:'Sur Güçlendirme',d:'Kale canı +28'},ammo:{n:'Geniş Cephanelik',d:'Her özel mermiden +2'},cost:{n:'Odak Taşı',d:'Güç maliyetleri −%15'},dmg:{n:'Keskin Mancınık',d:'Tüm hasar +%10'},energy:{n:'Ruh Kaynağı',d:'Her tur +4 ekstra güç'}};
 const RARE={treasure:{n:'Hazine Sandığı',i:'gold',d:'Raunt sonunda cebindeki her 50 altın için +10 (en fazla +50)'},haggle:{n:'Pazarlıkçı',i:'free',d:'Tezgâh fiyatları −%25'},
- armor:{n:'Taş Zırh',i:'castle',d:'Zayıf noktaların canı 45 yerine 75'},vanguard:{n:'Öncü Darbe',i:'rage',d:'Raundun ilk atışı iki kat hasar'},
+ vanguard:{n:'Öncü Darbe',i:'rage',d:'Raundun ilk atışı iki kat hasar'},
  resonance:{n:'Rezonans',i:'gem',d:'Kristal yakalama alanı +%30'},luck:{n:'Şans Tılsımı',i:'mystery',d:'Gizemli Küre’den kötü sonuç çıkmaz'},
  compass:{n:'Fırtına Pusulası',i:'headwind',d:'Rüzgâr mermine %30 daha az etki eder'},
  sig_fire:{n:'Kor Mührü',i:'burn',d:'Yalnız Ateş: yanmalar 1 tur uzun sürer'},sig_water:{n:'Derin Buz',i:'shield',d:'Yalnız Su: Buz Kubbesi +20 can, üst sınırı 60 yerine 80'},
@@ -1703,7 +1692,7 @@ const RARE={treasure:{n:'Hazine Sandığı',i:'gold',d:'Raunt sonunda cebindeki 
  vampire:{n:'Vampir Taşı',i:'repair',d:'Rakibe verdiğin hasarın %15’i kadar kalen onarılır'},hunter:{n:'Altın Avcısı',i:'gold',d:'Altın Kesesi iki kat; rakip kaleye her isabet +5 altın'}};
 // mağaza kartında tek büyük değer
 const UPV={hp:()=>'+'+CFG.castle.upHp,ammo:()=>'+'+CFG.up.ammo.n,cost:()=>'−%'+Math.round(CFG.up.cost.cut*100),dmg:()=>'+%'+Math.round(CFG.up.dmg.add*100),energy:()=>'+'+CFG.energy.upRegen,
- treasure:()=>'+'+CFG.rare.treasure.max,haggle:()=>'−%'+Math.round(CFG.rare.haggle.cut*100),armor:()=>String(CFG.rare.armor.zone),vanguard:()=>'×'+CFG.rare.vanguard.mul,resonance:()=>'+%'+Math.round((CFG.rare.resonance.mul-1)*100),
+ treasure:()=>'+'+CFG.rare.treasure.max,haggle:()=>'−%'+Math.round(CFG.rare.haggle.cut*100),vanguard:()=>'×'+CFG.rare.vanguard.mul,resonance:()=>'+%'+Math.round((CFG.rare.resonance.mul-1)*100),
  luck:()=>'☘',compass:()=>'−%'+Math.round((1-CFG.rare.compass.mul)*100),sig_fire:()=>'+'+CFG.rare.sig_fire.burn,sig_water:()=>'+'+CFG.rare.sig_water.hp,sig_earth:()=>'×'+CFG.rare.sig_earth.n,sig_air:()=>'2×',
  chance:()=>'+1',last:()=>'1',vampire:()=>'%'+Math.round(CFG.rare.vampire.share*100),hunter:()=>'×'+CFG.rare.hunter.gold};
 const UPI={hp:'castle',ammo:'crate',cost:'gem',dmg:'rage',energy:'charge'};
@@ -1784,12 +1773,11 @@ const ICONS={
  firestorm:[[FLAME,'f'],['M2 9c2.5-2 5-2 7 0M15 4.5c2.5-1 5 0 7 2','s']],
  mud:[['M2.5 18c0-2.2 2-3.4 4-3.2.8-2.3 3.2-3.3 5.4-2.2 2-2.2 6-1.4 7 1.8 2 .2 2.6 1.6 2.6 3.6z','f'],[cc(8,10,1.3)+cc(14,7.5,1.1),'f']],
  sand:[['M3 8.5h11a3 3 0 1 0-3-3M3 13.5h15a3 3 0 1 1-3 3','s'],[cc(19.5,7.5,1.1)+cc(21,12.5,.9)+cc(7,19.5,1.1),'f']],
- eye:[['M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z','s'],[cc(12,12,3.1),'f']]
 };
 const STATI=[['dome','shield','Kalkan'],['windWall','airshield','Rüzgâr duvarı'],['curtain','curtain','Alev perdesi'],['zburn','burn','Yanıyor'],['heals','rain','İyileşiyor'],['noHeal','magma','İyileşemez'],['blind','steam','Kör'],['mud','mud','Çamur'],['frozen','frost','Don'],['sand','sand','Kum fırtınası'],['shake','quake','Sarsıntı'],['magnet','magnet','Mıknatıs'],['devour','devour','+%25 hasar'],['rage','rage','Öfke'],['curse','curse','Lanet'],['double','double','Çift atış'],['freePower','free','Bedava güç'],['headwind','headwind','Ters rüzgâr']];
 const SCOL={airshield:'#dffcff',shield:'#9fdcff',curtain:'#ff8a3c',rain:'#8dffa9',magma:'#ff5a1f',steam:'#e6f4ff',mud:'#c49a6a',frost:'#bff0ff',sand:'#e6c27a',quake:'#e0a440',magnet:'#bff5ee',devour:'#ff6a2b',storm:'#9fc4e8',burn:'#ff7a2a',heal:'#8dffa9',rage:'#ff5a5a',curse:'#c77dff',double:'#ffd257',free:'#ffd257',headwind:'#ff9a9a'};
 function statuses(Ps){return STATI.filter(([k])=>{const v=Ps[k];return Array.isArray(v)?v.length:v}).map(([k,i,n])=>({k,i,n:k==='dome'?n+' '+Ps.dome.hp:k==='curtain'?n+' '+Ps.curtain:n}))}
-const SD={dome:'Gelen hasarı önce kalkan emer.',windWall:'Gelen ilk mermiyi dörtte bir hasarla geri yansıtır.',curtain:'Perdeden geçen mermi %40 zayıflar.',zburn:'Her tur yanma hasarı alır.',heals:'Her tur can ve zayıf nokta onarımı.',noHeal:'Kale şu an iyileşemez.',blind:'Sıradaki turda nişan önizlemesi yok.',mud:'Sıradaki turda menzil %20 kısa.',frozen:'Sıradaki turda güç kullanılamaz.',sand:'Rüzgâr en sert haliyle ters eser.',shake:'Nişan önizlemesi titrer.',magnet:'Kristal çekme alanı büyük.',devour:'Sıradaki atış +%25 hasar.',rage:'Sonraki atış daha güçlü.',curse:'Sonraki atış yarı hasar.',double:'Bu tur iki atış.',freePower:'Sıradaki güç bedava.',headwind:'Sıradaki turda rüzgâr ters eser.'};
+const SD={dome:'Gelen hasarı önce kalkan emer.',windWall:'Gelen ilk mermiyi dörtte bir hasarla geri yansıtır.',curtain:'Perdeden geçen mermi %40 zayıflar.',zburn:'Her tur yanma hasarı alır.',heals:'Her tur kaleye +10 can.',noHeal:'Kale şu an iyileşemez.',blind:'Sıradaki turda nişan önizlemesi yok.',mud:'Sıradaki turda menzil %20 kısa.',frozen:'Sıradaki turda güç kullanılamaz.',sand:'Rüzgâr en sert haliyle ters eser.',shake:'Nişan önizlemesi titrer.',magnet:'Kristal çekme alanı büyük.',devour:'Sıradaki atış +%25 hasar.',rage:'Sonraki atış daha güçlü.',curse:'Sonraki atış yarı hasar.',double:'Bu tur iki atış.',freePower:'Sıradaki güç bedava.',headwind:'Sıradaki turda rüzgâr ters eser.'};
 function ico(n){const L=ICONS[n];if(!L)return'';return`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${L.map(([d,m])=>m==='f'?`<path d="${d}" fill="currentColor"/>`:`<path d="${d}" fill="none" stroke="${m==='d'?'rgba(0,0,0,.6)':'currentColor'}" stroke-width="${m==='d'?1.8:2.2}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`}
 const P2D={};
 function drawIcon(c,n,x,y,size,col){const L=ICONS[n];if(!L)return;c.save();c.translate(x-size/2,y-size/2);c.scale(size/24,size/24);c.lineCap='round';c.lineJoin='round';
@@ -1810,8 +1798,9 @@ function gy(x){if(x<430||x>W-430)return 772;const t=(x-430)/(W-860);return 772+3
 const mapEl=S=>MAPS[S.map].el;
 function structRect(s,part){const w=175*CSC,h=292*CSC;return{x:s?W-CL-w:CL,y:770-h,w,h}}
 function hitRect(s){const c=CFG.hit.castle,w=c.x1-c.x0;return{x:s?W-c.x1:c.x0,y:c.y0,w,h:c.y1-c.y0}}
-function zoneAt(y){const r=hitRect(0),t=(y-r.y)/r.h;return t<1/3?'watch':t<2/3?'core':'vault'}
-function zoneY(z){const r=hitRect(0);return r.y+r.h*(ZONES.indexOf(z)+.5)/3}
+// Yalnızca alev ve parçaların çizim konumu. Eski kayıtlarda ortayı kullan.
+function impactBand(y){const r=hitRect(0),t=(y-r.y)/r.h;return t<1/3?0:t<2/3?1:2}
+function impactY(band=1){const r=hitRect(0);return r.y+r.h*((band===0||band===2?band:1)+.5)/3}
 const windLayer=y=>.45+1.55*clamp((772-y)/620,0,1);
 const CORE_BOX={x0:560,x1:1040,y0:230,y1:560};
 const clampCore=(x,y)=>({x:Math.round(clamp(x,CORE_BOX.x0,CORE_BOX.x1)),y:Math.round(clamp(y,CORE_BOX.y0,CORE_BOX.y1))});
@@ -1848,9 +1837,10 @@ function newSeries(seed,names){
  S.first=rnd(S)<.5?0:1;S.picker=S.first;S.map=MAPK[Math.floor(rnd(S)*4)];
  feed(S,'Yazı-tura: '+names[S.first]+' elementi önce seçer');return S}
 // nadir öğe sahipliği; element imzaları yalnız o elementle oynarken işler
-function hasR(S,p,k){if(!S.rare||!S.rare[p]||!S.rare[p][k])return false;const e=CFG.rare[k].el;return!e||S.el[p]===e}
-const zmax=(S,p)=>hasR(S,p,'armor')?CFG.rare.armor.zone:ZMAX;
+function hasR(S,p,k){if(!CFG.rare[k]||!S.rare||!S.rare[p]||!S.rare[p][k])return false;const e=CFG.rare[k].el;return!e||S.el[p]===e}
 const tezC=(S,p,k)=>Math.round(TEZ[k].c*(hasR(S,p,'haggle')?1-CFG.rare.haggle.cut:1));
+// Eski bir maçta artık bulunmayan kartları mağaza ve bot atlar.
+const rareOffers=(S,p)=>(S.offer?.[p]||[]).filter(k=>Object.hasOwn(RARE,k));
 const rarePool=(S,p)=>Object.keys(RARE).filter(k=>!CFG.rare[k].off&&!S.rare[p][k]&&(!CFG.rare[k].el||CFG.rare[k].el===S.el[p]));
 function makeOffers(S){S.offer=[[],[]];for(const p of[0,1]){const pool=rarePool(S,p);
   for(let i=0;i<CFG.rare.offers&&pool.length;i++)S.offer[p].push(pool.splice(Math.floor(rnd(S)*pool.length),1)[0])}}
@@ -1858,7 +1848,7 @@ function feed(S,t,imp,p){S.feed.push(imp?{i:++S.fi,t,imp,p}:{i:++S.fi,t});if(S.f
 function initP(S,p){const e=EL[S.el[p]],u=S.up[p];const ammo={};
  e.wp.forEach((w,i)=>ammo[w]=Math.max(0,e.am[i]+u.ammo*(CFG.up.ammo.n||1)));
  const cm=S.tut?CFG.tut.hp[S.tut-1]:CFG.castle.hp+u.hp*CFG.castle.upHp;
- return{castle:cm,cmax:cm,z:{watch:zmax(S,p),core:zmax(S,p),vault:zmax(S,p)},zm:zmax(S,p),energy:CFG.energy.start+(S.up[p].cost?CFG.up.cost.start*S.up[p].cost:0),van:hasR(S,p,'vanguard'),ammo,heals:[],zburn:[],noHeal:0,dome:null,windWall:false,curtain:0,
+ return{castle:cm,cmax:cm,energy:CFG.energy.start+(S.up[p].cost?CFG.up.cost.start*S.up[p].cost:0),van:hasR(S,p,'vanguard'),ammo,heals:[],zburn:[],noHeal:0,dome:null,windWall:false,curtain:0,
   rage:0,curse:false,double:false,freePower:false,headwind:false,devour:false,magnet:false,blind:0,mud:0,frozen:0,sand:0,shake:0}}
 function placeCore(S,c){for(let t=0;t<20;t++){const x=Math.round(CORE_BOX.x0+rnd(S)*(CORE_BOX.x1-CORE_BOX.x0)),y=Math.round(CORE_BOX.y0+rnd(S)*(CORE_BOX.y1-CORE_BOX.y0));
   if(S.cores.some(o=>o!==c&&o.on&&Math.hypot(o.x-x,o.y-y)<170))continue;if(S.pups.some(u=>Math.hypot(u.x-x,u.y-y)<90))continue;if(S.obs.some(o=>rectDist(x,y,obsRect(o))<50))continue;
@@ -1890,18 +1880,15 @@ function heal(S,p,a){const P=S.P[p];if(P.castle<=0||P.noHeal>0)return;P.castle=M
 function addDome(S,p,hp,k){const P=S.P[p];if(P.dome){P.dome.hp=Math.min(P.dome.hp+hp,hasR(S,p,'sig_water')?CFG.rare.sig_water.max:CFG.pw.frost.max);P.dome.max=Math.max(P.dome.max,P.dome.hp)}else P.dome={hp,max:hp,k}}
 function domeHit(S,from,s,d){const T=S.P[s];if(!T.dome||d<=0)return d;const a=Math.min(T.dome.hp,Math.round(d));T.dome.hp-=a;if(from!=null&&from!==s)S.gold[from]+=Math.round(a*CFG.gold.domeShare);
  if(T.dome.hp<=0){T.dome=null;feed(S,S.names[s]+': kalkan kırıldı!')}return d-a}
-// damage to the castle, landing on one weak point (zone)
-function damage(S,from,s,zone,d,o={}){
+function damage(S,from,s,d,o={}){
  const T=S.P[s];if(T.castle<=0)return 0;let x=d;
  if(from!=null&&from!==s&&!o.noDome&&T.dome){x=domeHit(S,from,s,x);if(x<=0)return 0}
  const c0=T.castle;x=Math.max(1,Math.round(x));T.castle=Math.max(0,T.castle-x);if(T.castle===0&&!T.lastUsed&&hasR(S,s,'last')){T.castle=1;T.lastUsed=true;feed(S,S.names[s]+': Son Nefes! Kale 1 canla ayakta',1)}
  {const by=from!=null?from:o.burn?1-s:null,st=S.stats&&S.stats[S.round-1];if(st&&by!=null&&by!==s)st.dmg[by]+=c0-T.castle}
- if(zone&&T.z[zone]>0&&!(S.tut&&S.tut<3)){T.z[zone]=Math.max(0,T.z[zone]-x);if(T.z[zone]===0)feed(S,S.names[s]+': '+ZN[zone]+' kırıldı! '+ZD[zone].replace('Kırılırsa ','').replace('kırılırsa ',''))}
  if(from!=null&&from!==s)S.gold[from]+=Math.round(x*CFG.gold.dmgShare);
  if(S.train&&s===1)T.castle=Math.max(T.castle,60);
  return x}
-function stealAmmo(S,s){const T=S.P[s];const ks=Object.keys(T.ammo).filter(k=>T.ammo[k]>0);if(!ks.length)return;const k=ks[Math.floor(rnd(S)*ks.length)];T.ammo[k]--;feed(S,S.names[s]+' mahzeni vuruldu: −1 '+WP[k].n)}
-function addAmmo(S,p,n){const P=S.P[p];if(P.z.vault<=0){feed(S,S.names[p]+': mahzen kırık, mermi alınamadı',1);return}const ks=Object.keys(P.ammo);for(let i=0;i<n;i++){const k=ks[Math.floor(rnd(S)*ks.length)];P.ammo[k]++;feed(S,S.names[p]+': +1 '+WP[k].n)}}
+function addAmmo(S,p,n){const P=S.P[p];const ks=Object.keys(P.ammo);for(let i=0;i<n;i++){const k=ks[Math.floor(rnd(S)*ks.length)];P.ammo[k]++;feed(S,S.names[p]+': +1 '+WP[k].n)}}
 function applyPickup(S,p,type,m){const P=S.P[p],nm=S.names[p];
  const U=CFG.pu;
  if(type==='gold'){const g=U.gold*m*(hasR(S,p,'hunter')?CFG.rare.hunter.gold:1);S.gold[p]+=g;feed(S,nm+': +'+g+' altın')}
@@ -1915,12 +1902,12 @@ function applyPickup(S,p,type,m){const P=S.P[p],nm=S.names[p];
   else{const k=Math.floor(rnd(S)*3);
    if(k===0){P.curse=true;feed(S,nm+' gizemli küre: Lanet! Sonraki atış yarı hasar',1)}
    else if(k===1){P.headwind=true;feed(S,nm+' gizemli küre: Ters rüzgâr geliyor',1)}
-   else{damage(S,null,p,null,U.backfire);feed(S,nm+' gizemli küre: Geri tepme! −'+U.backfire,1)}}}}}
+   else{damage(S,null,p,U.backfire);feed(S,nm+' gizemli küre: Geri tepme! −'+U.backfire,1)}}}}}
 function startTurn(S){
  const p=S.turn,P=S.P[p];S.turnNo++;
- const EN=CFG.energy;P.energy=Math.min(EN.max,P.energy+(P.z.core>0?EN.regen:EN.regenBroken)+S.up[p].energy*EN.upRegen);
- P.zburn=P.zburn.filter(b=>{damage(S,null,p,b.z,b.a,{noDome:true,burn:1});return--b.t>0});
- P.heals=P.heals.filter(h=>{heal(S,p,h.a);if(h.z&&P.noHeal<=0)for(const z of ZONES)P.z[z]=Math.min(zmax(S,p),P.z[z]+h.z);return--h.t>0});
+ const EN=CFG.energy;P.energy=Math.min(EN.max,P.energy+EN.regen+S.up[p].energy*EN.upRegen);
+ P.zburn=P.zburn.filter(b=>{damage(S,null,p,b.a,{noDome:true,burn:1});return--b.t>0});
+ P.heals=P.heals.filter(h=>{heal(S,p,h.a);return--h.t>0});
  if(P.noHeal>0)P.noHeal--;
  for(const c of S.cores)if(!c.on&&--c.rs<=0)placeCore(S,c);
  const wm=MAPS[S.map].wind,against=(p===0?-1:1)*Math.max(1,wm);S.wind=Math.round((rnd(S)*2-1)*wm*100)/100;
@@ -1946,7 +1933,7 @@ function liveTick(S){
  S.liveHit=null;
  const k=liveIndex(S);if(k<0)return;
  const pre=[0,1].map(s=>S.P[s].castle),dm=[0,1].map(s=>liveDmg(S,s,k));
- for(const s of[0,1])damage(S,null,s,null,dm[s],{noDome:true});
+ for(const s of[0,1])damage(S,null,s,dm[s],{noDome:true});
  if(S.P[0].castle<=0&&S.P[1].castle<=0){const f=s=>pre[s]-dm[s],w=f(0)===f(1)?(pre[0]/S.P[0].cmax>=pre[1]/S.P[1].cmax?0:1):f(0)>f(1)?0:1;S.P[w].castle=1}
  S.liveHit={n:S.turnNo,d:dm}}
 function endTurn(S){const p=S.turn,P=S.P[p],O=S.P[1-p];
@@ -1976,9 +1963,9 @@ function valid(S,a){
  if(a.t==='power'){if(S.tut===1||S.powerUsed||P.frozen||!EL[S.el[a.p]].pw.includes(a.id))return false;
   if((a.id==='devour'||a.id==='seal'||a.id==='current')&&!activeCore(S,a.cid))return false;
   if((a.id==='skystone'||a.id==='current')&&!(isFinite(a.x)&&isFinite(a.y)))return false;
-  if(a.id==='tailwind'&&!isFinite(a.v))return false;if(a.id==='crimson'&&!ZONES.includes(a.zone))return false;
+  if(a.id==='tailwind'&&!isFinite(a.v))return false;
   return P.energy>=costOf(S,a.p,a.id)}
- if(a.t==='buy'){const it=TEZ[a.item];if(S.tut||!it||S.gold[a.p]<tezC(S,a.p,a.item))return false;if(a.item==='ammo')return P.z.vault>0&&P.ammo[a.w]!=null;return true}
+ if(a.t==='buy'){const it=TEZ[a.item];if(S.tut||!it||S.gold[a.p]<tezC(S,a.p,a.item))return false;if(a.item==='ammo')return P.ammo[a.w]!=null;return true}
  if(a.t==='shot')return S.shotsLeft>0&&(a.w==='boulder'||(P.ammo[a.w]>0))&&Array.isArray(a.out);
  if(a.t==='timeout')return true;return false}
 const sdMul=S=>(!S.tut&&CFG.sd.after>0&&S.turnNo>CFG.sd.after)?1+(S.turnNo-CFG.sd.after)*CFG.sd.step:1;
@@ -1991,27 +1978,25 @@ function stripOne(S,s){const T=S.P[s];
 function stripDef(S,s){const T=S.P[s];if(T.dome||T.windWall||T.curtain||S.obs.some(b=>b.k==='sky'&&b.o===s))feed(S,S.names[s]+': savunmalar söküldü');T.dome=null;T.windWall=false;T.curtain=0;S.obs=S.obs.filter(b=>!(b.k==='sky'&&b.o===s))}
 function applyReaction(S,p,e,mul){const s=e.s,T=S.P[s];if(!T)return;const R=REACT[e.r];if(!R)return;if(!e.hit&&CFG.react.needHit.includes(e.r))return;feed(S,'✦ '+R.n+'!');
  if(e.r==='steam')T.blind=1;
- else if(e.r==='magma'){const M=CFG.react.magma;T.zburn.push({z:e.zone||'core',a:M.dmg,t:burnT(S,p,M.turns)});T.noHeal=Math.max(T.noHeal,burnT(S,p,M.turns))}
- else if(e.r==='firestorm'){if(e.hit)for(const z of ZONES)if(z!==e.zone)damage(S,p,s,z,(+e.d||0)*mul*CFG.react.firestorm,{noDome:true})}
+ else if(e.r==='magma'){const M=CFG.react.magma;T.zburn.push({band:e.band,a:M.dmg,t:burnT(S,p,M.turns)});T.noHeal=Math.max(T.noHeal,burnT(S,p,M.turns))}
+ else if(e.r==='firestorm'){if(e.hit)for(let i=0;i<2;i++)damage(S,p,s,(+e.d||0)*mul*CFG.react.firestorm,{noDome:true})}
  else if(e.r==='mud')T.mud=1;
  else if(e.r==='freeze')T.frozen=1;
  else if(e.r==='sand')T.sand=1;
  else if(e.r==='over_water'){if(CFG.react.overWater==='one')stripOne(S,s);else stripDef(S,s)}}
 function applyEvents(S,p,out){const P=S.P[p];if(!Array.isArray(out))return;
   const mul=shotMul(S,p);P.rage=0;P.curse=false;P.devour=false;P.van=false;
-  let stolen=false,dealt=0;
+  let dealt=0;
   for(const e of out){
    if(e.k==='hit'||e.k==='splash'||e.k==='flare'){
-    if(!S.P[e.s])continue;const T=S.P[e.s],zone=ZONES.includes(e.zone)?e.zone:null,vaultAlive=zone==='vault'&&T.z.vault>0&&!(S.tut&&S.tut<3);
+    if(!S.P[e.s])continue;const T=S.P[e.s];
     let d=(+e.d||0)*mul;
-    const done=damage(S,p,e.s,zone,d,{noDome:true});
-    if(e.tidal&&zone&&T.z[zone]>0){T.z[zone]=Math.max(0,T.z[zone]-Math.round(CFG.wp.tidal.tidal*mul))}
+    const done=damage(S,p,e.s,d,{noDome:true});
     if(e.s!==p)dealt+=done;
-    if(e.s!==p&&vaultAlive&&!stolen&&done>0){stolen=true;stealAmmo(S,e.s)}
-    if(e.burn&&e.s!==p&&done>0)T.zburn.push({z:zone||'core',a:CFG.wp.magma.burn,t:burnT(S,p,CFG.wp.magma.burnT)});
+    if(e.burn&&e.s!==p&&done>0)T.zburn.push({band:e.band,a:CFG.wp.magma.burn,t:burnT(S,p,CFG.wp.magma.burnT)});
     if(e.strip&&e.s!==p)stripDef(S,e.s);
    }else if(e.k==='dome'){const T=S.P[e.s];if(T){const mf=S.el[p]==='fire'&&T.dome&&T.dome.k==='ice'?CFG.react.iceMelt:1,left=domeHit(S,p,e.s,(+e.d||0)*mul*mf);
-     if(e.of&&left>0&&CFG.dome.overflow&&e.s!==p)damage(S,p,e.s,null,left/mf*CFG.dome.overflow,{noDome:true})}}
+     if(e.of&&left>0&&CFG.dome.overflow&&e.s!==p)damage(S,p,e.s,left/mf*CFG.dome.overflow,{noDome:true})}}
    else if(e.k==='strip'){if(S.P[e.s]&&e.s!==p)stripDef(S,e.s)}
    else if(e.k==='obs'){const ob=S.obs.find(b=>b.id===e.id);if(ob){ob.hp-=(+e.d||0)*mul;if(ob.hp<=0){S.obs=S.obs.filter(b=>b!==ob);feed(S,ob.k==='sky'?'Kaya siperi parçalandı':'Kaya sütunu yıkıldı')}}}
    else if(e.k==='pup'){const i=S.pups.findIndex(u=>u.id===e.id);if(i>=0){const u=S.pups.splice(i,1)[0];applyPickup(S,p,u.type,e.amp?2:1)}}
@@ -2042,13 +2027,17 @@ function apply(S0,a){
   P.energy-=costOf(S,p,a.id);P.freePower=false;S.powerUsed=true;const id=a.id;feed(S,nm+': '+PW[id].n,2,p);
   if(id==='devour'){const c=activeCore(S,a.cid);c.on=false;c.rs=2;c.seal=null;P.devour=true}
   if(id==='curtain')P.curtain=CFG.pw.curtain.turns;
-  if(id==='crimson')O.zburn.push({z:a.zone,a:CFG.pw.crimson.dmg,t:burnT(S,p,CFG.pw.crimson.turns)});
+  if(id==='crimson')O.zburn.push({a:CFG.pw.crimson.dmg,t:burnT(S,p,CFG.pw.crimson.turns)});
   if(id==='current'){const c=activeCore(S,a.cid),q=clampCore(+a.x,+a.y);c.x=q.x;c.y=q.y}
   if(id==='frost')addDome(S,p,CFG.pw.frost.hp+(hasR(S,p,'sig_water')?CFG.rare.sig_water.hp:0),'ice');
-  if(id==='rain'){const R=CFG.pw.rain;P.heals.push({a:R.hp,t:R.turns,z:R.zone})}
+  if(id==='rain'){const R=CFG.pw.rain;P.heals.push({a:R.hp,t:R.turns})}
   if(id==='seal'){const c=activeCore(S,a.cid);c.seal={by:p,until:S.turnNo+1}}
   if(id==='skystone'){const q=clampSky(p,+a.x,+a.y);const mine=S.obs.filter(b=>b.k==='sky'&&b.o===p),lim=hasR(S,p,'sig_earth')?CFG.rare.sig_earth.n:1;if(mine.length>=lim){const old=mine[0];S.obs=S.obs.filter(b=>b!==old)}S.obs.push({id:++S.uid,k:'sky',o:p,hp:CFG.pw.skystone.hp,x:q.x,y:q.y})}
-  if(id==='quake'){for(const z of ZONES)damage(S,p,o,z,CFG.pw.quake.dmg*dmgMul(S,p),{noDome:true});O.shake=1}
+  if(id==='quake'){
+   // Üç darbe aynı kaleye gider. Hasar ve altın eskisi gibi darbe başına yuvarlanır.
+   const Q=CFG.pw.quake;
+   for(let i=0;i<Q.hits;i++)damage(S,p,o,Q.dmg*dmgMul(S,p),{noDome:true});
+   O.shake=1}
   if(id==='magnet')P.magnet=true;
   if(id==='airshield'){P.windWall=true;P.wwT=CFG.pw.airshield.turns||0}
   if(id==='tailwind'){const v=Math.round(clamp(+a.v,-1,1)*Math.max(1,MAPS[S.map].wind)*100)/100;S.wind=0;S.windLock={p:o,v};if(hasR(S,p,'sig_air'))S.calm={p}}
@@ -2073,14 +2062,14 @@ function makeSim(S,p,w,ang,pow,redir){
  S.obs.forEach(ob=>sim.obsHp[ob.id]=ob.hp);
  const angs=wd.multi?[ang+.07,ang,ang-.07]:[ang];
  for(const a of angs){const v=wd.straight?Math.max(sp,760):sp;
-  sim.ps.push({w,tgt:o,x:L.x,y:L.y,vx:Math.cos(a)*v,vy:-Math.sin(a)*v,dmg:wd.dmg,r:wd.r,live:true,grav:!wd.straight,wind:!wd.straight,split:wd.split,amp:wd.amp,pierce:wd.pierce,smash:wd.smash,strip:wd.strip,burn:wd.burn,tidal:wd.tidal,flare:wd.flare?CFG.wp.flare.flare:0,redirect:wd.redirect,age:0,hr:CFG.hit.vis[w]*CFG.hit.visMul})}
+  sim.ps.push({w,tgt:o,x:L.x,y:L.y,vx:Math.cos(a)*v,vy:-Math.sin(a)*v,dmg:wd.dmg,r:wd.r,live:true,grav:!wd.straight,wind:!wd.straight,split:wd.split,amp:wd.amp,pierce:wd.pierce,smash:wd.smash,strip:wd.strip,burn:wd.burn,flare:wd.flare?CFG.wp.flare.flare:0,redirect:wd.redirect,age:0,hr:CFG.hit.vis[w]*CFG.hit.visMul})}
  return sim}
 function fuse(sim,pr,c){const S=sim.S;sim.cored.add(c.id);pr.react=sim.rkey;sim.ev.push({k:'fuse',id:c.id});sim.fx.push({k:'fuse',x:c.x,y:c.y,r:pr.react});
  if(pr.react==='over_fire'){pr.dmg*=CFG.react.overFire;pr.big=1}
  else if(pr.react==='over_earth'){pr.ghost=1}
  else if(pr.react==='over_air'){const r=structRect(pr.tgt),tx=r.x+r.w/2,ty=r.y+r.h*.45,dx=tx-pr.x,dy=ty-pr.y,l=Math.hypot(dx,dy)||1;pr.vx=dx/l*950;pr.vy=dy/l*950;pr.grav=false;pr.wind=false;pr.redirect=null;pr.split=null}}
-function reactAt(sim,pr,x,y,hit,zone){if(!pr.react||sim.reacted||pr.reflected||!sideOf(pr.tgt,x))return;sim.reacted=true;
- sim.ev.push({k:'react',r:pr.react,s:pr.tgt,zone:zone||zoneAt(y),d:pr.dmg,hit:hit?1:0});sim.fx.push({k:'react',r:pr.react,x,y})}
+function reactAt(sim,pr,x,y,hit){if(!pr.react||sim.reacted||pr.reflected||!sideOf(pr.tgt,x))return;sim.reacted=true;
+ sim.ev.push({k:'react',r:pr.react,s:pr.tgt,band:impactBand(y),d:pr.dmg,hit:hit?1:0});sim.fx.push({k:'react',r:pr.react,x,y})}
 function simStep(sim){
  const S=sim.S,p=sim.p,add=[];
  for(const pr of sim.ps){if(!pr.live)continue;pr.age++;
@@ -2122,23 +2111,24 @@ function simStep(sim){
    sim.ev.push({k:'dome',s:t,d:pr.dmg,of:1});sim.dome[t]-=pr.dmg*sim.mul*sim.melt[t];reactAt(sim,pr,pr.x,pr.y,false);explode(sim,pr,add);continue}
   // the castle of the side being attacked
   if(T.castle>0){const r=hitRect(t);
-   if(inRect(pr.x,pr.y,r,pr.hr||pr.r)){const zone=zoneAt(pr.y);sim.ev.push({k:'hit',s:t,zone,d:pr.dmg,strip:pr.strip?1:0,burn:pr.burn?1:0,tidal:pr.tidal?1:0});
+   if(inRect(pr.x,pr.y,r,pr.hr||pr.r)){sim.ev.push({k:'hit',s:t,band:impactBand(pr.y),d:pr.dmg,strip:pr.strip?1:0,burn:pr.burn?1:0});
     if(pr.react==='over_water'&&CFG.react.overWater!=='one')sim.ev.push({k:'strip',s:t});
-    reactAt(sim,pr,pr.x,pr.y,true,zone);if(pr.flare)flare(sim,pr,zone);explode(sim,pr,add);continue}}
+    reactAt(sim,pr,pr.x,pr.y,true);if(pr.flare)flare(sim,pr,true);explode(sim,pr,add);continue}}
   // ground
   const g=gy(pr.x);
   if(pr.y>=g){
    if(S.map==='buz'&&!pr.bounced&&pr.vy>200){pr.bounced=true;pr.y=g-1;pr.vy=-Math.abs(pr.vy)*CFG.map.buz.bounce;pr.vx*=.78;sim.fx.push({k:'skid',x:pr.x,y:g});continue}
-   pr.y=g;splash(sim,pr);reactAt(sim,pr,pr.x,pr.y,false);if(pr.flare)flare(sim,pr,null);explode(sim,pr,add);continue}
+   pr.y=g;splash(sim,pr);reactAt(sim,pr,pr.x,pr.y,false);if(pr.flare)flare(sim,pr,false);explode(sim,pr,add);continue}
  }
  for(const n of add)sim.ps.push(n);
  sim.step++;if(!sim.ps.some(q=>q.live)||sim.step>1200)sim.done=true}
 function splash(sim,pr){const R=CFG.map[sim.S.map].splash*(pr.big?1.6:1);
  for(const s of[0,1]){if(sim.dome[s]>0||sim.S.P[s].castle<=0)continue;const r=hitRect(s),dd=rectDist(pr.x,pr.y,r);
-  if(dd<R)sim.ev.push({k:'splash',s,zone:zoneAt(clamp(pr.y,r.y,r.y+r.h-1)),d:Math.round(pr.dmg*.5*(1-dd/R*.5)),burn:0,strip:0})}}
-function flare(sim,pr,zone){const o=pr.tgt;if(sim.dome[o]>0||sim.S.P[o].castle<=0)return;const r=hitRect(o);
- let z;if(zone){const i=ZONES.indexOf(zone);z=ZONES[i===0?1:i===2?1:(pr.y<zoneY('core')?0:2)]}else{if(rectDist(pr.x,pr.y,r)>280)return;z=zoneAt(clamp(pr.y,r.y,r.y+r.h-1))}
- sim.ev.push({k:'flare',s:o,zone:z,d:pr.flare});sim.fx.push({k:'flare',x:pr.x,y:pr.y,tx:r.x+r.w/2,ty:zoneY(z)})}
+  if(dd<R)sim.ev.push({k:'splash',s,band:impactBand(clamp(pr.y,r.y,r.y+r.h-1)),d:Math.round(pr.dmg*.5*(1-dd/R*.5)),burn:0,strip:0})}}
+function flare(sim,pr,hit){const o=pr.tgt;if(sim.dome[o]>0||sim.S.P[o].castle<=0)return;const r=hitRect(o);
+ if(!hit&&rectDist(pr.x,pr.y,r)>280)return;
+ const band=impactBand(pr.y),spark=hit?(band===1?(pr.y<impactY()?0:2):1):band;
+ sim.ev.push({k:'flare',s:o,band:spark,d:pr.flare});sim.fx.push({k:'flare',x:pr.x,y:pr.y,tx:r.x+r.w/2,ty:impactY(spark)})}
 function explode(sim,pr,add){pr.live=false;
  sim.fx.push({k:'boom',x:pr.x,y:pr.y,r:pr.r*(pr.big?1.6:1),w:pr.w,big:pr.dmg>=40||pr.big,react:pr.react});
  if(pr.split==='impact'){for(const dv of[-260,-130,0,130,260])add.push({w:'chunk',tgt:pr.tgt,domed:pr.domed,ghost:pr.ghost,x:pr.x-Math.sign(pr.vx)*8,y:pr.y-14,vx:dv*.9-pr.vx*.1,vy:-330-Math.abs(dv)*.3,hr:CFG.hit.vis.chunk*CFG.hit.visMul,dmg:CFG.wp.lava.chunk,r:6,live:true,grav:true,wind:true,age:0})}}
@@ -2161,14 +2151,13 @@ function rememberShot(pre,a){
  const score=pre.P[target].castle-end.P[target].castle;
  if(score<=0)return;
  const before=pre.P[target],after=end.P[target],own=pre.P[a.p];
- const broken=ZONES.filter(z=>before.z[z]>0&&after.z[z]===0);
  const flips=own.castle<before.castle&&end.P[a.p].castle>after.castle;
  const finish=after.castle===0&&own.castle<=own.cmax*.25;
- const weight=finish?5:flips?4:broken.includes('core')?3:broken.length?2:0;
+ const weight=finish?5:flips?4:0;
  // Saklanan tekrar, atış başladığı andaki değişmez seri durumunu kullanır.
  if(score<=(highlight?.score||0)&&weight<=(pivot?.weight||0))return;
  const shot={score,weight,pre:clone(pre),p:a.p,w:a.w,ang:a.ang,pow:a.pow,redir:Array.isArray(a.redir)?a.redir.slice():null,
-  reason:finish?'Son anda zafer':flips?'Üstünlük değişti':broken.length?zoneLabel(broken[0])+' kırıldı':''};
+  reason:finish?'Son anda zafer':flips?'Üstünlük değişti':''};
  if(score>(highlight?.score||0))highlight=shot;
  if(weight>(pivot?.weight||0))pivot=shot
 }
@@ -2422,7 +2411,6 @@ const SND={
  ground:{n:'Patlama / zemine düşüş',v:.7,pr:.08,syn:'boom'},
  hit:{n:'Kaleye isabet',v:.75,pr:.07,syn:'crunch'},
  big:{n:'Büyük isabet',v:.9,pr:.04,syn:'crunch',big:1},
- zone:{n:'Zayıf nokta kırıldı',v:.85,syn:'react'},
  fall:{n:'Kale yıkıldı',v:.9,syn:'fall'},
  react_steam:{n:'Buhar',v:.8,syn:'react'},react_magma:{n:'Magma',v:.8,syn:'react'},react_firestorm:{n:'Ateş Fırtınası',v:.8,syn:'react'},
  react_mud:{n:'Çamur',v:.8,syn:'react'},react_freeze:{n:'Don',v:.8,syn:'react'},react_sand:{n:'Kum Fırtınası',v:.8,syn:'react'},
@@ -2448,7 +2436,7 @@ const SBUF={};let SLIST=null;
 // Bu olaylar yalnızca özgün sentezle çalıyor.
 const crafted=new Set(['win','lose','series','turn']);
 // tools/ses_saha.py çıktıları. Eski örnekleri ikinci kez indirme.
-const FIELD={pull:3,launch:3,whoosh:1,ground:3,hit:3,big:3,zone:1,fall:1,over:1,pup:1,fuse:1,buy:2,ui:2,
+const FIELD={pull:3,launch:3,whoosh:1,ground:3,hit:3,big:3,fall:1,over:1,pup:1,fuse:1,buy:2,ui:2,
  pw_fire:1,pw_water:1,pw_earth:1,pw_air:1,shield:2,zap:2,
  react_steam:1,react_mud:1,react_sand:1,react_firestorm:1,react_freeze:1,react_magma:1,
  sky_kul:1,sky_buz:1,sky_kanyon:1,sky_firtina:1};
@@ -2529,7 +2517,7 @@ function accent(k,t){
    tone(t+i*(crystal?.042:.016),hz*1.003,hz,[.092,.051,.026,.011][i],crystal?.86:.44)
   }
  }
- if(k==='hit'||k==='big'||k==='zone'){
+ if(k==='hit'||k==='big'){
   const heavy=k!=='hit';
   tone(t,190,66,heavy?.31:.22,heavy?.53:.24);
   grain(t,1740,290,heavy?.42:.28,.22);
@@ -2540,7 +2528,6 @@ function accent(k,t){
   }
  }
  if(k==='live_warn'){tone(t,293,278,.12,.72,'triangle');tone(t+.28,220,210,.13,.99,'triangle')}
- if(k==='zone')for(const [i,hz] of [1220,835,590,380].entries())tone(t+.06+i*.045,hz,hz*.8,.05,.37,'triangle');
  const note={pw_water:587,pw_earth:196,pw_fire:294,pw_air:880}[k];
  if(note){tone(t,note*.65,note,.09,.38);tone(t+.08,note*1.5,note*1.5,.04,.55)}
  const r=reactions[k.slice(6)];
@@ -2603,7 +2590,7 @@ function sfx(k,big,x){
  if(since<(k==='ui'?.105:.055))return;SLAST[k]=now;
  const react=k.startsWith('react_')||k==='over';
  const finale=['win','lose','series'].includes(k);
- if(react||finale||['hit','big','zone','live_warn','turn','fall'].includes(k)){
+ if(react||finale||['hit','big','live_warn','turn','fall'].includes(k)){
   const a=duck.gain,hold=finale ? .86 : (k==='big'||react) ? .48 : .28;
   a.cancelScheduledValues(now);a.setTargetAtTime(k==='turn'?.72:.52,now,.024);a.setTargetAtTime(1,now+hold,.32)
  }
@@ -2612,7 +2599,7 @@ function sfx(k,big,x){
  if(D&&L?.length){
   const n=AC.createBufferSource(),g=AC.createGain();n.buffer=sampleFor(k);
   n.playbackRate.value=1+(Math.random()*2-1)*(D.pr||0);
-  const mix={react_freeze:.44,react_firestorm:.55,react_steam:.42,react_sand:.51,react_magma:.54,react_mud:.56,pw_fire:.70,pw_air:.64,pw_water:.61,pw_earth:.73,shield:.62,zap:.69,live_warn:.81,big:.94,ground:.76,zone:.51,launch:.81,hit:.94,fall:.78,over:.57,pup:.43,fuse:.52,buy:.62,ui:since<.32?.16:.25};
+  const mix={react_freeze:.44,react_firestorm:.55,react_steam:.42,react_sand:.51,react_magma:.54,react_mud:.56,pw_fire:.70,pw_air:.64,pw_water:.61,pw_earth:.73,shield:.62,zap:.69,live_warn:.81,big:.94,ground:.76,launch:.81,hit:.94,fall:.78,over:.57,pup:.43,fuse:.52,buy:.62,ui:since<.32?.16:.25};
   g.gain.value=D.v*(mix[k]??(react?.67:.85))*(big&&!D.big?1.1:1);
   n.connect(g);
   if(Number.isFinite(x)&&AC.createStereoPanner){
@@ -2620,7 +2607,7 @@ function sfx(k,big,x){
    pan.pan.setValueAtTime(from,now);
    g.connect(pan);pan.connect(GS)
   }else g.connect(GS);
-  n.start(now+(react&&k!=='over'?.12:k==='zone'?.08:k==='fall'?.14:0));return
+  n.start(now+(react&&k!=='over'?.12:k==='fall'?.14:0));return
  }
  if(k!=='ui')synth(D?D.syn||'ui':k,big||(D&&D.big))
 }
@@ -2968,7 +2955,7 @@ function impactFx(sty,x,y,big,quiet){
   smoke(x,y,8,'#886045',{size:27*s,grow:1.5,a:.42,sp:170,vy:-46})
  }
  if(onGround(x,y))dirtKick(x,y,s);
- if(!quiet||quiet==='break'){
+ if(!quiet){
   shake=Math.max(shake,big?16:7);if(big)slow=.32;
   // Aynı karede react() kale darbesini çalarsa zemin patlaması eklenmesin.
   if(!quiet)queueMicrotask(()=>{
@@ -3145,7 +3132,7 @@ function powerFx(a,pre,post){const p=a.p,o=1-p,id=a.id,col=EL[post.el[p]].c;
    c.save();c.globalCompositeOperation='lighter';c.drawImage(spr('#3cc8ff'),x-30,y-30,60,60);c.restore()},end(){waterFx(nx.x,nx.y,.6)}})}
  if(id==='seal'&&core){cos.push({t:0,dur:.9,draw(c,k){const R=110-70*Math.min(1,k*1.6),f=k<.65?1:(1-k)/.35;c.save();c.translate(core.x,core.y);c.rotate(k*2);c.globalCompositeOperation='lighter';c.strokeStyle='#e0a440';c.shadowColor='#e0a440';c.shadowBlur=12;c.globalAlpha=.85*f;c.lineWidth=3;
    c.setLineDash([10,7]);c.beginPath();c.arc(0,0,R,0,7);c.stroke();c.setLineDash([]);for(let i=0;i<6;i++){c.rotate(Math.PI/3);c.beginPath();c.moveTo(R-8,0);c.lineTo(R+8,0);c.stroke()}c.restore()},end(){light(core.x,core.y,140,'#e0a440',.6,.4);smoke(core.x,core.y,5,'#5e4e3c',{size:18,a:.45,vy:-30});chips(core.x,core.y,8,'#4a3a2a','#e0a440',{size:5})}})}
- if(id==='crimson')scarletVolley(o,a.zone);
+ if(id==='crimson')scarletVolley(o);
  if(id==='quake'){fault(o);shake=Math.max(shake,26);const r=structRect(o);const pts=[];let x=r.x-120;while(x<r.x+r.w+120){pts.push([x,gy(x)+(Math.random()-.5)*10]);x+=rnd2(16,34)}
   cos.push({t:0,dur:1.4,draw(c,k){const n=Math.ceil(pts.length*Math.min(1,k*4)),f=k<.6?1:(1-k)/.4;c.save();c.globalCompositeOperation='lighter';c.strokeStyle='#ffb347';c.shadowColor='#ff8a2a';c.shadowBlur=14;c.globalAlpha=.85*f;c.lineWidth=3;c.beginPath();pts.slice(0,n).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.restore()}});
   for(let i=0;i<14;i++){const xx=r.x-100+Math.random()*(r.w+200);smoke(xx,gy(xx),1,'#5e4e3c',{size:34,a:.6,vy:-60,sp:40,l0:1.4,l1:2.4})}
@@ -3227,7 +3214,7 @@ function detonate(x,y,sty,big){
   c.restore()
  }})
 }
-// Ağır darbede çarpma cephesi, kırılan bölgede parçalı kristal.
+// Ağır darbede çarpma cephesi, kırılan buzda parçalı kristal.
 // Bunlar ve yıkım, vuruş dondurmasından bağımsız görsel bir saat kullanır.
 function shock(x,y,el){
  const left=x<W/2,accent=EL[el].c;
@@ -3250,27 +3237,6 @@ function shock(x,y,el){
    c.ellipse(0,0,r,r*.79,-.38,-1.1,1.6);c.stroke();
    c.globalAlpha=f**3;c.lineWidth=2;c.strokeStyle='#fff1c1';c.beginPath();
    c.ellipse(0,0,r+10,r*.79+8,-.38,-.92,.74);c.stroke()
-  }
-  c.restore()
- }})
-}
-function fracture(s,y,col){
- const x=XS(s,187),count=QUAL.lv?10:6;
- cos.push({t:0,wallTime:true,dur:.87,draw(c,k){
-  const f=1-k,e=1-f**3;
-  c.save();c.translate(x,y);if(s)c.scale(-1,1);
-  c.globalCompositeOperation='screen';haze(c,col,0,0,245,206,.43*f);
-  if(!gentle)haze(c,col,0,0,341,18,.63*f*f);
-  c.globalCompositeOperation='source-over';
-  for(let j=0;j<count;j++){
-   const a=-2.36+j*4.57/count,d=hrand(j+42),r=19+e*(48+102*d)*(gentle?.36:1);
-   const xx=r*Math.cos(a),yy=r*Math.sin(a)*.79+k*(191*k-111);
-   c.save();c.translate(xx,yy);c.rotate(a+(.5-d)*8*k);c.globalAlpha=Math.min(1,f*2.1);
-   const w=4+6*d,h=w*(1.36+hrand(j));
-   shardPath(c,[[-h,-w*.33],[0,-w],[h*.86,0],[0,w]],'#10202a',col,2);
-   shardPath(c,[[-h,-w*.33],[0,-w],[h*.86,0]],col);
-   shardPath(c,[[-h,-w*.33],[0,-w],[0,-w*.44]],'#fff3ce');
-   c.restore()
   }
   c.restore()
  }})
@@ -3333,23 +3299,6 @@ function jewel(el){
  const im=new Image();im.src=tile.toDataURL();return im
 }
 for(const e of ELS)PART.core[e]=jewel(e);
-const ZIMG={};for(const [z,f] of [['watch','eye'],['core','gem'],['vault','vault']])ZIMG[z]=battleImage('img/ic/'+f+'.webp');
-// zayıf nokta işareti resimleri (img/zone/<z>.webp ve <z>_kirik.webp); yoksa kod çizimi
-const ZONEIMG={};for(const z of ['watch','core','vault'])ZONEIMG[z]={ok:battleImage('img/zone/'+z+'.webp'),br:battleImage('img/zone/'+z+'_kirik.webp')};
-function drawZones(c,s,Ps,el,t){const r=structRect(s),x=s?r.x-14:r.x+r.w+14,col=EL[el].c;if(Ps.castle<=0)return;
- for(const z of ZONES){const y=zoneY(z),hp=Ps.z[z],fr=hp/(Ps.zm||ZMAX),br=hp<=0;c.save();
-  {const zi=ZONEIMG[z][br?'br':'ok'];if(imgOk(zi)){c.globalAlpha=br?.8:1;c.drawImage(zi,x-19,y-19,38,38);c.globalAlpha=1;
-   if(br){
-    c.lineWidth=8;c.strokeStyle='#190b11';c.beginPath();c.moveTo(x-14,y+14);c.lineTo(x+14,y-14);c.stroke();
-    c.lineWidth=4;c.strokeStyle='#ffad91';c.stroke()
-   }else{c.lineWidth=fr<1?7:3;c.strokeStyle='rgba(0,0,0,.82)';c.beginPath();c.arc(x,y,21,0,7);c.stroke();c.strokeStyle=fr<.34?'#ff865a':fr<1?'#ffda71':col;c.lineWidth=fr<1?5:3;c.shadowColor=col;c.shadowBlur=8;c.beginPath();c.arc(x,y,21,-Math.PI/2,-Math.PI/2+fr*Math.PI*2);c.stroke()}
-   c.restore();continue}}
-  c.fillStyle='rgba(6,6,10,.78)';c.beginPath();c.arc(x,y,17,0,7);c.fill();
-  c.lineWidth=3.5;c.strokeStyle='rgba(255,255,255,.12)';c.beginPath();c.arc(x,y,17,0,7);c.stroke();
-  if(!br){c.strokeStyle=col;c.shadowColor=col;c.shadowBlur=10;c.beginPath();c.arc(x,y,17,-Math.PI/2,-Math.PI/2+fr*Math.PI*2);c.stroke();c.shadowBlur=0;
-   const zi=ZIMG[z];if(zi.complete&&zi.naturalWidth){c.save();c.beginPath();c.arc(x,y,14.5,0,7);c.clip();c.drawImage(zi,x-15,y-15,30,30);c.restore()}else drawIcon(c,z==='watch'?'eye':z==='core'?'gem':'crate',x,y,17,'#fff')}
-  else{c.globalAlpha=.85;drawIcon(c,z==='watch'?'eye':z==='core'?'gem':'crate',x,y,15,'#6a6470');c.strokeStyle='#ff5d5d';c.lineWidth=3;c.beginPath();c.moveTo(x-9,y-9);c.lineTo(x+9,y+9);c.moveTo(x+9,y-9);c.lineTo(x-9,y+9);c.stroke()}
-  c.restore()}}
 function drawCore(c,co,mel,t,d,sel){const E=EL[mel],R=24,a=t*1.4+co.id;c.save();c.translate(co.x,co.y+Math.sin(t*2+co.id)*5);
  if(!QUAL.lv){c.globalAlpha=.66;c.drawImage(spr(E.c),-60,-60,120,120);c.globalAlpha=1}
  else{const g=c.createRadialGradient(0,0,4,0,0,60);g.addColorStop(0,E.c+'aa');g.addColorStop(.5,E.c+'33');g.addColorStop(1,'transparent');c.fillStyle=g;c.beginPath();c.arc(0,0,60,0,7);c.fill()}
@@ -3380,8 +3329,8 @@ function cinder(c,x,y,h,w,phase){
  c.bezierCurveTo(x+tilt+w*1.3,y-h*.61,x+w*.82,y-h*.18,x,y);
  c.fill()
 }
-function burnMark(c,s,z,t){
- const x=XS(s,107),y=zoneY(z),blink=t*(gentle?1.2:6.4);
+function burnMark(c,s,band,t){
+ const x=XS(s,107),y=impactY(band),blink=t*(gentle?1.2:6.4);
  c.save();c.translate(x,y);c.globalCompositeOperation='screen';
  haze(c,'#ff4114',0,-8,177,118,.58);c.globalCompositeOperation='source-over';
  for(let j=0;j<(QUAL.lv?14:8);j++){
@@ -3541,8 +3490,8 @@ function healing(c,p,t,strength){
  }
  c.restore()
 }
-function scarletVolley(s,z){
- const x=XS(s,108),y=zoneY(z);
+function scarletVolley(s){
+ const x=XS(s,108),y=impactY();
  for(let j=0;j<5;j++){
   const tx=x+(j-2)*22,dx=(s?1:-1)*(132+hrand(j*31)*144);
   cos.push({t:0,dur:.63+.116*j,draw(c,k){
@@ -4025,23 +3974,19 @@ function ftEv(pb,from){for(const e of pb.sim.ev.slice(from))if(e.k==='pup'){cons
  if(e.k==='pup'){const u=pb.pre.pups.find(x=>x.id===e.id);if(!u)continue;ft('pup','Küre topladın: mermin değince etkisi senin. Ortadaki küreler her tur yenilenir.');if(u.type==='mystery')ft('mystery','Gizemli Küre: rastgele bir etki. Çift atış ya da bedava güç olabilir… ama lanet de çıkabilir!')}}}
 let freeze=0,punch=0,punchAt={x:W/2,y:H/2},debris=[],streaks=[];
 let cam={t:99,at:{x:W/2,y:H/2},amt:0};const feelQ=()=>QUAL.lv===0?CFG.feel.low:1;
-// büyük isabet, tepkime, zayıf nokta kırılışı: kamera kısa süre çarpma noktasına yaklaşır, sonra döner
+// büyük isabet, tepkime: kamera kısa süre çarpma noktasına yaklaşır, sonra döner
 function camHit(x,y,str){const F=CFG.feel,amt=F.camZoom*(str||1)*feelQ();if(cam.t<F.camIn+F.camHold&&cam.amt>=amt)return;cam={t:0,at:{x,y},amt}}
 const hitR=[0,1].map(()=>({castle:{hit:0,flash:0}}));
 
 // Günlükte ve eski kayıtlarda aynı güç adı kalır, yeni terimler yalnız görünümde kullanılır.
 const powerLabel=id=>id==='devour'?'Kristali Yut':PW[id].n;
-const zoneLabel=z=>z==='core'?'Kale Çekirdeği':ZN[z];
 function react(a,b){if(!a||!a.P||!b.P||a.round!==b.round||!b.el[0])return;
  for(const s of[0,1]){const da=a.P[s].dome,db=b.P[s].dome,ha=da?da.hp:0,hb=db?db.hp:0;if(ha===hb)continue;const C=domeC(s);
   floats.push({x:C.x,y:C.y-DOME_R-44,t:0,txt:(hb>ha?'+':'−')+Math.abs(hb-ha)+' kalkan',c:'#9fe8ff'});
   if(da&&!db){for(let i=0;i<70;i++){const an=Math.PI+Math.random()*Math.PI,x=C.x+Math.cos(an)*DOME_R,y=C.y+Math.sin(an)*DOME_R;P(x,y,Math.cos(an)*(60+Math.random()*160),Math.sin(an)*(60+Math.random()*160),.9+Math.random()*.6,2+Math.random()*3,da.k==='ice'?'#cff5ff':'#d9ceff',true,400)}shake=Math.max(shake,12);sfx('crunch',true)}}
  for(const s of[0,1]){const dv=b.P[s].castle-a.P[s].castle,el=b.el[s],r=structRect(s),cx=r.x+r.w/2;
-  if(TUT.on&&b.tut===3)for(const z of ZONES)if(b.P[s].z[z]<a.P[s].z[z])fmZone(s,z);
-  for(const z of ZONES){const za=a.P[s].z[z],zb=b.P[s].z[z];if(za>0&&zb===0){const zsub=NET.mode!=='local'||NET.bot?ZS[z][s===meSide()?0:1]:ZSN[z];impactFx('earth',cx,zoneY(z),true,'break');light(cx,zoneY(z),240,EL[el].c,.13,.7);camHit(cx,zoneY(z),1.1);embers(cx,zoneY(z),16,EL[el].c,{sp:260,life:1.6});debrisBurst(s,'castle',18,el,{x:cx,y:zoneY(z)});sfx('zone',false,cx);fracture(s,zoneY(z),EL[el].c);banner(zoneLabel(z)+' kırıldı',EL[el].c,null,zsub.charAt(0).toLocaleUpperCase('tr')+zsub.slice(1))}
-   else if(za===0&&zb>0)floats.push({x:cx,y:zoneY(z),t:0,txt:zoneLabel(z)+' onarıldı',c:'#8dffa9'})}
   if(!dv)continue;
-  if(dv<0){const m=-dv,R=hitR[s].castle;R.hit=1;R.flash=1;let zy=r.y;for(const z of ZONES)if(b.P[s].z[z]<a.P[s].z[z]){zy=zoneY(z);break}
+  if(dv<0){const m=-dv,R=hitR[s].castle;R.hit=1;R.flash=1;const zy=impactY((flying||animQ[0])?.sim.ev.findLast(e=>e.s===s&&e.band!=null)?.band);
    if(m>=CFG.feel.big)shock(XS(s,162),Math.max(zy,552),el);
    floats.push({x:XS(s,296),y:zy-51,t:0,txt:'−'+m,c:m>=CFG.feel.big?'#ffcf4d':'#ff5d5d',big:m>=CFG.feel.big,dmg:1});
    const F=CFG.feel;freeze=Math.max(freeze,Math.min(.16,.045+m/320));shake=Math.max(shake,Math.min(F.shakeMax,F.shakeBase+m*F.shakePerDmg)*feelQ());if(m>=F.big)camHit(cx,zy,Math.min(1.4,m/F.big*.8+.2));
@@ -4615,16 +4560,15 @@ function vista(c,d,dt,steady){
 }
 // Sabit sur ve işaretleri küçük birer tamponda tut. İsabet anı ve nişan canlı kalır.
 const wallLayers=[{},{}];
-function paintFort(c,s,el,P,t,mk,zones){
+function paintFort(c,s,el,P,t,mk){
  contact(c,XS(s,108),774,118);
  drawStruct(c,s,'castle',el,P.castle,P.cmax,t,mk);
- if(zones)drawZones(c,s,P,el,t)
 }
-function drawFort(c,s,el,P,t,mk,zones){
+function drawFort(c,s,el,P,t,mk){
  const R=hitR[s].castle,atlas=depths.get(mk)?.sur;
- if(QUAL.lv||R.fall||R.hit>0||R.flash>0||!imgOk(atlas))return paintFort(c,s,el,P,t,mk,zones);
+ if(QUAL.lv||R.fall||R.hit>0||R.flash>0||!imgOk(atlas))return paintFort(c,s,el,P,t,mk);
  const cache=wallLayers[s],x=s?W-272:0;
- const key=[mk,el,P.castle,P.cmax,zones,P.z.watch,P.z.core,P.z.vault,P.zm].join('|');
+ const key=[mk,el,P.castle,P.cmax].join('|');
  if(!cache.tile){
   const tile=cache.tile=document.createElement('canvas');
   tile.width=170;tile.height=225;
@@ -4633,7 +4577,7 @@ function drawFort(c,s,el,P,t,mk,zones){
  }
  if(cache.key!==key||t-cache.at>.115){
   const g=cache.g;g.clearRect(x,450,272,360);
-  paintFort(g,s,el,P,t,mk,zones);cache.key=key;cache.at=t
+  paintFort(g,s,el,P,t,mk);cache.key=key;cache.at=t
  }
  c.drawImage(cache.tile,x,450,272,360)
 }
@@ -4668,11 +4612,10 @@ function render(d,t,dt,realDt){
   if(trip<.07)for(const co of d.cores||[]){if(!co.on||(live&&live.cored.has(co.id)))continue;const mine=canAct(d.turn)&&d.phase==='play';drawCore(c,co,mapEl(d),t,d,mine&&pmode&&pmode.cid===co.id)}
   if(d.phase==='play'&&canAct(d.turn)&&d.P[d.turn].magnet&&!live)for(const co of d.cores||[])if(co.on){c.save();c.setLineDash([6,8]);c.strokeStyle='rgba(191,245,238,.5)';c.lineWidth=2;c.beginPath();c.arc(co.x,co.y,34+115,0,7);c.stroke();c.restore()}
   if(pmode&&pmode.id==='current'&&pmode.cid&&pmode.x!=null&&canAct(d.turn)){c.save();c.globalAlpha=.6;c.setLineDash([8,8]);c.strokeStyle='#3cc8ff';c.lineWidth=2;const co=d.cores.find(q=>q.id===pmode.cid);if(co){c.beginPath();c.moveTo(co.x,co.y);c.lineTo(pmode.x,pmode.y);c.stroke()}c.setLineDash([]);drawCore(c,{x:pmode.x,y:pmode.y,id:0},mapEl(d),t,d,true);c.restore()}
-  if(pmode&&pmode.id==='crimson'&&pmode.zone&&canAct(d.turn)){const r=structRect(1-d.turn),y=zoneY(pmode.zone);c.save();c.strokeStyle='#ff4b1f';c.lineWidth=3;c.globalAlpha=.6+.4*Math.sin(t*8);c.beginPath();c.arc(r.x+r.w/2,y,34,0,7);c.stroke();c.restore()}
   for(const s of[0,1]){const Ps=d.P[s],el=d.el[s];
-   drawFort(c,s,el,Ps,t,mk,trip<.07&&!(d.tut&&d.tut<3));
+   drawFort(c,s,el,Ps,t,mk);
    const cr=structRect(s,'castle');
-   for(const b of Ps.zburn)burnMark(c,s,b.z,t);
+   for(const b of Ps.zburn)burnMark(c,s,b.band,t);
    if(Ps.curtain>0)drawCurtain(c,s,t);
    if(Ps.heals.length)healing(c,s,t,.82);
    if(Ps.windWall)drawWall(c,s,t);
@@ -4773,7 +4716,7 @@ function drawStick(c){
 }
 // ?debug=1: isabet alanları (kırmızı kale, sarı çekirdek, yeşil küre, turuncu engel, mavi kubbe, beyaz mermi, mor mermi resmi)
 function drawDebug(c,d){c.save();c.lineWidth=2;c.setLineDash([6,4]);
- for(const s of[0,1]){const r=hitRect(s);c.strokeStyle='#ff3b3b';c.strokeRect(r.x,r.y,r.w,r.h);for(let i=1;i<3;i++){const y=r.y+r.h*i/3;c.beginPath();c.moveTo(r.x,y);c.lineTo(r.x+r.w,y);c.stroke()}
+ for(const s of[0,1]){const r=hitRect(s);c.strokeStyle='#ff3b3b';c.strokeRect(r.x,r.y,r.w,r.h);
   if(d.P[s].dome){const C=domeC(s);c.strokeStyle='#5fd0ff';c.beginPath();c.arc(C.x,C.y,DOME_R,Math.PI,2*Math.PI);c.stroke()}}
  c.strokeStyle='#ffe14d';for(const co of d.cores)if(co.on){c.beginPath();c.arc(co.x,co.y,hitCore(),0,7);c.stroke()}
  c.strokeStyle='rgba(255,255,255,.5)';{const L0=launchPt(d.turn);c.beginPath();c.arc(L0.x,L0.y-40,CFG.hit.vis[sel.w]*CFG.hit.visMul,0,7);c.stroke()}
@@ -4808,7 +4751,7 @@ function drawBand(c,p,A){
 }
 function drawAim(c,d,p,A){drawBand(c,p,A);if(canAct(p))drawNotch(c,d,p,A);const L=launchPt(p),Pp=d.P[p],wd=WP[A.w]||WP.boulder,sp=(380+A.pow*1020)*(Pp.mud?Math.sqrt(CFG.react.mud):1);
  const col=EL[d.el[p]].c;let x=L.x,y=L.y,vx=Math.cos(A.ang)*sp,vy=-Math.sin(A.ang)*sp;if(wd.straight){const v=Math.max(sp,760);vx=Math.cos(A.ang)*v;vy=-Math.sin(A.ang)*v}
- const n=Pp.blind?0:60,maxL=(Pp.z.watch>0?W/4:W/8)*1.78,tt=performance.now()/1000;
+ const n=Pp.blind?0:60,maxL=(W/4)*1.78,tt=performance.now()/1000;
  // sizes in screen pixels so the line stays readable on a phone over painted maps
  const px=1/K,fs=Math.max(16,13*px),pts=[[L.x,L.y]];
  // preview length is capped by distance, not time, so strong shots don't reveal the landing spot
@@ -4887,7 +4830,7 @@ let tap=null;
 // Hızlı nişan sürüklemesini tarayıcı kaydırma sayarsa sonraki ATEŞ tıklaması yutulabiliyor.
 // Yalnızca oyun tuvalinde kaydırmayı iptal et. Nişanı yine Pointer Events hesaplar.
 cv.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
-cv.addEventListener('pointerdown',e=>{audio();closePop();tap={x:e.clientX,y:e.clientY,t:performance.now(),w:toWorld(e)};
+cv.addEventListener('pointerdown',e=>{audio();closePop();tap={x:e.clientX,y:e.clientY};
  if(flying&&flying.sim.ps.some(q=>q.live&&q.redirect)&&!flying.sim.redir){const w=toWorld(e);flying.sim.redir=[flying.sim.step+1,w.x,w.y];bar();return}
  const d=S;if(!d||d.phase!=='play'||flying||!canAct(d.turn))return;
  if(busy()&&pmode)return;
@@ -4896,7 +4839,6 @@ cv.addEventListener('pointerdown',e=>{audio();closePop();tap={x:e.clientX,y:e.cl
   if(best&&(pmode.id!=='current'||!pmode.cid||best.id!==pmode.cid&&pmode.x==null&&bd<34)){pmode.cid=best.id;if(pmode.id==='current'){pmode.x=null;pmode.y=null}}
   else if(pmode.id==='current'&&pmode.cid){const q=clampCore(w.x,w.y);pmode.x=q.x;pmode.y=q.y;drag={place:2};cv.setPointerCapture(e.pointerId)}
   bar();return}
- if(pmode&&pmode.id==='crimson'){const w=toWorld(e),r=hitRect(1-d.turn);if(inRect(w.x,w.y,r,30)){pmode.zone=zoneAt(w.y);bar()}return}
  if(pmode&&pmode.simple){pmode=null;bar()}
  if(pmode)return;
  // parmak çemberi: merkez (sx,sy), parmak güç barının ucu. Nişan varsa çember, parmak eski nişanın ucuna gelecek şekilde açılır; sürükleme kaldığı yerden sürer (1:1).
@@ -4911,7 +4853,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;
  const st=Math.round(A.pow*10);if(st!==drag.step){drag.step=st;haptic('tick');woodPull(A.pow)}
  setAim(A)});
 cv.addEventListener('pointerup',e=>{const was=drag;stopPull();drag=null;
- if(tap&&!pmode&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&performance.now()-tap.t<600)zoneTap(tap.w);tap=null;if(was&&!was.place&&aimSet&&NET.mode==='online'){presT=0;setAim(aimSet)}bar()});
+ tap=null;if(was&&!was.place&&aimSet&&NET.mode==='online'){presT=0;setAim(aimSet)}bar()});
 cv.addEventListener('pointercancel',()=>{stopPull();drag=null});
 function fireNow(){const d=S;if(!d||d.phase!=='play'||busy()||!canAct(d.turn))return;
  if(pmode){confirmMode();return}
@@ -4924,7 +4866,6 @@ function confirmMode(){const d=S,p=d.turn,m=pmode;
  else if(m.id==='tailwind')send({t:'power',p,id:'tailwind',v:m.v});
  else if(m.id==='devour'||m.id==='seal'){if(!m.cid)return toast('Bir kristale dokun');send({t:'power',p,id:m.id,cid:m.cid})}
  else if(m.id==='current'){if(!m.cid)return toast('Önce taşıyacağın kristale dokun');if(m.x==null)return toast('Şimdi yeni yerine dokun');send({t:'power',p,id:'current',cid:m.cid,x:m.x,y:m.y})}
- else if(m.id==='crimson'){if(!m.zone)return toast('Hedef zayıf noktayı seç');send({t:'power',p,id:'crimson',zone:m.zone})}
  pmode=null;bar()}
 function fire(A){const d=S,p=d.turn;lastShot[d.round+'|'+p]={ang:A.ang,pow:A.pow};let w=sel.w;if(w!=='boulder'&&!(d.P[p].ammo[w]>0))w='boulder';
  flying={p,w,ang:A.ang,pow:A.pow,pre:d,view:d,nEv:0,sim:makeSim(d,p,w,A.ang,A.pow,null)};sfx('launch',false,launchPt(p).x);addPlay();ui();
@@ -4963,11 +4904,11 @@ function possessive(n){n=String(n);const v=[...n.toLowerCase()].reverse().find(c
  const h=back?(round?'u':'ı'):(round?'ü':'i'),endsV='aeıioöuü'.includes(n.slice(-1).toLowerCase()),num=/\d$/.test(n);
  if(num){const d=n.slice(-1),m={0:'ın',1:'in',2:'nin',3:'ün',4:'ün',5:'in',6:'nın',7:'nin',8:'in',9:'un'};return n+'’'+m[d]}
  return n+'’'+(endsV?'n':'')+h+'n'}
-const PICS=new Set(['lava','flare','magma','devour','curtain','crimson','orb','spikes','tidal','current','frost','rain','spark','lance','fist','seal','skystone','quake','blade','tornado','bolt','magnet','airshield','tailwind','boulder','tez','eye','gem','vault','gold']);
+const PICS=new Set(['lava','flare','magma','devour','curtain','crimson','orb','spikes','tidal','current','frost','rain','spark','lance','fist','seal','skystone','quake','blade','tornado','bolt','magnet','airshield','tailwind','boulder','tez','gem','gold']);
 function pic(id){return PICS.has(id)?'<img class="ic pic" src="img/ic/'+id+'.webp" alt="" draggable="false">':ico(id)}
 function showLp(b,nm0,ds0){let el=$('#lp');if(!el){el=document.createElement('div');el.id='lp';$('#stage').appendChild(el)}const st=$('#stage').getBoundingClientRect(),ec=b.closest&&b.closest('.ec'),r=b.getBoundingClientRect(),nm=b.querySelector('b');const N=nm0??(nm?nm.textContent:''),D=ds0??b.title;el.innerHTML='<b>'+esc(N)+'</b>'+(D?(b.closest?.('#act')?' · ':'<br>')+esc(D):'');el.classList.add('on');const w=el.offsetWidth,h=el.offsetHeight;let x=r.left+r.width/2-st.left;x=Math.max(w/2+6,Math.min(x,st.width-w/2-6));let y=r.top-st.top-8,below=y-h<4;if(b.closest?.('#act')){x=st.width/2;y=$('#row').getBoundingClientRect().top-st.top-6;below=false}else if(ec){below=true;y=ec.getBoundingClientRect().bottom-st.top+6}else if(below)y=r.bottom-st.top+8;el.style.left=x+'px';el.style.top=Math.min(y,st.height-h-4)+'px';el.style.transform=below?'translate(-50%,0)':'translate(-50%,-100%)';clearTimeout(hideLp.t);hideLp.t=setTimeout(hideLp,3500)}
 function hideLp(){clearTimeout(hideLp.t);const el=$('#lp');if(el)el.classList.remove('on');hpHide()}
-// info balloon for the HUD panels and the weak-point markers (tap to see; never hover-only)
+// info balloon for the HUD panels (tap to see; never hover-only)
 let hpT=0,hpKey='';
 function hpShow(key,html){const el=$('#hp');clearTimeout(hpT);hpKey=key;el.innerHTML=html;el.classList.add('on');
  el.scrollTop=0;hpT=setTimeout(hpHide,4000)}
@@ -4975,15 +4916,9 @@ function hpHide(){clearTimeout(hpT);hpKey='';const el=$('#hp');if(el)el.classLis
 function panelInfo(s){const d=D();if(!d||!d.P)return;const Ps=d.P[s],E=EL[d.el[s]],R=REACT[reactKey(d.el[s],mapEl(d))];
  return`<b>${esc(d.names[s])} · <span style="color:${E.c}">${E.n}</span></b>
  <div class="hr" style="color:${R.c}">${ico(R.i)}<span><b style="color:inherit">${esc(R.n)}</b><br><span style="color:#d6cdbd">Kristalden geçen mermi: ${esc(R.d)}</span></span></div>
- <div class="zs">${d.tut&&d.tut<3?'':ZONES.map(z=>`<span class="${Ps.z[z]<=0?'dead':''}">${zoneLabel(z)} ${Ps.z[z]}/${Ps.zm||ZMAX}</span>`).join('')}</div>
  ${statuses(Ps).map(x=>`<div class="hr" style="color:${SCOL[x.i]}">${ico(x.i)}<span><b style="color:inherit">${esc(x.n)}</b> <span style="color:#d6cdbd">${esc(SD[x.k]||'')}</span></span></div>`).join('')}`}
 $('#hud').addEventListener('click',e=>{const pl=e.target.closest('.pl');if(!pl)return;const s=+pl.dataset.s;if(hpKey==='pl'+s){hpHide();return}
  hpShow('pl'+s,panelInfo(s))});
-function zoneTap(w){const d=D();if(!d||!d.P||!d.el[0]||(d.tut&&d.tut<3))return false;const rad=Math.max(30,24/K);let best=null,bd=rad;
- for(const s of[0,1]){if(d.P[s].castle<=0)continue;const r=structRect(s),x=s?r.x-14:r.x+r.w+14;for(const z of ZONES){const dd=Math.hypot(w.x-x,w.y-zoneY(z));if(dd<bd){bd=dd;best={s,z,x,y:zoneY(z)}}}}
- if(!best)return false;TUT.zoned=true;const key='z'+best.s+best.z;if(hpKey===key){hpHide();return true}
- const hp=d.P[best.s].z[best.z],E=EL[d.el[best.s]];
- hpShow(key,`<b>${zoneLabel(best.z)}</b> · ${esc(d.names[best.s])} <span style="color:${hp<=0?'#ff7b7b':E.c};font-weight:800">${hp<=0?'kırık':hp+'/'+(d.P[best.s].zm||ZMAX)}</span><br><span style="color:#d6cdbd">${esc(ZD[best.z])}.</span>`);return true}
 $('#hp').addEventListener('scroll',()=>{clearTimeout(hpT);hpT=setTimeout(hpHide,4000)});
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#hp'))return;if(!e.target.closest('#hud .pl'))hpHide();if(!e.target.closest('.slot,[data-n]'))hideLp()},true);
 function tipBind(root){if(!root)return;root.querySelectorAll('[data-n]').forEach(t=>{let tm=0,fired=false;const show=()=>showLp(t,t.dataset.n,t.dataset.d);
@@ -5019,9 +4954,6 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
    fbSet(fb,'TAMAM',pmode.id);fb.disabled=pmode.x==null;return}
   if(pmode.id==='devour'||pmode.id==='seal'){row.innerHTML='';hint.style.display='';hint.innerHTML=name+'<b>'+powerLabel(pmode.id)+'</b>: bir kristale dokun, sonra <b>TAMAM</b>.';fbSet(fb,'TAMAM',pmode.id);fb.disabled=!pmode.cid;return}
   if(pmode.id==='current'){row.innerHTML='';hint.style.display='';hint.innerHTML=name+'<b>Akıntı</b>: '+(!pmode.cid?'önce taşıyacağın kristale dokun.':'şimdi orta sahada yeni yerine dokun ya da sürükle, sonra <b>TAMAM</b>.');fbSet(fb,'TAMAM',pmode.id);fb.disabled=!(pmode.cid&&pmode.x!=null);return}
-  if(pmode.id==='crimson'){const O=d.P[1-p];row.innerHTML=`<div class="grp">${ZONES.map(z=>`<button class="ch ${pmode.zone===z?'sel':''}" data-z="${z}" style="--c:#ff4b1f" ${O.z[z]<=0?'disabled':''}>${ico(z==='watch'?'eye':z==='core'?'gem':'crate')}<span>${zoneLabel(z)}<small>${O.z[z]}/${O.zm||ZMAX}</small></span></button>`).join('')}</div>`;
-   hint.style.display='';hint.innerHTML=name+'<b>Kızıl Yağmur</b>: rakibin hangi zayıf noktası 3 tur yansın? Seç ya da kalesine dokun.';
-   row.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{pmode.zone=b.dataset.z;bar()});fbSet(fb,'TAMAM',pmode.id);fb.disabled=!pmode.zone;return}
   const mx=Math.max(1,MAPS[d.map].wind);
   row.innerHTML=`<div class="grp windset"><span>${ico('tailwind')} Rüzgâr</span><span class="wv">← ${Math.round(Math.abs(pmode.v)*mx*10)} ${pmode.v<0?'sola':pmode.v>0?'sağa':''}</span><input type="range" id="wr" min="-100" max="100" step="5" value="${Math.round(pmode.v*100)}" aria-label="Rüzgâr yönü ve şiddeti"></div>`;
   hint.style.display='';hint.innerHTML=name+'<b>Rüzgâr Hâkimi</b>: bu tur rüzgâr diner. Rakibin sıradaki turunda esecek rüzgârı seç (solda: sola, sağda: sağa eser).';
@@ -5032,7 +4964,7 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
  const wp=(TUT.quick?lessonAmmo():['boulder',...el.wp]).map(w=>`<button class="slot ${sel.w===w&&!pmode?'sel':''}" data-w="${w}" aria-pressed="${sel.w===w&&!pmode}" ${w!=='boulder'&&!(Ps.ammo[w]>0)?'disabled':''} style="--c:${w==='boulder'?'#cfc6b8':el.c}" aria-label="${esc(WP[w].n)} · ${w==='boulder'?'sınırsız':Ps.ammo[w]+' adet'}" title="${esc(wpDmg(w)+' · '+WP[w].d)}"><i class="rn"></i>${pic(w)}<b>${WP[w].n}</b><em>${w==='boulder'?'∞':'×'+Ps.ammo[w]}</em></button>`).join('');
  row.innerHTML=`${d.tut?'':`<div class="grp tz" data-l="Tezgâh"><button class="slot gold${tezGlow()?' glow':''}" data-tez="1" aria-controls="pop" aria-expanded="false"><i class="rn"></i>${pic('tez')}<b>Tezgâh</b><em>${d.gold[p]}</em></button></div>`}${d.tut===1?'':`<div class="grp${Ps.frozen?' ice':''}" data-l="Güçler">${pw}</div>`}<div class="grp" data-l="Mermiler">${wp}</div>`;
  lpBind(row);
- const warn=[Ps.frozen?'❄ Don: bu tur güç kullanamazsın':'',Ps.blind?'Buhar: nişan önizlemen yok':'',Ps.mud?'Çamur: menzilin %20 kısa':'',Ps.shake?'Deprem: önizlemen titriyor':'',Ps.z.watch<=0?'Gözcü kırık: önizlemen kısa':''].filter(Boolean);
+ const warn=[Ps.frozen?'❄ Don: bu tur güç kullanamazsın':'',Ps.blind?'Buhar: nişan önizlemen yok':'',Ps.mud?'Çamur: menzilin %20 kısa':'',Ps.shake?'Deprem: önizlemen titriyor':''].filter(Boolean);
  hint.style.display='';
  if(pmode&&pmode.simple){const P0=PW[pmode.id];hint.innerHTML=name+'<b>'+esc(P0.n)+'</b> · '+costOf(d,p,pmode.id)+' güç — '+esc(P0.d)+'<br><span class="tip">Kullanmak için <b>KULLAN</b>’a bas ya da simgeye tekrar dokun.</span>';fbSet(fb,'KULLAN',pmode.id);fb.disabled=false}
  else{const wl=performance.now()<hintT?name+'<b>'+esc(WP[sel.w].n)+'</b> ('+wpDmg(sel.w)+') — '+esc(WP[sel.w].d):'',ex=[warn.length?'<span class="warn'+(Ps.frozen?' frost':'')+'">'+warn.join(' · ')+'</span>':'',d.shotsLeft>1?'<b>Çift atış!</b>':'',wl].filter(Boolean);
@@ -5050,7 +4982,6 @@ function bar(){const a=$('#act'),row=$('#row'),hint=$('#hint'),fb=$('#fire'),cx=
   if(pmode&&pmode.simple&&pmode.id===id){confirmMode();return}
   if(id==='skystone'){pmode={id,x:null,y:null};bar();return}
   if(id==='devour'||id==='seal'||id==='current'){pmode={id,cid:null,x:null,y:null};bar();return}
-  if(id==='crimson'){pmode={id,zone:null};bar();return}
   if(id==='tailwind'){pmode={id,v:p===0?1:-1};bar();return}
   pmode={id,simple:true};sfx('ui');bar()});
  if(row.querySelector('[data-tez]'))row.querySelector('[data-tez]').onclick=()=>{audio();try{localStorage.setItem('kd-tez-used','1')}catch(e){}popOpen=!popOpen;sfx('ui');pop()};
@@ -5067,7 +4998,7 @@ function pop(){
  tb.setAttribute('aria-expanded','true');
  el.innerHTML=Object.entries(TEZ).map(([k,it])=>{
   const price=tezC(d,p,k),poor=d.gold[p]<price,ammo=k==='ammo';
-  const lock=ammo&&(Ps.z.vault<=0?'Mahzen kırık':w==='boulder'?'Mermi seç':'');
+  const lock=ammo&&(w==='boulder'?'Mermi seç':'');
   const icon=ammo?(lock?'shop/ammo':'ic/'+w):k==='fix'?'shop/hp':'shop/energy';
   const diff=(n,max,inc)=>n>=max?'Dolu':`${n} → ${Math.min(n+inc,max)}`;
   const preview=lock||(ammo?`${Ps.ammo[w]} → ${Ps.ammo[w]+1}`:k==='fix'?
@@ -5389,8 +5320,8 @@ function screens(){
   if(!TUT.on&&!fmSeen('shop')){fmMark('shop');FMI.shop=d.round}const shopFirst=FMI.shop===d.round;
   const mineP=NET.mode==='local'?(d.ready[0]?1:0):NET.role;
   const list=NET.bot?[0]:NET.mode==='local'?[mineP]:[NET.role];
-  const box=p=>{const can=canAct(p)&&!d.ready[p];return`<div><div class="shead"><h3 style="font-family:Cinzel,serif">${esc(d.names[p])} · <span style="color:var(--gold)">${d.gold[p]} altın</span>${d.ready[p]?' <span class="good">✓ hazır</span>':''}</h3>${(NET.mode==='online'||NET.bot)&&p===list[0]?`<span class="sub" id="opst" style="margin:0 0 0 auto;font-size:12.5px">${esc(d.names[NET.bot?1:1-NET.role])}: ${d.ready[NET.bot?1:1-NET.role]?'hazır':'alışveriş yapıyor…'}</span>`:''}${can?`<button class="btn pri" data-r="${p}">Hazırım</button>`:''}</div>
-   <div class="ugrid">${Object.entries(UPG).map(([k,u])=>{const lv=d.up[p][k],max=lv>=2,poor=d.gold[p]<u.c;return`<div class="ut${max?' max':''}">${k==='cost'?'<button class="lookCost" aria-label="Güç bedellerini karşılaştır"></button>':''}<div class="uv">${shopIc(k,UPI[k])}<span>${UPV[k]()}</span></div><b>${u.n}</b>${upgradePreview(k,lv)}<span class="pips">${[0,1].map(i=>`<i class="${lv>i?'on':''}"></i>`).join('')}</span>${can?`<button class="btn ub" aria-label="${esc(u.n)} · ${u.c} altın" data-u="${k}" data-p="${p}" ${poor||max?'disabled':''}>${max?'Tamam':ico('gold')+' '+u.c}</button>`:''}</div>`}).join('')}${(d.offer?d.offer[p]:[]).map(k=>{const u=RARE[k],own=d.rare[p][k],poor=d.gold[p]<u.c,e=CFG.rare[k].el;const gift=own&&k==='chance'&&d.gift&&d.gift[p]?' → '+RARE[d.gift[p]].n:'';return`<div class="ut rare${own?' max':''}"${e?` style="--rc:${EL[e].c}"`:''}><div class="uv">${shopIc(k,u.i)}<span>${UPV[k]()}</span></div><b>${u.n}</b><small>${esc(u.d)}${esc(gift)}</small><span class="rtag">Nadir</span>${can?`<button class="btn ub" aria-label="${esc(u.n)} · ${u.c} altın" data-u="${k}" data-p="${p}" ${poor||own?'disabled':''}>${own?'Alındı':ico('gold')+' '+u.c}</button>`:''}</div>`}).join('')}</div>${Object.keys(d.rare[p]).filter(k=>!(d.offer&&d.offer[p].includes(k))).length?`<p class="sub" style="margin:2px 0 0;font-size:12px">Nadirlerin: ${Object.keys(d.rare[p]).filter(k=>!d.offer[p].includes(k)).map(k=>esc(RARE[k].n)).join(' · ')}</p>`:''}
+  const box=p=>{const can=canAct(p)&&!d.ready[p],offers=rareOffers(d,p),owned=Object.keys(d.rare[p]).filter(k=>Object.hasOwn(RARE,k)&&!offers.includes(k));return`<div><div class="shead"><h3 style="font-family:Cinzel,serif">${esc(d.names[p])} · <span style="color:var(--gold)">${d.gold[p]} altın</span>${d.ready[p]?' <span class="good">✓ hazır</span>':''}</h3>${(NET.mode==='online'||NET.bot)&&p===list[0]?`<span class="sub" id="opst" style="margin:0 0 0 auto;font-size:12.5px">${esc(d.names[NET.bot?1:1-NET.role])}: ${d.ready[NET.bot?1:1-NET.role]?'hazır':'alışveriş yapıyor…'}</span>`:''}${can?`<button class="btn pri" data-r="${p}">Hazırım</button>`:''}</div>
+   <div class="ugrid">${Object.entries(UPG).map(([k,u])=>{const lv=d.up[p][k],max=lv>=2,poor=d.gold[p]<u.c;return`<div class="ut${max?' max':''}">${k==='cost'?'<button class="lookCost" aria-label="Güç bedellerini karşılaştır"></button>':''}<div class="uv">${shopIc(k,UPI[k])}<span>${UPV[k]()}</span></div><b>${u.n}</b>${upgradePreview(k,lv)}<span class="pips">${[0,1].map(i=>`<i class="${lv>i?'on':''}"></i>`).join('')}</span>${can?`<button class="btn ub" aria-label="${esc(u.n)} · ${u.c} altın" data-u="${k}" data-p="${p}" ${poor||max?'disabled':''}>${max?'Tamam':ico('gold')+' '+u.c}</button>`:''}</div>`}).join('')}${offers.map(k=>{const u=RARE[k],own=d.rare[p][k],poor=d.gold[p]<u.c,e=CFG.rare[k].el;const gift=own&&k==='chance'&&d.gift&&RARE[d.gift[p]]?' → '+RARE[d.gift[p]].n:'';return`<div class="ut rare${own?' max':''}"${e?` style="--rc:${EL[e].c}"`:''}><div class="uv">${shopIc(k,u.i)}<span>${UPV[k]()}</span></div><b>${u.n}</b><small>${esc(u.d)}${esc(gift)}</small><span class="rtag">Nadir</span>${can?`<button class="btn ub" aria-label="${esc(u.n)} · ${u.c} altın" data-u="${k}" data-p="${p}" ${poor||own?'disabled':''}>${own?'Alındı':ico('gold')+' '+u.c}</button>`:''}</div>`}).join('')}</div>${owned.length?`<p class="sub" style="margin:2px 0 0;font-size:12px">Nadirlerin: ${owned.map(k=>esc(RARE[k].n)).join(' · ')}</p>`:''}
    </div>`};
   ov(`<div class="card shop" style="max-width:760px"><h2>${esc(d.names[d.rw])} raundu kazandı</h2><p class="sub">Skor: ${esc(d.names[0])} ${d.wins[0]} – ${d.wins[1]} ${esc(d.names[1])} · ${shopFirst?'<b class="fmh">Aldıkların seride kalır. Nadirler yenilenir.</b>':'Yükseltmeler seri boyunca kalıcı.'}</p>${list.map(box).join('')}</div>`);
   $('.lookCost').onclick=()=>{
@@ -5423,7 +5354,6 @@ function howHtml(){const T=(i,h,t)=>`<div class="ht">${i}<div><b>${h}</b><span>$
  return`<h2>Nasıl oynanır?</h2><div class="hgrid">
    ${T(pic('boulder'),'Atış','Sapan gibi geri çek: yön ve güç ayarlanır, ATEŞ’e bas. Parmağının altındaki çemberin kenarı tam güçtür. Yeniden dokunursan nişanın kaldığı yerden sürer. Önizleme rüzgârı göstermez; üstteki oka ve bayraklara bak.')}
    ${T(pic('gem'),'Saha Kristalleri','Mermini kristalden geçir. İki element birleşip tepkime başlatır.')}
-   ${T(pic('eye'),'Zayıf noktalar','Gözcü, Kale Çekirdeği ve Mahzen. Kırılınca rakip zayıflar.')}
    ${T(pic('devour'),'Güçler','Her elementin 3 gücü var. Her tur bir tane kullanabilirsin.')}
    ${T(pic('tez'),'Raunt arası','Altınla kalıcı yükseltme al. Kaybeden haritayı ya da ilk seçimi alır.')}
    ${T(pic('gold'),'Küreler','Merminle topla. Gizemli Küre güç verebilir veya ters tepebilir.')}
@@ -5751,7 +5681,6 @@ function botPower(d){const p=1,P=d.P[p],O=d.P[0],el=d.el[p],cores=d.cores.filter
  if(id==='skystone'){const q=clampSky(p,1000+Math.random()*80,440+Math.random()*60);a.x=q.x;a.y=q.y}
  if(id==='tailwind')a.v=-1;
  if(['devour','seal','current'].includes(id)){a.cid=pickR(cores).id;const q=clampCore(640+Math.random()*120,330+Math.random()*120);a.x=q.x;a.y=q.y}
- if(id==='crimson')a.zone=ZONES.filter(z=>O.z[z]>0).sort((x,y)=>O.z[y]-O.z[x])[0]||'core';
  return a}
 function botShot(d){const p=1,P=d.P[p],L=BOTL[BOT.lvl],el=d.el[p];
  const sp=EL[el].wp.filter(w=>P.ammo[w]>0);const w=sp.length&&Math.random()<.55?pickR(sp):'boulder';
@@ -5761,7 +5690,7 @@ function botShot(d){const p=1,P=d.P[p],L=BOTL[BOT.lvl],el=d.el[p];
  for(const da of(st?[-.02,0,.02]:[-.05,0,.05]))for(const dp of[-.035,0,.035]){if(!da&&!dp)continue;const ang=best.ang+da,pow=clamp(best.pow+dp,.05,1);
   const sc=botScore(botRun(d,p,w,ang,pow,redir).ev,p,L);if(sc>best.sc)best={sc,ang,pow}}
  const gs=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
- const nz=L.noise*(1+Math.abs(d.wind))*(P.blind?1.8:P.z.watch<=0?1.3:1)*(P.shake?1.3:1)*(Math.random()<(L.miss||0)?4:1);
+ const nz=L.noise*(1+Math.abs(d.wind))*(P.blind?1.8:1)*(P.shake?1.3:1)*(Math.random()<(L.miss||0)?4:1);
  return{w,redir,ang:best.ang+gs()*nz,pow:clamp(best.pow+gs()*nz,.05,1)}}
 // kart ya da ☰ açıkken (paused) bot nişanı ve atışı bekler
 function botAimAnim(A,done){const from=oppAim?{ang:oppAim[0],pow:oppAim[1]}:{ang:Math.PI-.9,pow:.5},T=900;let el=0,last=performance.now();
@@ -5775,7 +5704,7 @@ function botAct(){if(!S||!NET.bot)return;const d=S,ph=d.phase;
  if(ph==='draft'){send({t:'el',p:1,el:pickR(ELS.filter(e=>!d.el.includes(e)))});return}
  if(ph==='mapchoice'){send({t:'mapchoice',p:1,c:Math.random()<.5?'map':'el'});return}
  if(ph==='mappick'){send({t:'map',p:1,map:pickR(availableMaps(d))});return}
- if(ph==='shop'){const ks=Object.keys(UPG).filter(k=>d.gold[1]>=UPG[k].c&&d.up[1][k]<2).concat((d.offer?d.offer[1]:[]).filter(k=>!d.rare[1][k]&&d.gold[1]>=RARE[k].c));if(ks.length&&Math.random()<.85){send({t:'up',p:1,k:pickR(ks)});return}send({t:'ready',p:1});return}
+ if(ph==='shop'){const ks=Object.keys(UPG).filter(k=>d.gold[1]>=UPG[k].c&&d.up[1][k]<2).concat(rareOffers(d,1).filter(k=>!d.rare[1][k]&&d.gold[1]>=RARE[k].c));if(ks.length&&Math.random()<.85){send({t:'up',p:1,k:pickR(ks)});return}send({t:'ready',p:1});return}
  if(ph!=='play'||d.turn!==1)return;
  const key=d.round+'.'+d.turnNo;
  if(BOT.pwKey!==key){BOT.pwKey=key;if(!d.powerUsed&&!d.P[1].frozen&&Math.random()<BOTL[BOT.lvl].pw){const a=botPower(d);if(a&&valid(d,a)){send(a);return}}}
@@ -5790,9 +5719,9 @@ function botTick(){if(!NET.bot||!S||paused||BOT.busy||busy()||performance.now()<
 setInterval(botTick,250);
 // ================= TUTORIAL =================
 // Üç bölüm, her biri "Öğretici" bota karşı tek raunt. Sen hep Ateş'sin, bot Toprak. Kademeli açılma yalnız burada (S.tut):
-// 1 Atış (Kaya + 3 özel mermi; rüzgâr, zayıf nokta, güç, çekirdek, küre yok) · 2 Saha ve güçler (küreler, çekirdek/tepkime, güçler)
-// 3 Savaş (zayıf noktalar ve rüzgâr). Ekonomi (altın, tezgâh, mağaza) öğreticide hiç yok; ilk bot maçında tanıtılır.
-const TUTL=[{n:'İlk düello',d:'Kaya ve özel mermilerle savaş.'},{n:'Saha ve güçler',d:'Küreleri, kristalleri ve güçleri dene.'},{n:'Savaş',d:'Rüzgârı oku, zayıf noktaları vur.'}];
+// 1 Atış (Kaya + 3 özel mermi; rüzgâr, güç, çekirdek, küre yok) · 2 Saha ve güçler (küreler, çekirdek/tepkime, güçler)
+// 3 Savaş (rüzgâr ve gerçek savaş). Ekonomi (altın, tezgâh, mağaza) öğreticide hiç yok; ilk bot maçında tanıtılır.
+const TUTL=[{n:'İlk düello',d:'Kaya ve özel mermilerle savaş.'},{n:'Saha ve güçler',d:'Küreleri, kristalleri ve güçleri dene.'},{n:'Savaş',d:'Rüzgârı oku, nişanını ayarla ve rakip kaleyi yık.'}];
 // Kısa ders, süre ve karşı atış olmadan aynı fizik motorunda dört hedef sunar.
 const lessonAmmo=()=>[['boulder'],['boulder','flare'],['boulder'],['boulder','magma']][TUT.step];
 const lessonWeapon=()=>lessonAmmo().at(-1);
@@ -5898,10 +5827,8 @@ function fmEv(pb,from){if(TUT.quick||NET.mode==='online')return;const mine=mineS
  for(const e of pb.sim.ev.slice(from)){
   if(e.k==='fuse'&&mine&&TUT.on){const c=pb.pre.cores.find(q=>q.id===e.id);if(c)fm('fuse_'+reactKey(pb.pre.el[pb.p],mapEl(pb.pre)),fuseText(pb.pre,pb.p),{x:c.x,y:c.y})}
   else if(e.k==='pup'&&mine&&TUT.on){const u=pb.pre.pups.find(x=>x.id===e.id);if(u)fm('pup','<b>'+esc(PU[u.type].n)+'</b> aldın: '+esc(PUD[u.type]())+'.',{x:u.x,y:u.y})}
-  else if((e.k==='hit'||e.k==='flare')&&mine&&TUT.on&&e.s!==pb.p&&pb.sim.w!=='boulder'&&!(TUT.seen&&TUT.seen['hit_'+pb.sim.w])){(TUT.seen||(TUT.seen={}))['hit_'+pb.sim.w]=1;const r=structRect(e.s);FM.at={x:r.x+r.w/2,y:zoneY(e.zone||'core')};FM.zoomOn=true;FM.slowing=true;freeze=Math.max(freeze,CFG.fm.stop);slow=CFG.fm.slow;clearTimeout(FM.tm);FM.tm=setTimeout(()=>{if(!FM.cur){FM.zoomOn=false;FM.slowing=false}},(CFG.fm.stop+CFG.fm.slow)*1000)}
+  else if((e.k==='hit'||e.k==='flare')&&mine&&TUT.on&&e.s!==pb.p&&pb.sim.w!=='boulder'&&!(TUT.seen&&TUT.seen['hit_'+pb.sim.w])){(TUT.seen||(TUT.seen={}))['hit_'+pb.sim.w]=1;const r=structRect(e.s);FM.at={x:r.x+r.w/2,y:impactY(e.band)};FM.zoomOn=true;FM.slowing=true;freeze=Math.max(freeze,CFG.fm.stop);slow=CFG.fm.slow;clearTimeout(FM.tm);FM.tm=setTimeout(()=>{if(!FM.cur){FM.zoomOn=false;FM.slowing=false}},(CFG.fm.stop+CFG.fm.slow)*1000)}
   else if(e.k==='react'&&mine&&String(e.r).startsWith('over_'))fm('over','<b>Aşırı Yükleme!</b> Kendi elementinin haritasında kristalden geçen mermi özel bir güç kazanır.',null,{slow:0})}}
-function fmZone(s,z){const mine=s===meSide(),r=structRect(s),D0={watch:'Kırılırsa nişan çizgisi kısalır.',core:'Kırılırsa güç dolumu yarıya iner.',vault:'Her isabette sahibi 1 özel mermi kaybeder; kırılırsa yeni özel mermi alınamaz.'};
- fm('zone_'+z,(mine?'<b>'+zoneLabel(z)+'</b> noktan vuruldu. ':'Rakibin <b>'+zoneLabel(z)+'</b> noktasını vurdun. ')+D0[z],{x:r.x+r.w/2,y:zoneY(z)})}
 function fmTurn(d){if(NET.mode==='online')return;const me=canAct(d.turn);
  if(TUT.quick)return;
  if(TUT.on){if(me&&d.tut===1)fm('start1',fmText.start1,null,{slow:0});

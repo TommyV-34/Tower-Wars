@@ -24,7 +24,7 @@ function modelShot(S,p,M,rand,gauss){const k=K(),el=S.el[p],P=S.P[p];const naive
   const sc=score(runSim(S,p,w,ang,pow,redir).ev,p,naive);if(!best||sc>best.sc)best={sc,ang,pow}}
  for(const da of(st?[-.02,0,.02]:[-.05,0,.05]))for(const dp of[-.035,0,.035]){if(!da&&!dp)continue;const ang=best.ang+da,pow=Math.min(1,Math.max(.05,best.pow+dp));
   const sc=score(runSim(S,p,w,ang,pow,redir).ev,p,naive);if(sc>best.sc)best={sc,ang,pow}}
- const wm=k.hasR?(k.hasR(S,p,'compass')?k.CFG.rare.compass.mul:1):1,nz=(M.noise??.1)*(1+Math.abs(S.wind)*wm)*(P.blind?1.8:P.z.watch<=0?1.3:1)*(P.shake?1.3:1);
+ const wm=k.hasR?(k.hasR(S,p,'compass')?k.CFG.rare.compass.mul:1):1,nz=(M.noise??.1)*(1+Math.abs(S.wind)*wm)*(P.blind?1.8:1)*(P.shake?1.3:1);
  const we=(M.windErr||0)*Math.abs(S.wind)*wm*(st?0:1);
  const ea=we?gauss()*we:0,ep=we?gauss()*we:0;
  return{w,redir,ang:best.ang+gauss()*nz+ea,pow:Math.min(1,Math.max(.05,best.pow+gauss()*nz+ep))}}
@@ -35,7 +35,6 @@ function modelPower(S,p,M,rand){const k=K(),P=S.P[p],O=S.P[1-p],el=S.el[p],cores
  if(id==='skystone'){a.x=p?1000:600;a.y=470}
  if(id==='tailwind')a.v=p===0?1:-1;
  if(['devour','seal','current'].includes(id)){a.cid=cores[Math.floor(rand()*cores.length)].id;a.x=p?900:700;a.y=380}
- if(id==='crimson')a.zone=['watch','core','vault'].sort((x,y)=>O.z[y]-O.z[x])[0];
  return a}
 // play one whole turn for player p; returns new state. stats updated in st.
 function playTurn(S,p,M,rand,gauss,st){const k=K();

@@ -21,7 +21,6 @@ window.runMatch = function(elA, elB, seed, opts){
     if(id==='skystone'){a.x=p?1600-600:600;a.y=470}
     if(id==='tailwind')a.v=p===0?1:-1;
     if(['devour','seal','current'].includes(id)){a.cid=cores[Math.floor(rand()*cores.length)].id;a.x=p?900:700;a.y=380}
-    if(id==='crimson'){a.zone=['watch','core','vault'].sort((x,y)=>O.z[y]-O.z[x])[0]}
     const S2=apply(S,a);if(S2!==S){S=S2;const k=el+':'+id;stats.pw[k]=(stats.pw[k]||0)+1}}}
   let guard=0;
   while(S.phase==='play'&&S.turn===p&&guard++<3){
@@ -33,7 +32,7 @@ window.runMatch = function(elA, elB, seed, opts){
     const sim=runSim(S,p,w,ang,pow,redir);const sc=score(sim.ev,p);if(!best||sc>best.sc)best={sc,ang,pow}}
    for(const da of(st?[-.02,0,.02]:[-.05,0,.05]))for(const dp of[-.035,0,.035]){if(!da&&!dp)continue;const ang=best.ang+da,pow=Math.min(1,Math.max(.05,best.pow+dp));
     const sim=runSim(S,p,w,ang,pow,redir);const sc=score(sim.ev,p);if(sc>best.sc)best={sc,ang,pow}}
-   const nz=noise*(1+1.0*Math.abs(S.wind))*(Pp.blind?1.8:Pp.z.watch<=0?1.3:1)*(Pp.shake?1.3:1);
+   const nz=noise*(1+1.0*Math.abs(S.wind))*(Pp.blind?1.8:1)*(Pp.shake?1.3:1);
    const ang=best.ang+gauss()*nz,pow=Math.min(1,Math.max(.05,best.pow+gauss()*nz));
    const sim=runSim(S,p,w,ang,pow,redir);
    for(const e of sim.ev)if(e.k==='react'){const k=el+':'+e.r;stats.react[k]=(stats.react[k]||0)+1}

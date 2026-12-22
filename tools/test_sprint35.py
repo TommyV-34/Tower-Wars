@@ -187,7 +187,7 @@ def online(pages, url):
             enter_arena(page)
         # Sabit isabet olayı iki istemcide aynı sonucu ve karşılıklı kaydı vermeli.
         action(host.evaluate("__kd.S.turn"), "shot", w="boulder", ang=.7, pow=.8,
-               out=[dict(k="hit", s=1-winner, zone="core", d=400)])
+               out=[dict(k="hit", s=1-winner, d=400)])
         for i, page in enumerate(pages):
             page.tap("#triumph")
             if i == 1 and winner == 0:

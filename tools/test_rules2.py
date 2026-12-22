@@ -12,7 +12,7 @@ JS = r"""
   for(let turn=0;turn<16&&K.S.phase==='play';turn++){
    S=K.S;const p=S.turn,el=S.el[p];const pw=K.EL[el].pw[turn%3];
    const core=S.cores.find(c=>c.on);
-   const act={t:'power',p,id:pw,x:p?1000:600,y:450,v:p?-1:1,cid:core&&core.id,zone:['watch','core','vault'][turn%3]};
+   const act={t:'power',p,id:pw,x:p?1000:600,y:450,v:p?-1:1,cid:core&&core.id};
    if(pw==='current'){act.x=800;act.y=400}
    const pre=K.S;K.commit(act);if(K.S===pre)out.push('power rejected '+pw+' energy '+pre.P[p].energy);
    S=K.S;const w=WPN[el][turn%3];const ww=S.P[p].ammo[w]>0?w:'boulder';
@@ -21,7 +21,7 @@ JS = r"""
      const sc=sim.ev.reduce((a,e)=>a+(e.k==='hit'?e.d:0)+(e.k==='react'?40:0)+(e.k==='fuse'?10:0),0);if(!best||sc>best.sc)best={sc,ang,pow,sim}}
    const sim=best.sim;const pre2=K.S;K.commit({t:'shot',p,w:ww,ang:best.ang,pow:best.pow,redir:sim.redir,out:sim.ev},true);
    if(K.S===pre2){errs++;out.push('shot rejected '+el+' '+ww)}
-   out.push(`${S.map} ${el} ${pw} ${ww} ev=${sim.ev.map(e=>e.k+(e.zone?':'+e.zone:'')+(e.r?':'+e.r:'')).join(',')} hp=${K.S.P?K.S.P.map(x=>x.castle+'['+Object.values(x.z).join('/')+']').join(' '):'-'}`);
+   out.push(`${S.map} ${el} ${pw} ${ww} ev=${sim.ev.map(e=>e.k+(e.r?':'+e.r:'')).join(',')} hp=${K.S.P?K.S.P.map(x=>x.castle).join(' '):'-'}`);
   }
  }
  // Sprint 2: yeni nadir kartlar ve öğretici kilitleri
@@ -29,6 +29,61 @@ JS = r"""
   let S=K.newSeries(7,['A','B']);S=K.apply(S,{t:'el',p:S.picker,el:'fire'});S=K.apply(S,{t:'el',p:S.picker,el:'water'});const p=S.turn,o=1-p,cp=x=>JSON.parse(JSON.stringify(x));
   // Use empty shot outcomes to isolate map damage. Expectations are independent of CFG.
   const miss=v=>K.apply(v,{t:'shot',p:v.turn,w:'boulder',ang:0,pow:0,out:[]});
+  // Tek can: aynı atışı gerçek çarpışma hesabıyla üç yükseklikte tekrarla.
+  const strike=(v,w,band)=>{
+   const sim=K.makeSim(v,p,w,.7,.8,null),r=K.CFG.hit.castle,x=(r.x0+r.x1)/2;
+   Object.assign(sim.ps[0],{x:o?1600-x:x,y:r.y0+(band+.5)*(r.y1-r.y0)/3,vx:0,vy:0});
+   K.simStep(sim);
+   chk(sim.ev.some(e=>e.k==='hit'&&e.s===o&&e.band===band),w+' isabet '+band);
+   return K.apply(v,{t:'shot',p,w,ang:.7,pow:.8,out:sim.ev})
+  };
+  const stock=q=>Object.values(q.ammo).reduce((a,b)=>a+b,0);
+  const trace=[];
+  for(const band of [0,1,2]){
+   let v=cp(S);const ammo=JSON.stringify(v.P[o].ammo),hp=v.P[o].castle;
+   chk(v.P.every(q=>!('z' in q)&&!('zm' in q)),'tek kale canı');
+   v.P[o].energy=0;
+   for(let i=1;i<=3;i++){
+    v=strike(v,'boulder',band);
+    chk(v.P[o].castle===hp-22*i&&v.P[o].energy===20*i,'isabet/dolum '+band+' '+i);
+    chk(JSON.stringify(v.P[o].ammo)===ammo,'cephane '+band);
+    if(i<3)v=miss(v)
+   }
+   trace.push((hp-v.P[o].castle)/3);
+   v.gold[o]=500;const w=Object.keys(v.P[o].ammo)[0],buy={t:'buy',p:o,item:'ammo',w};
+   chk(K.valid(v,buy)&&K.apply(v,buy).P[o].ammo[w]===v.P[o].ammo[w]+1,'mermi alımı');
+   v.pups=[{id:900,type:'crate'}];const n=stock(v.P[o]);
+   K.applyEvents(v,o,[{k:'pup',id:900}]);chk(stock(v.P[o])===n+1,'cephane sandığı')
+  }
+  const power=(el,id)=>{
+   const v=cp(S),a={t:'power',p,id};v.el[p]=el;v.el[o]='air';v.P[p].castle=100;
+   chk(K.valid(v,a),'hedefsiz '+id);return K.apply(v,a)
+  };
+  let red=power('fire','crimson'),rain=power('water','rain'),quake=power('earth','quake');
+  const hp=S.P[o].castle,qd=hp-quake.P[o].castle;
+  chk(quake.gold[p]-S.gold[p]===15,'deprem altını');
+  chk(qd===24&&miss(quake).P[o].shake===1&&miss(miss(quake)).P[o].shake===0,'deprem ve tek nişan');
+  for(let i=1;i<=8;i++){
+   red=miss(red);rain=miss(rain);
+   chk(hp-red.P[o].castle===8*Math.min(3,Math.ceil(i/2)),'kızıl yağmur '+i);
+   chk(rain.P[p].castle===100+10*Math.min(3,Math.floor(i/2)),'şifa yağmuru '+i)
+  }
+  let old=cp(S);old.P[o].z={watch:0,core:0,vault:0};old.P[o].zm=45;old.P[o].energy=0;
+  old.P[o].zburn=[{a:7,t:1,z:'watch'}];old.P[o].heals=[{a:10,t:1,z:15}];
+  old=K.apply(old,{t:'shot',p,w:'boulder',ang:.7,pow:.8,out:[{k:'hit',s:o,d:22,zone:'vault'}]});
+  chk(old.P[o].castle===hp-19&&old.P[o].energy===20&&stock(old.P[o])===stock(S.P[o]),'eski kayıt');
+  const water=cp(S);water.el[p]='water';water.P[p].ammo.tidal=1;
+  chk(hp-strike(water,'tidal',0).P[o].castle===52,'Gelgit Topu');
+  const fire=cp(S);fire.el[p]='fire';fire.P[p].ammo.flare=fire.P[p].ammo.magma=1;
+  chk(hp-strike(fire,'flare',1).P[o].castle===46,'Güneş Patlaması');
+  let bomb=strike(fire,'magma',2);
+  for(let i=0;i<4;i++)bomb=miss(bomb);
+  chk(hp-bomb.P[o].castle===46+3*7,'Magma Bombası');
+  const storm=cp(fire);K.applyEvents(storm,p,[{k:'react',r:'firestorm',s:o,d:30,hit:1}]);
+  chk(hp-storm.P[o].castle===16,'Ateş Fırtınası iki darbe');
+  const lava=cp(fire);K.applyEvents(lava,p,[{k:'react',r:'magma',s:o,hit:1}]);
+  chk(lava.P[o].noHeal===3&&hp-miss(miss(miss(miss(miss(lava))))).P[o].castle===15,'Magma');
+  out.unshift('tek can '+trace.join('/')+' dolum '+old.P[o].energy+' cephane '+(stock(old.P[o])-stock(S.P[o]))+' Kızıl '+(hp-red.P[o].castle)+' Deprem '+qd+' Şifa '+(rain.P[p].castle-100));
   for(const [map,own] of Object.entries({kul:'fire',buz:'water',kanyon:'earth',firtina:'air'})){
    let v=cp(S);v.map=map;v.el=[own==='air'?'water':'air',own];v.turnNo=13;
    for(const q of v.P){q.cmax=q.castle=200;q.dome={k:'rune',hp:25,max:25}}
@@ -53,9 +108,9 @@ JS = r"""
    const end=miss(v);
    chk(end.P[0].castle===1&&end.P[1].castle<=0&&end.rw===0,map+' iki kale')
   }
-  let T=cp(S);T.rare[p].vampire=1;T.P[p].castle=100;T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,zone:'core',d:40}]});chk(T.P[p].castle===106,'vampir');
-  T=cp(S);T.rare[p].hunter=1;let g0=T.gold[p];T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,zone:'core',d:20}]});chk(T.gold[p]-g0===17,'altın avcısı');
-  T=cp(S);T.rare[o].last=1;T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,zone:'core',d:999}]});chk(T.P[o].castle===1&&T.phase==='play','son nefes');
+  let T=cp(S);T.rare[p].vampire=1;T.P[p].castle=100;T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,d:40}]});chk(T.P[p].castle===106,'vampir');
+  T=cp(S);T.rare[p].hunter=1;let g0=T.gold[p];T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,d:20}]});chk(T.gold[p]-g0===17,'altın avcısı');
+  T=cp(S);T.rare[o].last=1;T=K.apply(T,{t:'shot',p,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:o,d:999}]});chk(T.P[o].castle===1&&T.phase==='play','son nefes');
   T=cp(S);T.phase='shop';T.ready=[false,false];T.offer=[['chance'],[]];T.gold[0]=500;T=K.apply(T,{t:'up',p:0,k:'chance'});chk(Object.keys(T.rare[0]).length===2,'şans sandığı');
   // Üç raunt, her iki avantaj ve rövanş. İkinci raundu ilk kaybeden kazanır.
   for(let seed=1;seed<=24;seed++)for(let mode=0;mode<4;mode++){
@@ -79,7 +134,7 @@ JS = r"""
     seen.push(V.map);
     for(const el of ['fire','water'])action({t:'el',p:V.picker,el});
     chk(JSON.stringify(seen)===JSON.stringify(V.playedMaps),'harita geçmişi');
-    action({t:'shot',p:V.turn,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:1-V.turn,zone:'core',d:999}]});
+    action({t:'shot',p:V.turn,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:1-V.turn,d:999}]});
     if(n<3)for(const p of [0,1])action({t:'ready',p})
    }
    chk(V.phase==='over','üçüncü raunt sonu');
@@ -90,8 +145,8 @@ JS = r"""
    chk(U.P[0].castle===K.CFG.tut.hp[lv-1],'öğretici can '+lv);chk((U.cores.length>0)===(lv>1),'öğretici çekirdek '+lv);
    chk(K.valid(U,{t:'power',p:0,id:'curtain'})===(lv>1),'öğretici güç '+lv);chk(!K.valid(U,{t:'buy',p:0,item:'fix'}),'öğretici tezgâh '+lv);
    if(lv<3)chk(U.wind===0,'öğretici rüzgâr '+lv);
-   let V=K.apply(U,{t:'shot',p:0,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:1,zone:'watch',d:30}]});chk((V.P[1].z.watch<U.P[1].z.watch)===(lv===3),'öğretici zayıf nokta '+lv);
-   V=K.apply(U,{t:'shot',p:0,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:1,zone:'core',d:999}]});chk(V.phase==='over','öğretici tek raunt '+lv)}
+   let V=K.apply(U,{t:'shot',p:0,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:1,d:30}]});chk(V.P[1].castle===U.P[1].castle-30&&!V.P[1].z,'öğretici tek can '+lv);
+   V=K.apply(U,{t:'shot',p:0,w:'boulder',ang:0,pow:0,out:[{k:'hit',s:1,d:999}]});chk(V.phase==='over','öğretici tek raunt '+lv)}
  }
  return {errs,out};})()
 """
@@ -106,4 +161,5 @@ async def main():
         await pg.wait_for_timeout(2500);await pg.screenshot(path="r2.png")
         print("PAGEERRORS",errs)
         await b.close()
+        assert not errs and not r['errs'], [m for m in r['out'] if m.startswith('KURAL HATASI') or m.startswith('shot rejected')]
 asyncio.run(main())

@@ -21,7 +21,7 @@ def complete(page, url):
     page.evaluate("""()=>{
       const k=__kd;
       k.commit({t:'shot',p:k.S.turn,w:'boulder',ang:.7,pow:.8,
-                out:[{k:'hit',s:1,d:400,zone:'core'}]},true)
+                out:[{k:'hit',s:1,d:400}]},true)
     }""")
     page.wait_for_selector("#jname")
     assert page.evaluate("!__kd.S && localStorage['kd-tut-1']==='1' && !localStorage['kd-tut-2']")
@@ -71,10 +71,11 @@ def check(page, url):
     if read("!!(window.AudioContext || window.webkitAudioContext)"):
         wait("__kd.soundState === 'running' && __kd.MUS.cur === 'kul'")
         wait("""Object.entries({pull:3, launch:3, whoosh:1, ground:3, hit:3, big:3,
-             zone:1, fall:1, over:1, fuse:1, pup:1, buy:2, ui:2, shield:2, zap:2,
+             fall:1, over:1, fuse:1, pup:1, buy:2, ui:2, shield:2, zap:2,
              pw_fire:1, pw_earth:1, pw_air:1, pw_water:1, sky_kul:1, react_magma:1,
              react_sand:1, react_freeze:1, react_firestorm:1, react_mud:1, react_steam:1}).every(([k,n]) =>
              __kd.SBUF[k]?.length===n && __kd.SBUF[k].every(b=>b.duration>0))""")
+        assert read("!('zone' in __kd.SND) && !('zone' in __kd.SBUF)")
         assert read("Object.keys(__kd.SBUF).filter(k=>k.startsWith('sky_'))") == ["sky_kul"]
     else:
         print("Web Audio desteklenmiyor. Ses kontrolü atlandı.")

@@ -78,7 +78,7 @@ class Run:
         # yeni oyuncu da öğreticide öğrendiği gibi ara sıra hedef gerektirmeyen bir güç kullanır (KULLAN)
         pg = s.pg
         if not always and random.random() > .6: return
-        ids = [i for i in ['curtain', 'frost', 'rain', 'quake', 'magnet', 'airshield'] if await s.has(f'[data-pw="{i}"]:not([disabled])')]
+        ids = [i for i in ['curtain', 'crimson', 'frost', 'rain', 'quake', 'magnet', 'airshield'] if await s.has(f'[data-pw="{i}"]:not([disabled])')]
         if not ids: return
         await pg.locator(f'[data-pw="{random.choice(ids)}"]').first.click(); await pg.wait_for_timeout(300)
         await s.close_card()
@@ -135,7 +135,10 @@ async def tutorial(r, rep):
 async def series(r, rep):
     pg = r.pg; a = r.a; t0 = time.time(); lastph = None; rounds = []; cur = None
     if await r.has(SEL['name']): await pg.fill(SEL['name'], 'Yeni')
-    await r.tap(SEL['bot']); await r.tap(SEL['level'].format(lv=a.seviye)); await pg.wait_for_timeout(800)
+    if await r.tap(SEL['bot']): await r.tap('#classicMode')
+    if not await r.tap(SEL['level'].format(lv=a.seviye)):
+        rep['hatalar'].append('Bot seviyesi bulunamadı'); return
+    await pg.wait_for_timeout(800)
     while time.time() - t0 < 1200:
         if await r.has('#fm.on'): await r.close_card(); continue
         st = await pg.evaluate(STATE_JS)
@@ -151,7 +154,10 @@ async def series(r, rep):
                 if e not in st['el'] and await r.tap(SEL['element'].format(e=e)): await r.tap(SEL['element_confirm']); break
             continue
         if ph == 'mapchoice' and st['loser'] == 0:
-            await r.tap(SEL['mapchoice_map']); await r.tap(SEL['map_pick'].format(m='firtina')); continue
+            await r.tap(SEL['mapchoice_map']); continue
+        if ph == 'mappick' and st['loser'] == 0:
+            if not await r.tap(SEL['map_pick'].format(m='firtina')): await r.tap('[data-m]:not([disabled])')
+            continue
         if ph == 'shop':
             await pg.wait_for_timeout(2000)
             if not st['ready'][0] and await r.has(SEL['shop_ready']):
@@ -191,6 +197,8 @@ async def main():
             b = await launch(pw, a.chrome)
             ctx = await b.new_context(viewport={"width": 844, "height": 390}, device_scale_factor=2, is_mobile=True, has_touch=True)
             pg = await ctx.new_page(); pg.on("pageerror", lambda e: rep['hatalar'].append(str(e)))
+            # Kayıtlı profil ile Akademi'nin üç tam bölümüne menüden gir.
+            await pg.add_init_script("localStorage['kd-profile']='1'")
             await pg.goto(f"http://127.0.0.1:{port}/game.html"); await pg.wait_for_timeout(1500); await pg.evaluate(TOAST_JS)
             r = Run(pg, a.out, a); await r.shot('menu')
             if a.sadece in (None, 'ogretici'): await tutorial(r, rep)

@@ -44,8 +44,9 @@ async def main():
                     if pid=='current':await pg.mouse.click(*W(800,300));await pg.wait_for_timeout(250)
                     await pg.screenshot(path=f"v_mode_{pid}2.png")
                 if pid=='crimson':
-                    zb=await pg.query_selector('[data-z="core"]')
-                    if zb: await zb.click();await pg.wait_for_timeout(200)
+                    assert await pg.evaluate("__kd.pmode?.simple && __kd.pmode.id==='crimson'")
+                    assert not await pg.query_selector('[data-z]')
+                    assert await pg.is_enabled('#fire')
                     await pg.screenshot(path=f"v_mode_{pid}2.png")
                 if await pg.evaluate("!!__kd.pmode()") if False else await pg.query_selector('#fire.on:not([disabled])'):
                     await pg.click('#fire');await pg.wait_for_timeout(500)

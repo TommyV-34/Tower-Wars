@@ -1,5 +1,7 @@
 # Element Wars · Güncel yol haritası
 
+**22 Aralık 2026 · Tek kale canı** — Ana oyunda isabet yüksekliği yalnız efekt konumunu belirliyor. Üç ders, bot serisi ve ana paketin 8 kontrolü geçti. Efekt Sahası’nda 240 karşılaştırmada fark yok. 24 tekrarlı ölçümde Su %43,9 ve ilk atan %55 ile hedef dışında. Denge ayarı ve yayın yapılmadı.
+
 **22 Aralık 2026 · Yerel felaket takvimi (`KD_VER=13`)** — Ana oyun ve Efekt Sahası 14. atıştan sonra her 3 atışta bir aynı takvimi kullanıyor. Hasar %3’ten başlıyor ve felaket başına 1 yüzde puanı artıyor. Demo hasarsız. Ana pakette 8 kontrol ve 6 demo testi geçti. Dört haritada Chromium ve WebKit 15, 18, 21. turlarda birer olay doğruladı. Yayın yapılmadı.
 
 **16 Aralık 2026** · [Canlı oyun](https://tommyv-34.github.io/Tower-Wars/game.html?v=d9fe163) · [Sprint 3.6](https://github.com/TommyV-34/Tower-Wars/commit/d9fe163)
