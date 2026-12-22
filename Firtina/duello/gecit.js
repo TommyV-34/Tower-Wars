@@ -4,7 +4,7 @@ const waveButton=$('#trialWave');
 let tideCount=0;
 const iceVoices=new Set();
 function fjordSound(key,rate,volume,offset=0){
- if(!AC||!GS||muted||paused||document.hidden||AC.state!=='running'||musWant()!=='buz')return;
+ if(soundDirty||!AC||!GS||muted||paused||document.hidden||AC.state!=='running'||musWant()!=='buz')return;
  const buffer=SBUF[key]?.[0];if(!buffer)return;
  const n=AC.createBufferSource(),g=AC.createGain();
  n.buffer=buffer;n.playbackRate.value=rate;n.connect(g);g.connect(GS);
@@ -12,7 +12,7 @@ function fjordSound(key,rate,volume,offset=0){
  g.gain.linearRampToValueAtTime(volume*.421,AC.currentTime+.015);
  iceVoices.add(n);
  n.onended=()=>{iceVoices.delete(n);n.disconnect();g.disconnect()};
- n.start(0,offset)
+ startVoice(key,n,0,offset)
 }
 function stopFjordAudio(){
  for(const n of iceVoices){n.disconnect();n.stop()}

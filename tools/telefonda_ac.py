@@ -134,8 +134,35 @@ class Session:
         self.doc = None
         self.lock = Lock()
         self.previous = None
+        self.audio_path = None
+        self.audio_seq = 0
         self.last_start = -100
         self.updated = monotonic()
+
+    def store_audio(self, data):
+        require(type(data) is dict and set(data) == {'seq', 'events'})
+        require(type(data['seq']) is int and 0 < data['seq'] <= 10**9)
+        require(type(data['events']) is list and 1 <= len(data['events']) <= 100)
+        for row in data['events']:
+            require(type(row) is list and len(row) == 5)
+            stamp, name, state, clock, moving = row
+            require(type(stamp) is int and 0 <= stamp < 10**14 and text(name, 64))
+            require(state in ('running', 'suspended', 'interrupted', 'closed', 'unavailable'))
+            require(clock is None or number(clock))
+            require(moving is None or type(moving) is bool)
+        with self.lock:
+            if self.audio_path is None:
+                date = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+                self.audio_path = OUT / f'ses-{date}-{secrets.token_hex(3)}.json'
+            if data['seq'] > self.audio_seq:
+                OUT.mkdir(exist_ok=True, parents=True)
+                temp = self.audio_path.with_suffix('.tmp')
+                data['columns'] = ['timeMs', 'event', 'state', 'currentTime', 'advanced']
+                temp.write_text(json.dumps(data, ensure_ascii=True, indent=2), encoding='utf8')
+                os.replace(temp, self.audio_path)
+                self.updated = monotonic()
+                self.audio_seq = data['seq']
+            return self.audio_path.name
 
     def store(self, data):
         validate(data)
@@ -248,7 +275,7 @@ class PhoneFiles(GameFiles):
                 page = (HERE / 'telefon_pano.html').read_text('utf8')
                 return self.reply(page.replace('@@URL@@',s.link).replace('@@QR@@',svg(s.link))
                                   .replace('@@KEY@@',s.panel))
-        if self.path=='/game.html?olcum=1':
+        if path == '/game.html':
             for key, entry in list(s.sessions.items()):
                 if monotonic()-entry.updated>3600:
                     s.sessions.pop(key, None)
@@ -256,11 +283,14 @@ class PhoneFiles(GameFiles):
                 return self.reply(status=429)
             token = secrets.token_hex(16)
             s.sessions[token] = Session(self.client_address[0])
-            return self.reply(game_page(token))
-        if self.path=='/game.html?fps=1':
-            body = (ROOT/'game.html').read_text('utf8')
-            fps = (HERE/'telefon_fps.js').read_text('utf8')
-            return self.reply(body.replace('</body>', '<script>'+fps+'</script></body>'))
+            if self.path == '/game.html?olcum=1':
+                body = game_page(token)
+            else:
+                body = (ROOT/'game.html').read_text('utf8')
+            scripts = (HERE/'telefon_ses.js').read_text('utf8').replace('@@KEY@@', token)
+            if self.path == '/game.html?fps=1':
+                scripts += (HERE/'telefon_fps.js').read_text('utf8')
+            return self.reply(body.replace('</body>', '<script>'+scripts+'</script></body>'))
         if path.startswith('/s/'):
             token, _, tail = path[3:].partition('/')
             self.session = s.sessions.get(token)
@@ -287,7 +317,7 @@ class PhoneFiles(GameFiles):
     def do_POST(self):
         s = self.server
         entry = s.sessions.get(self.headers.get('X-Measurement',''))
-        if self.path!='/sonuc' or not entry or entry.peer!=self.client_address[0] or (
+        if self.path not in ('/sonuc', '/ses') or not entry or entry.peer!=self.client_address[0] or (
                 self.headers.get('Host')!=s.host or self.headers.get('Origin')!='http://'+s.host):
             return self.send_error(403)
         if self.headers.get('Transfer-Encoding') or self.headers.get('Content-Type')!='application/json':
@@ -296,7 +326,8 @@ class PhoneFiles(GameFiles):
             size = int(self.headers.get('Content-Length','0'))
             if not 0 < size <= MAX_BYTES:
                 return self.send_error(413)
-            name = entry.store(json.loads(self.rfile.read(size).decode('utf8')))
+            store = entry.store_audio if self.path == '/ses' else entry.store
+            name = store(json.loads(self.rfile.read(size).decode('utf8')))
         except (ValueError, TypeError, RecursionError, OverflowError):
             return self.send_error(400)
         except OSError:

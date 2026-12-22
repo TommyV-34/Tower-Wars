@@ -62,7 +62,7 @@ function fieldMix(map){
   const src=AC.createBufferSource(),g=AC.createGain();
   if(loopBed?.key!==keys[0])loopBed={key:keys[0],buf:ridgeLoop(bed,1.3)};
   src.buffer=loopBed.buf;src.loop=true;g.gain.value=0;
-  const pan=AC.createStereoPanner?.();src.connect(g);if(pan){g.connect(pan);pan.connect(GS)}else g.connect(GS);src.start(0,Math.random()*src.buffer.duration);
+  const pan=AC.createStereoPanner?.();src.connect(g);if(pan){g.connect(pan);pan.connect(GS)}else g.connect(GS);startVoice(keys[0],src,0,Math.random()*src.buffer.duration);
   fieldLoop={map,src,g,pan,next:0}
  }
  const m=fieldLoop,t=AC.currentTime;
@@ -81,7 +81,7 @@ const ridgeAudio=(()=>{
  const beds=['rain','soft','harsh'],hits=Object.keys(ridgeLevels).filter(k=>k.startsWith('strike'));
  let group=null,bag=[],last='';
  function enabled(){
-  return AC&&GS&&!muted&&!paused&&!document.hidden&&energyV.away===null&&musWant()==='firtina'
+  return !soundDirty&&AC&&GS&&!muted&&!paused&&!document.hidden&&energyV.away===null&&musWant()==='firtina'
  }
  async function prepare(key){
   if(buffers.has(key)||pending.has(key)||performance.now()<(retry.get(key)||0))return;
@@ -91,13 +91,13 @@ const ridgeAudio=(()=>{
    if(!file.ok)throw Error(key);
    const raw=await file.arrayBuffer();
    const decoded=await new Promise((ok,no)=>AC.decodeAudioData(raw,ok,no));
-   if(!enabled())return;
+   if(!enabled()&&!(iosSound&&musWant()==='firtina'))return;
    const blend=ridgeLevels[key].overlap;
    buffers.set(key,blend?ridgeLoop(decoded,blend):decoded);
    if(group&&enabled()&&blend&&key!=='rain')startLoop(key)
   }catch(e){
    retry.set(key,performance.now()+15000);
-   console.warn('Ortam sesi yüklenemedi',key,e)
+   soundError('Ortam sesi yüklenemedi '+key+' '+e)
   }finally{pending.delete(key)}
  }
  function voice(key,loop,filter=null){
@@ -113,11 +113,11 @@ const ridgeAudio=(()=>{
   if(group.loops.has(key))return;
   const v=voice(key,true);
   group.loops.set(key,v);
-  v.g.gain.value=0;v.n.start(0,Math.random()*v.n.buffer.duration)
+  v.g.gain.value=0;startVoice(key,v.n,0,Math.random()*v.n.buffer.duration)
  }
  // Follow the rain uniform of the last drawn sky, including a static GPU fallback.
  function rainSound(amount){
-  if(!group||!buffers.has('rain'))return;
+  if(soundDirty||!group||!buffers.has('rain'))return;
   const current=group.loops.get('rain');
   if(!amount){
    if(current){
@@ -136,13 +136,14 @@ const ridgeAudio=(()=>{
  function stop(){
   if(!group)return;
   const old=group,t=AC.currentTime;group=null;
-  const immediate=document.hidden||energyV.away!==null||AC.state!=='running';
+  const immediate=soundDirty||document.hidden||energyV.away!==null||AC.state!=='running';
   old.bus.gain.cancelScheduledValues(t);
   old.bus.gain.setTargetAtTime(0,t,.018);
   for(const n of old.voices)n.stop(t+(immediate?0:.11));
   if(immediate)old.bus.disconnect()
  }
- function sync(map){
+ function sync(map,release=false){
+  if(iosSound&&!release&&(document.hidden||soundDirty))return;
   if(warningVoices.size&&(!mapSamples[map]||map!==warningMap||muted||paused||document.hidden||energyV.away!==null)){
    for(const n of warningVoices){n.stop();n.disconnect()}
    warningVoices.clear()
@@ -191,7 +192,7 @@ const ridgeAudio=(()=>{
   const {n,g}=voice(key,false);
   n.playbackRate.value=rate[key]*(.95+.10*Math.random());
   g.gain.value=ridgeLevels[key].gain*(.76+.24*storm)*(rolling(key)?.82:1);
-  n.start(AC.currentTime)
+  startVoice(key,n,AC.currentTime)
  }
  function thunderclap(impact,variant=0){
   if(!group||!enabled()||AC.state!=='running')return;
@@ -210,7 +211,7 @@ const ridgeAudio=(()=>{
    n.playbackRate.value=speed;
    g.gain.setValueAtTime(0,at);
    g.gain.linearRampToValueAtTime(volume*ridgeLevels[key].gain,at+.005);
-   n.start(at,offset)
+   startVoice(key,n,at,offset)
   }
  }
  sync.clear=()=>{stop();buffers.clear();bag=[]};

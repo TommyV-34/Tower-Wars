@@ -2375,7 +2375,7 @@ let duck,master,iosTrack=null,sessionHeld=false;
 // Eski WebKit'te medya oturumunu açık tut. Tek bir sessiz PCM döngüsü, oynayan
 // müzikten bağımsızdır. Müzik sıfırken de efektler aynı çıkışa ulaşır.
 function mediaSessionForGame(){
- if(document.hidden||energyV.away!==null){iosTrack?.pause();return}if(!VOL.s&&!VOL.m){
+ if(soundDirty||document.hidden||energyV.away!==null){iosTrack?.pause();return}if(!VOL.s&&!VOL.m){
   iosTrack?.pause();
   if(sessionHeld)try{navigator.audioSession.type='auto'}catch{}
   sessionHeld=false;return
@@ -2395,31 +2395,105 @@ function mediaSessionForGame(){
   for(const [i,n] of [[4,8036],[16,16],[24,8000],[28,8000],[40,8000]])v.setUint32(i,n,true);
   for(const [i,n] of [[20,1],[22,1],[32,1],[34,8]])v.setUint16(i,n,true);
   pcm.fill(128,44);
-  iosTrack=new Audio();iosTrack.loop=true;iosTrack.setAttribute('playsinline','');
+  iosTrack=new Audio();
+  iosTrack.onpause=()=>{if(iosTrack.paused&&!sessionHeld&&(VOL.s||VOL.m))invalidateSound()};
+  iosTrack.loop=true;iosTrack.setAttribute('playsinline','');
   iosTrack.src='data:audio/wav;base64,'+btoa(String.fromCharCode(...pcm))
  }
- if(iosTrack.paused)iosTrack.play()?.catch(()=>{})
+ if(iosTrack.paused)iosTrack.play()?.catch(soundError)
 }
-function audio(){
- if(fileNotice||document.hidden||energyV.away!==null)return;
+// iOS bazen "running" bildirse de eski çıkış artık duyulmaz. PCM verisi
+// paylaşılabilir, AudioNode ve zamanları ise yalnız kendi bağlamına aittir.
+const iosSound=/iPhone|iPad|iPod/.test(navigator.userAgent+' '+navigator.platform)||
+ (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const voices=new Map();
+let soundDirty=false,soundRan=false,outputGate=null,silenceTimer=0,resultTimer=0,soundEpoch=0;
+function soundError(e){console.warn('Ses çıkışı',e)}
+function startVoice(name,node,when=0,...args){
+ if(iosSound){
+  if(soundDirty||document.hidden)return;
+  voices.set(node,when);
+  node.addEventListener('ended',()=>voices.delete(node),{once:true})
+ }
+ node.start(when,...args)
+}
+function invalidateSound(){
+ if(!iosSound||soundDirty||!AC)return;
+ soundDirty=true;soundEpoch++;
+ clearTimeout(resultTimer);
+ iosTrack?.pause();
+ const ctx=AC,t=ctx.currentTime,g=outputGate?.gain;
+ if(MUS.active)rememberPosition(MUS.active,t);
+ // İleri zamanlı kaynaklar kısılma sırasında dahi başlamasın.
+ for(const [n,at] of voices)if(at>t)try{n.stop(t)}catch(e){soundError(e)}
+ if(g){
+  g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);
+  g.linearRampToValueAtTime(0,t+.05)
+ }
+ silenceTimer=setTimeout(()=>{
+  if(AC===ctx&&soundDirty&&ctx.state!=='closed')ctx.suspend().catch(soundError)
+ },55)
+}
+function releaseSound(){
+ clearTimeout(silenceTimer);
+ AC.removeEventListener('statechange',soundStateChanged);
+ try{ridgeAudio.sync('menu',true)}catch(e){soundError(e)}
+ if(triumph?.bus){triumph.bus.disconnect();triumph.bus=null}
+ for(const node of voices.keys()){
+  try{node.stop();node.disconnect()}catch(e){soundError(e)}
+ }
+ voices.clear();
+ outputGate?.disconnect();
+ try{if(AC.state!=='closed')AC.close().catch(soundError)}catch(e){soundError(e)}
+ AC=GS=GM=duck=master=sceneDuck=outputGate=null;
+ skyVoice=pullVoice=flightVoice=duckOwner=null;
+ MUS.active=MUS.cur=null;MUS.nextBeat=0;
+ for(const key in SLAST)delete SLAST[key];
+ lastAudioClock=undefined;sessionHeld=soundRan=soundDirty=false
+}
+function soundStateChanged(e){
+ if(e.target!==AC||soundDirty)return;
+ if(iosSound){
+  if(AC.state==='running'){soundRan=true;musicTick()}
+  else if(soundRan||AC.state==='interrupted'||AC.state==='closed')invalidateSound()
+ }else if(AC.state==='interrupted'&&energyV.away===null&&!document.hidden)recoverV()
+}
+if(iosSound){
+ addEventListener('blur',invalidateSound);
+ navigator.audioSession?.addEventListener?.('statechange',e=>{
+  if(e.target.state==='interrupted'||(sessionHeld&&e.target.state==='inactive'))invalidateSound()
+ })
+}
+function audio(gesture=false){
+ if(fileNotice||document.hidden||typeof ridgeAudio==='undefined'||energyV.away!==null)return;
+ // Dokunuş, WebKit'in gecikmiş statechange olayından önce gelebilir.
+ if(iosSound&&AC&&soundRan&&AC.state!=='running')invalidateSound();
+ if(soundDirty){
+  if(!gesture)return;
+  releaseSound()
+ }
  mediaSessionForGame();
  if(!window.AudioContext&&!window.webkitAudioContext)return;
  if(!AC){try{
   AC=new(window.AudioContext||window.webkitAudioContext)();
-  AC.addEventListener('statechange',()=>{
-    if(AC.state==='interrupted'&&energyV.away===null&&!document.hidden)recoverV()
-  });
+  AC.addEventListener('statechange',soundStateChanged);
   GS=AC.createGain();GM=AC.createGain();duck=AC.createGain();master=AC.createDynamicsCompressor();
   master.threshold.value=-11;master.knee.value=10;master.ratio.value=5;master.attack.value=.003;master.release.value=.22;
   const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=55;hp.Q.value=.65;
-  GS.connect(hp);GM.connect(duck);sceneDuck=AC.createGain();duck.connect(sceneDuck);sceneDuck.connect(hp);hp.connect(master);master.connect(AC.destination);
+  GS.connect(hp);GM.connect(duck);sceneDuck=AC.createGain();duck.connect(sceneDuck);sceneDuck.connect(hp);hp.connect(master);
+  if(iosSound){
+   soundRan=AC.state==='running';
+   outputGate=AC.createGain();master.connect(outputGate);outputGate.connect(AC.destination)
+  }else master.connect(AC.destination);
   setVol();loadSounds()
- }catch(e){return}}
- if(AC.state==='suspended'||AC.state==='interrupted')AC.resume().catch(()=>{});
+ }catch(e){soundError(e);return}}
+ if(AC.state==='suspended'||AC.state==='interrupted'){
+  try{AC.resume().catch(soundError)}catch(e){soundError(e)}
+ }
  musicTick()
 }
-document.addEventListener('pointerdown',audio,true);
-document.addEventListener('touchend',()=>{audio()},{passive:true,capture:true});
+document.addEventListener('pointerdown',()=>audio(true),true);
+document.addEventListener('touchend',()=>{if(!cancelledTouch)audio(true)},{passive:true,capture:true});
 
 function setVol(s,m){if(s!=null)VOL.s=s;if(m!=null)VOL.m=m;muted=VOL.s===0;try{localStorage.setItem('kd-vol-s',VOL.s);localStorage.setItem('kd-vol-m',VOL.m);localStorage.removeItem('kd-mute')}catch(e){}
  if(GS){mediaSessionForGame();GS.gain.value=(VOL.s/100)**2;GM.gain.value=(VOL.m/100)**2}musicTick()}
@@ -2463,7 +2537,7 @@ const FIELD={pull:3,launch:3,whoosh:1,ground:3,hit:3,big:3,fall:1,over:1,pup:1,f
  pw_fire:1,pw_water:1,pw_earth:1,pw_air:1,shield:2,zap:2,
  react_steam:1,react_mud:1,react_sand:1,react_firestorm:1,react_freeze:1,react_magma:1,
  sky_kul:1,sky_buz:1,sky_kanyon:1,sky_firtina:1};
-function loadSounds(){if(SLIST)return;SLIST={};fetch('snd/liste.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(L=>{SLIST=L||{};
+function loadSounds(){if(SLIST)return;SLIST={};fetch('snd/liste.json').then(r=>r.ok?r.json():Promise.reject(r.status)).catch(e=>{soundError('liste.json '+e);return {}}).then(L=>{SLIST=L||{};
  for(const key of new Set(Object.values(mapSamples).flat()))SLIST[key]=[key+'.mp3'];
  for(const [k,count] of Object.entries(FIELD))SLIST[k]=Array.from({length:count},(_,i)=>`field/${k}${i+1}.mp3${k==='ui'?'?soft=2':''}`);
  musicTick();
@@ -2474,16 +2548,17 @@ function loadEffect(k){
  SBUF[k]=[];
  const target=SBUF[k],base=k.startsWith('amb_')?'Firtina/duello/ortam/sahne/':Object.values(mapSamples).some(keys=>keys.includes(k))?'Firtina/duello/ortam/':'snd/';
  for(const url of files)fetch(base+url.replace(/^amb_/,'')).then(r=>r.ok?r.arrayBuffer():Promise.reject())
-  .then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>target.push(buf)).catch(()=>{})
+  .then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>target.push(buf)).catch(e=>soundError(k+' '+e))
 }
 const SLAST={};
 // Özgün Web Audio katmanları. Tınılar, örnek dosyası kullanmadan burada üretilir.
 function tone(at,from,to,volume,len,type='sine',bus=GS){
+ if(soundDirty)return;
  const o=AC.createOscillator(),g=AC.createGain();o.type=type;
  o.frequency.setValueAtTime(from,at);o.frequency.exponentialRampToValueAtTime(to,at+len);
  g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(volume,at+.006);
  g.gain.exponentialRampToValueAtTime(.0001,at+len);
- o.connect(g);g.connect(bus);o.start(at);o.stop(at+len+.01)
+ o.connect(g);g.connect(bus);startVoice('tone',o,at);o.stop(at+len+.01)
 }
 // Aynı gürültü tamponu rüzgâr, lif ve kaya katmanlarında farklı filtrelerle kullanılır.
 function noiseBed(){
@@ -2494,12 +2569,13 @@ function noiseBed(){
  return airSample
 }
 function grain(t,from,to,volume,len,q=1,attack=.004,bus=GS){
+ if(soundDirty)return;
  const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
  n.buffer=noiseBed();n.loop=true;f.type='bandpass';f.Q.value=q;
  f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+len);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+attack);
  g.gain.exponentialRampToValueAtTime(.0001,t+len);
- n.connect(f);f.connect(g);g.connect(bus);n.start(t,t%1.9);n.stop(t+len+.01)
+ n.connect(f);f.connect(g);g.connect(bus);startVoice('grain',n,t,t%1.9);n.stop(t+len+.01)
 }
 function sampleFor(k){
  const list=SBUF[k];if(!list?.length)return;
@@ -2515,13 +2591,13 @@ function stopPull(){
  g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.024);n.stop(t+.13)
 }
 function woodPull(power){
- if(!AC||muted||document.hidden||paused||!S||!canAct(S.turn)||busy()||!SBUF.pull?.length)return;
+ if(soundDirty||!AC||muted||document.hidden||paused||!S||!canAct(S.turn)||busy()||!SBUF.pull?.length)return;
  const t=AC.currentTime;
  if(pullVoice&&t-pullVoice.last>.28)stopPull();
  if(!pullVoice){
   const n=AC.createBufferSource(),g=AC.createGain();n.buffer=sampleFor('pull');
   g.gain.value=0;n.connect(g);g.connect(GS);pullVoice={n,g,last:t};
-  n.onended=()=>{if(pullVoice?.n===n)pullVoice=null};n.start(t)
+  n.onended=()=>{if(pullVoice?.n===n)pullVoice=null};startVoice('pull',n,t)
  }
  const v=pullVoice,a=v.g.gain;v.last=t;
  v.n.playbackRate.setTargetAtTime(.77+power*.46,t,.045);
@@ -2583,7 +2659,7 @@ function accent(k,t){
 // Uçuşun tınısı ve konumu gerçek mermiyi izler. Parçalara ayrılınca tek ses kalır.
 let flightVoice=null;
 function flightSound(sim){
- if(!AC)return;
+ if(soundDirty||!AC)return;
  const t=AC.currentTime,pr=sim&&!sim.done&&!muted&&!paused&&!document.hidden&&sim.ps.find(p=>p.live);
  if(flightVoice&&(!pr||flightVoice.sim!==sim)){
   const v=flightVoice;flightVoice=null;
@@ -2596,7 +2672,7 @@ function flightSound(sim){
   n.buffer=SBUF.whoosh?.[0]||noiseBed();n.loop=true;
   f.type='lowpass';f.Q.value=el==='air'?1.65:.84;
   g.gain.value=0;n.connect(f);f.connect(g);g.connect(pan||GS);if(pan)pan.connect(GS);
-  n.start(t);flightVoice={sim,n,f,g,pan,base:{fire:980,water:690,air:1450,earth:470}[el],next:0}
+  startVoice('whoosh',n,t);flightVoice={sim,n,f,g,pan,base:{fire:980,water:690,air:1450,earth:470}[el],next:0}
  }
  const v=flightVoice;if(t<v.next)return;v.next=t+.048;
  const speed=clamp(Math.hypot(pr.vx,pr.vy)/1250,.25,1.35);
@@ -2606,7 +2682,7 @@ function flightSound(sim){
  if(v.pan)v.pan.pan.setTargetAtTime((clamp(pr.x/W,0,1)-.5)*1.3,t,.04)
 }
 function sfx(k,big,x){
- if(muted||!AC||document.hidden)return;
+ if(soundDirty||muted||!AC||document.hidden)return;
  if(k==='crunch')k=big?'big':'hit';else if(k==='boom')k='ground';else if(k==='react')k='over';
  const D=SND[k],L=SBUF[k],now=AC.currentTime;
  if(k==='ground'&&now-SLAST.ground<.17)return;
@@ -2631,17 +2707,21 @@ function sfx(k,big,x){
    pan.pan.setValueAtTime(from,now);
    g.connect(pan);pan.connect(GS)
   }else g.connect(GS);
-  n.start(now+(react&&k!=='over'?.12:k==='fall'?.14:0));return
+  startVoice(k,n,now+(react&&k!=='over'?.12:k==='fall'?.14:0));return
  }
  if(k!=='ui')synth(D?D.syn||'ui':k,big||(D&&D.big))
 }
 // Sadece çalan ve geçiş yapan parçayı PCM olarak tut. iOS'ta tek dokunuşla açılan ses bağlamını kullan.
 const MUS={nextBeat:0,cur:null,active:null,loading:null,positions:{},fade:1.65,retry:0};
 function musWant(){if(disaster||animQ.length)return D().map;if(triumph)return null;if(!S||!S.map||!S.P||S.phase!=='play')return'menu';return S.map}
-function fadeTrack(sec){
- const x=MUS.active;if(!x)return;
- const t=AC.currentTime,end=t+sec,at=x.offset+end-x.start;
+function rememberPosition(x,end){
+ const at=x.offset+end-x.start;
  MUS.positions[x.k]=at<x.n.loopEnd?at:x.n.loopStart+(at-x.n.loopStart)%(x.n.loopEnd-x.n.loopStart);
+}
+function fadeTrack(sec){
+ const x=MUS.active;if(!x||soundDirty)return;
+ const t=AC.currentTime,end=t+sec;
+ rememberPosition(x,end);
  const g=x.g.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,end);
  x.n.stop(end+.03);MUS.active=null;MUS.cur=null;MUS.nextBeat=0
 }
@@ -2655,7 +2735,7 @@ function loopEdges(b){
  return [(skip+n)/sr,end/sr]
 }
 function tensionPulse(){
- if(!VOL.m||!MUS.active||!S||MUS.cur!==S.map||S.phase!=='play'||S.tut||S.train||film||paused||document.hidden||AC.state!=='running'||$('#intro.on'))return;
+ if(soundDirty||!VOL.m||!MUS.active||!S||MUS.cur!==S.map||S.phase!=='play'||S.tut||S.train||film||paused||document.hidden||AC.state!=='running'||$('#intro.on'))return;
  const danger=S.P.some(p=>p.castle<=p.cmax*.25);
  if(!danger)return;
  const t=AC.currentTime;if(t<MUS.nextBeat)return;
@@ -2666,7 +2746,7 @@ function tensionPulse(){
  tone(t+.23,183,91,gain*.68,.34,'triangle',GM)
 }
 setInterval(tensionPulse,150);
-async function musicTick(){if(!AC||!SLIST||energyV.away!==null||document.hidden)return;
+async function musicTick(){if(soundDirty||!AC||!SLIST||energyV.away!==null||document.hidden)return;
  const scene=musWant();updateSky(scene||'menu');
  if(triumph)return;
  if(!VOL.m){fadeTrack(.06);return}
@@ -2674,36 +2754,51 @@ async function musicTick(){if(!AC||!SLIST||energyV.away!==null||document.hidden)
  if(!file||MUS.cur===k||MUS.loading||document.hidden||performance.now()<MUS.retry)return;
  MUS.loading=k;
  try{
-  const res=await fetch('snd/'+file);if(!res.ok)throw Error(file);
-  const raw=await res.arrayBuffer();
-  const buf=await new Promise((ok,no)=>AC.decodeAudioData(raw,ok,no));
-  if(musWant()!==k||!VOL.m||document.hidden)return;
+  let track=MUS.cache;
+  if(track?.k!==k){
+   const res=await fetch('snd/'+file);if(!res.ok)throw Error(file);
+   const raw=await res.arrayBuffer();
+   const buf=await new Promise((ok,no)=>AC.decodeAudioData(raw,ok,no));
+   if(musWant()!==k)return;
+   track={k,buf,edges:loopEdges(buf)};
+   if(iosSound)MUS.cache=track
+  }
+  if(soundDirty||!VOL.m||document.hidden||energyV.away!==null)return;
   const n=AC.createBufferSource(),g=AC.createGain();
-  n.buffer=buf;n.loop=true;[n.loopStart,n.loopEnd]=loopEdges(buf);
+  n.buffer=track.buf;n.loop=true;[n.loopStart,n.loopEnd]=track.edges;
   n.connect(g);g.connect(GM);n.onended=()=>{n.disconnect();g.disconnect();n.buffer=null};
   const start=AC.currentTime,offset=MUS.positions[k]||.04;
   const fade=MUS.active?MUS.fade:.65;
   g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(CFG.snd.music*(k==='menu'?1:.9),start+fade);
-  n.start(start,offset);fadeTrack(fade);MUS.active={k,n,g,start,offset};MUS.cur=k
- }catch{MUS.retry=performance.now()+5000}
+  startVoice('muzik_'+k,n,start,offset);fadeTrack(fade);MUS.active={k,n,g,start,offset};MUS.cur=k
+ }catch(e){soundError(e);MUS.retry=performance.now()+5000}
  finally{MUS.loading=null;if(k!==musWant())musicTick()}
 }
-setInterval(musicTick,1000);
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&!b.closest('#act,#hud,#pop,[data-u]'))sfx('ui')},true);
-function synth(k,big){if(!AC)return;const t=AC.currentTime;
- if(k==='near'){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(300,t+.35);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(GS);o.start(t);o.stop(t+.42);return}
+// Bazı kesintilerde state değişmez, yalnız ses saati durur.
+let lastAudioClock;
+setInterval(()=>{
+ if(iosSound&&AC&&!soundDirty&&AC.state==='running'){
+  soundRan=true;
+  if(AC.currentTime===lastAudioClock)invalidateSound();
+  lastAudioClock=AC.currentTime
+ }
+ musicTick()
+},1000);
+document.addEventListener(iosSound?'click':'pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&!b.closest('#act,#hud,#pop,[data-u]'))sfx('ui')},true);
+function synth(k,big){if(soundDirty||!AC)return;const t=AC.currentTime;
+ if(k==='near'){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(300,t+.35);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(GS);startVoice(k,o,t);o.stop(t+.42);return}
  const g=AC.createGain();g.connect(GS);
- if(k==='crunch'){const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*.35,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)*(i%(80+((i>>9)&31))<30?1:.3);n.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=big?520:900;f.Q.value=.8;n.connect(f);f.connect(g);g.gain.setValueAtTime(big?1:.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);n.start(t);
-  const o=AC.createOscillator(),g2=AC.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.25);g2.gain.setValueAtTime(big?.8:.5,t);g2.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g2);g2.connect(GS);o.start(t);o.stop(t+.32)}
- else if(k==='fuse'||k==='react'){const o=AC.createOscillator(),o2=AC.createOscillator();o.type='triangle';o2.type='sine';const f0=k==='fuse'?520:220;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*2.2,t+.25);o2.frequency.setValueAtTime(f0*1.5,t);o2.frequency.exponentialRampToValueAtTime(f0*3,t+.3);o.connect(g);o2.connect(g);g.gain.setValueAtTime(k==='react'?.35:.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.start(t);o2.start(t);o.stop(t+.62);o2.stop(t+.62)}
- else if(k==='shield'){const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(330,t+.3);o.connect(g);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.42)}
- else if(k==='boom'){const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);n.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=big?380:700;n.connect(f);f.connect(g);g.gain.setValueAtTime(big?.9:.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);n.start(t)}
+ if(k==='crunch'){const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*.35,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)*(i%(80+((i>>9)&31))<30?1:.3);n.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=big?520:900;f.Q.value=.8;n.connect(f);f.connect(g);g.gain.setValueAtTime(big?1:.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);startVoice(k,n,t);
+  const o=AC.createOscillator(),g2=AC.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.25);g2.gain.setValueAtTime(big?.8:.5,t);g2.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g2);g2.connect(GS);startVoice(k,o,t);o.stop(t+.32)}
+ else if(k==='fuse'||k==='react'){const o=AC.createOscillator(),o2=AC.createOscillator();o.type='triangle';o2.type='sine';const f0=k==='fuse'?520:220;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*2.2,t+.25);o2.frequency.setValueAtTime(f0*1.5,t);o2.frequency.exponentialRampToValueAtTime(f0*3,t+.3);o.connect(g);o2.connect(g);g.gain.setValueAtTime(k==='react'?.35:.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);startVoice(k,o,t);startVoice(k,o2,t);o.stop(t+.62);o2.stop(t+.62)}
+ else if(k==='shield'){const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(330,t+.3);o.connect(g);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);startVoice(k,o,t);o.stop(t+.42)}
+ else if(k==='boom'){const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);n.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=big?380:700;n.connect(f);f.connect(g);g.gain.setValueAtTime(big?.9:.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);startVoice(k,n,t)}
  else{const o=AC.createOscillator();o.connect(g);
   if(k==='launch'){o.type='sawtooth';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(60,t+.25);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3)}
   else if(k==='pup'){o.type='sine';o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.08);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.35)}
   else if(k==='zap'){o.type='square';o.frequency.setValueAtTime(1200,t);o.frequency.exponentialRampToValueAtTime(200,t+.15);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.18)}
   else{o.type='triangle';o.frequency.setValueAtTime(440,t);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.08)}
-  o.start(t);o.stop(t+.4)}}
+  startVoice(k,o,t);o.stop(t+.4)}}
 
 // ================= RENDER =================
 const cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage');
@@ -3946,7 +4041,7 @@ punch=Math.min(1,punch+.25+m/60);punchAt={x:cx,y:zy};
 function diffShow(d){if(!d.P){shown=d;return}
  if(shown&&shown.P&&shown!==d){react(shown,d);
   if(d.phase==='play'&&(d.turn!==shown.turn||d.turnNo!==shown.turnNo)&&canAct(d.turn)&&!(NET.mode==='local'&&!NET.bot))sfx('turn');
-  if(shown.phase==='play'&&d.phase!=='play'&&d.wins&&shown.wins){const w=d.wins[0]>shown.wins[0]?0:d.wins[1]>shown.wins[1]?1:-1;if(w>=0&&(d.phase!=='over'||d.tut)){const mine=NET.mode==='local'&&!NET.bot?true:w===meSide();setTimeout(()=>sfx(d.phase==='over'&&mine?'series':mine?'win':'lose'),900)}}
+  if(shown.phase==='play'&&d.phase!=='play'&&d.wins&&shown.wins){const w=d.wins[0]>shown.wins[0]?0:d.wins[1]>shown.wins[1]?1:-1;if(w>=0&&(d.phase!=='over'||d.tut)){const mine=NET.mode==='local'&&!NET.bot?true:w===meSide();if(!soundDirty)resultTimer=setTimeout(()=>sfx(d.phase==='over'&&mine?'series':mine?'win':'lose'),900)}}
   if(d.phase==='play'&&(d.turn!==shown.turn||d.turnNo!==shown.turnNo)&&NET.mode==='online'&&canAct(d.turn))toast('Senin sıran!');
   if(d.phase==='play'&&liveNext(d)&&(shown.turnNo!==d.turnNo||shown.shotsLeft!==d.shotsLeft))liveWarnFx(d.map);
 
@@ -3969,7 +4064,7 @@ function finishTempo(pb){
  return until>=0&&until<13?.39:1
 }
 function crownSound(o){
- if(!AC||!GM||!VOL.m||document.hidden)return;
+ if(soundDirty||!AC||!GM||!VOL.m||document.hidden)return;
  const at=AC.currentTime,lines={
   fire:[146.83,220,293.66,369.99,440],water:[392,587.33,493.88,659.25,783.99],
   earth:[110,164.81,220,277.18,329.63],air:[329.63,493.88,659.25,739.99,987.77]};
@@ -4001,7 +4096,8 @@ function startTriumph(d){
  overDelay=o.start+5000;
  if(!gentle)camHit(XS(loser,140),635,1.2);
  if(AC)fadeTrack(.87);
- o.sound=setTimeout(()=>{if(triumph!==o)return;div.classList.add('reveal');crownSound(o)},1620);
+ const epoch=soundEpoch;
+ o.sound=setTimeout(()=>{if(triumph!==o)return;div.classList.add('reveal');if(epoch===soundEpoch)crownSound(o)},1620);
  o.timer=setTimeout(()=>{if(triumph===o)closeTriumph()},5000)
 }
 function drawTriumph(c){
@@ -4110,6 +4206,7 @@ let airSample;
 // Sadece o anki haritanın ambiyansını aç. Müzik kapalıyken de efekt kanalını izler.
 let skyVoice=null;
 function updateSky(m){
+ if(soundDirty)return;
  if(skyVoice&&(skyVoice.map!==m||paused||muted||document.hidden)){
   const {n,g}=skyVoice,t=AC.currentTime;skyVoice=null;
   g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.075);n.stop(t+.36)
@@ -4118,7 +4215,7 @@ function updateSky(m){
  if(!muted&&m!=='menu'&&m!=='firtina')loadEffect('sky_'+m)
 }
 function skySound(m,p){if(m==='firtina'||m==='kul'||m==='kanyon')return;
- if(!AC||AC.state!=='running'||muted||document.hidden||paused||skyVoice||musWant()!==m)return;
+ if(soundDirty||!AC||AC.state!=='running'||muted||document.hidden||paused||skyVoice||musWant()!==m)return;
  const k='sky_'+m,buf=SBUF[k]?.[0];if(!buf)return;
  const t=AC.currentTime,n=AC.createBufferSource(),g=AC.createGain(),pan=AC.createStereoPanner?.();
  n.buffer=buf;n.playbackRate.value=.88+Math.random()*.21;
@@ -4130,7 +4227,7 @@ function skySound(m,p){if(m==='firtina'||m==='kul'||m==='kanyon')return;
   pan.pan.linearRampToValueAtTime(wind*.38,t+3)
  }
  skyVoice={map:m,g,n};n.onended=()=>{if(skyVoice?.n===n)skyVoice=null};
- n.start(t+(m==='firtina'?.23:0))
+ startVoice(k,n,t+(m==='firtina'?.23:0))
 }
 function volcano(c,t,w,q){
  const x=1301,y=265,p=t%6.8,b=Math.sin(Math.PI*Math.min(1,p/3.7))**2;
@@ -4747,11 +4844,36 @@ const aimBase=()=>Math.max(AIMCFG.minPull,stage.clientWidth*AIMCFG.pull);
 const lastShot={};
 function setAim(A){loadOre(A);aim=A;aimSet=A;if(A&&TUT.on)TUT.aimed=true;const now=performance.now();if(NET.mode==='online'&&now-presT>110){presT=now;presAim=A?[+A.ang.toFixed(3),+A.pow.toFixed(3),sel.w]:null;pres()}}
 function clearAim(){stopPull();aim=null;aimSet=null;pmode=null;drag=null;if(NET.mode==='online'&&presAim){presAim=null;pres()}}
-let tap=null;
+let tap=null,cancelledTouch=false;
+function cancelGesture(){
+ if(drag&&!drag.place&&tap)setAim(tap.before);
+ tap=drag=null;cancelledTouch=true
+}
+if(iosSound){
+ // Alt kenarda sistem hareketiyle gerçek bir düğme dokunuşunu ancak
+ // bırakınca ayırabiliriz. Kaydırmayı iOS'a bırak, basışı oyuna iletme.
+ let edge=null;
+ addEventListener('pointerdown',e=>{
+  cancelledTouch=false;edge=null;
+  if(e.pointerType==='touch'&&e.clientY>=innerHeight-24){
+   edge={id:e.pointerId,y:e.clientY};e.stopImmediatePropagation()
+  }
+ },true);
+ addEventListener('pointermove',e=>{
+  if(edge?.id===e.pointerId&&edge.y-e.clientY>6)cancelledTouch=true
+ },true);
+ addEventListener('pointercancel',cancelGesture,true);
+ addEventListener('blur',cancelGesture);
+ addEventListener('click',e=>{
+  if(document.hidden||energyV.away!==null||(cancelledTouch&&!e.target.closest('#bmc'))){
+   e.preventDefault();e.stopImmediatePropagation()
+  }
+ },true)
+}
 // Hızlı nişan sürüklemesini tarayıcı kaydırma sayarsa sonraki ATEŞ tıklaması yutulabiliyor.
 // Yalnızca oyun tuvalinde kaydırmayı iptal et. Nişanı yine Pointer Events hesaplar.
 cv.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
-cv.addEventListener('pointerdown',e=>{audio();closePop();tap={x:e.clientX,y:e.clientY};
+cv.addEventListener('pointerdown',e=>{audio();closePop();tap={x:e.clientX,y:e.clientY,before:aimSet};
  if(flying&&flying.sim.ps.some(q=>q.live&&q.redirect)&&!flying.sim.redir){const w=toWorld(e);flying.sim.redir=[flying.sim.step+1,w.x,w.y];bar();return}
  const d=S;if(!d||d.phase!=='play'||flying||!canAct(d.turn))return;
  if(busy())return;
@@ -5301,7 +5423,7 @@ $('#fire').onclick=()=>{audio();fireNow()};$('#cxl').onclick=()=>{pmode=null;bar
 let paused=false;
 function bmOpen(why){const bm=$('#bm'),solo=NET.mode!=='online'&&!!S;paused=solo;ridgeAudio.sync(musWant());closePop();bm.classList.add('on');
  bm.innerHTML=`<div class="card"><h2>${why==='sound'?'Ayarlar':why==='hidden'?'Devam edelim mi?':solo?'Duraklatıldı':'Menü'}</h2>${NET.mode==='online'?'<p class="sub">Çevrim içi maç durmaz; süre işlemeye devam eder.</p>':''}<div class="vbtns"><button class="btn pri" id="bmc">${why==='sound'?'Tamam':'Devam et'}</button>${why==='hidden'?'':`<div class="vols">${[['s','Efektler','snd'],['m','Müzik','music']].map(([k,n])=>`<label class="vol"><span>${n}</span><input type="range" min="0" max="100" step="5" value="${VOL[k]}" data-k="${k}"><b>${VOL[k]}%</b></label>`).join('')}</div>${WEB_EXTRAS&&!isStandalone()?'<button class="btn" id="bmf">Tam ekran</button>':''}<button class="btn" id="allOptions">Tüm ayarlar</button><button class="btn" id="bmh">Nasıl oynanır?</button><button class="btn" id="bmm">Maçtan ayrıl</button>`}</div></div>`;
- $('#bmc').onclick=()=>{audio();bmClose()};if(why==='hidden')return;
+ $('#bmc').onclick=()=>{audio(true);bmClose()};if(why==='hidden')return;
  if(inBattle()&&energyV.fps){
   const meter=document.createElement('span');meter.className='fps';meter.textContent=(energyV.fps||QUAL.battleFps)+' FPS';
   bm.querySelector('h2').append(meter)

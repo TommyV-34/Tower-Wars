@@ -13,7 +13,7 @@ const mapSamples={
 const warningVoices=new Set();
 let warningMap='';
 function warningSound(map){
- if(!GS||AC.state!=='running'||muted||paused||document.hidden||energyV.away!==null||musWant()!==map)return;
+ if(soundDirty||!GS||AC.state!=='running'||muted||paused||document.hidden||energyV.away!==null||musWant()!==map)return;
  const start=AC.currentTime;
  warningMap=map;
  function excerpt(buf,offset,rate,level,length,delay=0){
@@ -27,7 +27,7 @@ function warningSound(map){
   g.gain.linearRampToValueAtTime(0,t+d);
   n.connect(g);g.connect(GS);warningVoices.add(n);
   n.onended=()=>{warningVoices.delete(n);n.disconnect();g.disconnect()};
-  n.start(t,offset);n.stop(t+d)
+  startVoice('warning_'+map,n,t,offset);n.stop(t+d)
  }
  if(map==='kul')excerpt(SBUF.sky_kul?.[0],.31,.68,.146,1.4);
  if(map==='buz')excerpt(SBUF.sky_buz?.[0],.71,.97,.098,1.26);
@@ -51,7 +51,7 @@ function releaseMusic(map){
  g.cancelScheduledValues(t);g.setTargetAtTime(1,t,.06);duckOwner=null
 }
 function cue(map,key,level,pan=0,{to=pan,travel=1,delay=0,rate=.966+Math.random()*.068,offset=0,dip=0}={}){
- if(!GS||AC.state!=='running'||paused||muted||document.hidden||energyV.away!==null||musWant()!==map)return;
+ if(soundDirty||!GS||AC.state!=='running'||paused||muted||document.hidden||energyV.away!==null||musWant()!==map)return;
  const buf=SBUF['amb_'+key]?.[0];if(!buf)return;
  const voices=map==='kul'?ashVoices:map==='buz'?iceVoices:map==='kanyon'?groveVoices:boltVoices;
  if(voices.size>=10)return;
@@ -65,7 +65,7 @@ function cue(map,key,level,pan=0,{to=pan,travel=1,delay=0,rate=.966+Math.random(
  }else g.connect(GS);
  voices.add(n);
  n.onended=()=>{voices.delete(n);n.disconnect();g.disconnect();p?.disconnect()};
- n.start(t,offset);
+ startVoice('amb_'+key,n,t,offset);
  if(dip&&VOL.s>0){
   duckOwner=map;
   const gain=sceneDuck.gain;

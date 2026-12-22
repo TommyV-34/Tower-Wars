@@ -2,12 +2,12 @@ let trialV=null,eruptionV=null,surgeV=null,riftEvent=null,ashHeat=0;
 const iceHit=2.10,frostV={storm:0,awake:0,age:-10,drift:0,last:0};
 const groveV={storm:0,awake:0,age:-10,damage:0,level:0,last:0,warning:0,wind:0,nextBird:1.1,pebble:0,clock:0};
 function rush(at,hz,gain,seconds){
- if(!AC||!GS||muted)return;
+ if(soundDirty||!AC||!GS||muted)return;
  const src=AC.createBufferSource(),filter=AC.createBiquadFilter(),g=AC.createGain();
  src.buffer=noiseBed();src.loop=true;
  filter.type='bandpass';filter.frequency.setValueAtTime(hz,at);filter.frequency.exponentialRampToValueAtTime(hz*.29,at+seconds);
  filter.Q.value=.63;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(gain,at+.035);g.gain.exponentialRampToValueAtTime(.0001,at+seconds);
- src.connect(filter);filter.connect(g);g.connect(GS);src.start(at);src.stop(at+seconds+.03)
+ src.connect(filter);filter.connect(g);g.connect(GS);startVoice('rush',src,at);src.stop(at+seconds+.03)
 }
 window.valleyState=()=>({lab:!!D()?.range,lv:QUAL.lv,calm:gentle,aim:!!(aimSet||drag),scale:DPR*K,phone:phoneV,long:energyV.spent>=90,action:intenseV(),gy,thunder:ridgeAudio.strike,rainSound:ridgeAudio.rainSound,crackX:quakePos(),heat:ashHeat,winter:frostV,grove:groveV});
 function loadOre(A,pulse=true){

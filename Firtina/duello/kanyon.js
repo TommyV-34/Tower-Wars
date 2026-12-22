@@ -102,12 +102,12 @@ function stopGrove(){
  groveVoices.clear();releaseMusic('kanyon')
 }
 function groveEnabled(){
- return AC&&GS&&AC.state==='running'&&!muted&&!paused&&!document.hidden&&energyV.away===null&&musWant()==='kanyon'
+ return !soundDirty&&AC&&GS&&AC.state==='running'&&!muted&&!paused&&!document.hidden&&energyV.away===null&&musWant()==='kanyon'
 }
 function groveSound(key,rate,level){
  if(!groveEnabled()||!SBUF[key]?.[0])return;
  const n=AC.createBufferSource();n.buffer=SBUF[key][0];n.playbackRate.value=rate;
- groveNode(n).value=level*.563;n.start()
+ groveNode(n).value=level*.563;startVoice(key,n)
 }
 // Source coordinates are those of the 1672x941 plate. Each slab is a solid
 // with a textured front and hewn side facets. Its exposed depth changes as

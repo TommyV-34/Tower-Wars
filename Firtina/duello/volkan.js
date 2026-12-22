@@ -76,7 +76,7 @@ function tickVolcano(d,dt){
 let rumbleV=null,rumbleBuffer=null;
 const ashVoices=new Set();
 function calderaSound(key,rate,gain,index=0,loop=false){
- if(!AC||!GS||muted||paused||document.hidden||AC.state!=='running'||musWant()!=='kul')return;
+ if(soundDirty||!AC||!GS||muted||paused||document.hidden||AC.state!=='running'||musWant()!=='kul')return;
  const buf=SBUF[key]?.[index]||SBUF[key]?.[0];if(!buf)return;
  const n=AC.createBufferSource(),g=AC.createGain();
  if(loop&&!rumbleBuffer)rumbleBuffer=ridgeLoop(buf,.62);
@@ -84,7 +84,7 @@ function calderaSound(key,rate,gain,index=0,loop=false){
  g.gain.value=gain*.505;n.connect(g);g.connect(GS);
  ashVoices.add(n);
  n.onended=()=>{ashVoices.delete(n);n.disconnect();g.disconnect()};
- n.start();return {n,g}
+ startVoice(key,n);return {n,g}
 }
 function stopCalderaAudio(){
  for(const n of ashVoices){n.disconnect();n.stop()}

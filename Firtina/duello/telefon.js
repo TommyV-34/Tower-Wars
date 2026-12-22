@@ -12,17 +12,18 @@ function queueV(){
 function hideV(){
  if(energyV.away!==null)return;
  energyV.away=performance.now();
+ if(iosSound){invalidateSound();cancelGesture()}
  cancelAnimationFrame(energyV.raf);energyV.raf=0;
  if(S?.phase==='play'&&!$('#bm.on'))bmOpen('hidden');
  document.documentElement.classList.add('offstage');
  iosTrack?.pause();
- if(AC){
+ if(AC&&!iosSound){
   stopPull();flightSound(null);updateSky('menu');AC.suspend().catch(()=>{})
  }
 }
 // Reassert playback after Safari hands the audio device back to this page.
 function recoverV(){
- if(!AC||document.hidden||energyV.away!==null)return;
+ if(soundDirty||!AC||document.hidden||energyV.away!==null)return;
  sessionHeld=false;
  audio()
 }
