@@ -524,7 +524,7 @@ async function setup(){
 function resize(w){
  w=Math.round(w/16)*16;
  if(w===canvas.width)return;
- 
+
  canvas.width=w;canvas.height=w*9/16;
  groundFx.width=16*Math.round(w*.8/16);groundFx.height=groundFx.width*9/16;
  gl.viewport(0,0,w,w*9/16);gl.uniform2f(locs.size,w,w*9/16)

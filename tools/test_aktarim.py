@@ -49,6 +49,18 @@ DISASTERS = """kill=>{
  const oldQueue=queueV;queueV=()=>{};
  const check=(ok,msg)=>{if(!ok)throw Error(S.map+' '+S.turnNo+' '+msg)};
  const hp=d=>d.P.map(p=>p.castle),log=[];
+ const play=cue,bolt=ridgeAudio.thunderclap;
+ let sounds=[];
+ // Observe the same calls that schedule the recorded impacts. The second
+ // shore uses Web Audio's exact 77 ms delay, independent of display rate.
+ cue=(map,key,...args)=>{
+  if(disaster&&/^(block|surf)/.test(key))sounds.push([disaster.contacts.slice(),args[2]?.delay||0]);
+  return play(map,key,...args)
+ };
+ ridgeAudio.thunderclap=(hit,...args)=>{
+  if(disaster&&hit)sounds.push([disaster.contacts.slice(),0]);
+  return bolt(hit,...args)
+ };
  const step=()=>{if(FM.cur)fmClose();frame(T0+50)};
  if(kill){S.turnNo=14;S.P[0].castle=2}
  for(let n=kill?14:1;n<=(kill?14:20);n++){
@@ -64,7 +76,7 @@ DISASTERS = """kill=>{
   if(!expected){check(!S.liveHit,'unexpected damage');continue}
   const e=disaster,after=hp(S),timer=clockStart;
   check(e.view.phase==='play'&&e.post.liveHit.n===n+1,'snapshot');
-  const stamps=[null,null];
+  const stamps=[null,null];sounds=[];
   limit=320;
   while(disaster&&limit-->0){
    check(!triumph&&!$('#ov.on')&&busy()&&!$('#fire.on'),'early overlay or input');
@@ -85,10 +97,15 @@ DISASTERS = """kill=>{
   }
   check(limit>0&&stamps.every(x=>x!==null)&&!busy(),'event end');
   check(hp(D()).join()===after.join(),'final hp');
+  const stagger=S.map==='kul'||S.map==='buz';
+  check(sounds.length===(stagger?2:1)&&sounds[0][0][0],'audio '+JSON.stringify(sounds));
+  if(S.map==='kul')check(!sounds[0][0][1]&&sounds[1][0][1],'second rock');
+  else if(S.map==='buz')check(sounds[1][1]===.077,'second shore');
+  else check(sounds[0][0][1],'simultaneous impact');
   log.push({n,before,after,stamps})
  }
  if(kill)check(S.phase==='shop'&&S.P[0].castle===0&&overDelay>performance.now(),'collapse');
- queueV=oldQueue;queueV();return log
+ cue=play;ridgeAudio.thunderclap=bolt;queueV=oldQueue;queueV();return log
 }"""
 # Full series use calculated shot events, as sent by the shooting client.
 # Accelerate only the wait between shots. A separate test covers every flight frame.

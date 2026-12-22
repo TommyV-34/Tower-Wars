@@ -94,4 +94,3 @@ body:has(#valleyGate):not(.valleyOpen) #cv,body:has(#valleyGate):not(.valleyOpen
 #stage #hud .plateV .lineV span{max-width:35%;overflow:hidden}
 #stage #hud .plateV .lineV em{margin-left:auto}
 #stage #hud .plateV.rightV .lineV em{margin:0 auto 0 0}
-

@@ -42,8 +42,7 @@ function tickDisaster(dt){
     case 'kanyon': openRift(false);break;
    }
   }else{
-   e.simple=true;liveFx(e.view.map,e.post.liveHit.d);
-
+   e.simple=true;liveFx(e.view.map,e.post.liveHit.d)
   }
  }
  if(e.simple)e.elapsed+=dt
