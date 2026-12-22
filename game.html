@@ -2142,7 +2142,7 @@ function explode(sim,pr,add){pr.live=false;
  if(pr.split==='impact'){for(const dv of[-260,-130,0,130,260])add.push({w:'chunk',tgt:pr.tgt,domed:pr.domed,ghost:pr.ghost,x:pr.x-Math.sign(pr.vx)*8,y:pr.y-14,vx:dv*.9-pr.vx*.1,vy:-330-Math.abs(dv)*.3,hr:CFG.hit.vis.chunk*CFG.hit.visMul,dmg:CFG.wp.lava.chunk,r:6,live:true,grav:true,wind:true,age:0})}}
 
 // ================= NETWORK / STATE =================
-let disaster=null,sceneLoading=false;
+let disaster=null,sceneLoading=false,sceneFailed=false,fileNotice=false;
 let S=null;            // true state
 const NET={mode:'local',role:0,log:[],room:null,nr:null,code:'',rids:new Set(),anim:new Set(),pend:new Map(),buf:{},peer:null,lastResend:0,me:''};
 let animQ=[];          // queued replays {pre,post,sim}
@@ -2150,7 +2150,7 @@ let flying=null;       // local live shot
 let shown=null;        // last displayed state (for diff numbers)
 let feedShown=0;
 const canAct=p=>NET.verBad?false:NET.mode==='local'?(NET.bot?p===0:true):p===NET.role;
-const busy=()=>!!(sceneLoading||disaster||trialV||eruptionV||surgeV||riftEvent||flying||animQ.length||(NET.mode==='online'&&NET.pend.size>0));
+const busy=()=>!!(sceneFailed||sceneLoading||disaster||trialV||eruptionV||surgeV||riftEvent||flying||animQ.length||(NET.mode==='online'&&NET.pend.size>0));
 // Serideki en büyük kale hasarını bellekte tut. Tekrarın oyuncu durumu ve saati bağımsızdır.
 let highlight=null,pivot=null,film=null;
 function rememberShot(pre,a){
@@ -2401,7 +2401,7 @@ function mediaSessionForGame(){
  if(iosTrack.paused)iosTrack.play()?.catch(()=>{})
 }
 function audio(){
- if(document.hidden||energyV.away!==null)return;
+ if(fileNotice||document.hidden||energyV.away!==null)return;
  mediaSessionForGame();
  if(!window.AudioContext&&!window.webkitAudioContext)return;
  if(!AC){try{
@@ -3865,7 +3865,7 @@ let sel={w:'boulder'},aim=null,popOpen=false;
 const TUT={on:false,quick:false,stage:null,step:0,shots:0,fused:false,powered:false,c:{}};
 function plays(){try{return +localStorage.getItem('kd-plays')||0}catch(e){return 9}}
 function addPlay(){try{localStorage.setItem('kd-plays',plays()+1)}catch(e){}}
-function frame(now){if(!paused&&S?.phase==='play')energyV.spent+=Math.min(.05,Math.max(0,now-T0)/1000);
+function frame(now){if(sceneFailed){T0=now;queueV();return}if(!paused&&S?.phase==='play')energyV.spent+=Math.min(.05,Math.max(0,now-T0)/1000);
  const rdt0=(now-T0)/1000,rdt=Math.min(.05,rdt0);T0=now;const t=now/1000;if(!document.hidden&&rdt0<.5)qualTick(rdt0);
  let dt=paused?0:rdt;if(freeze>0){freeze-=rdt;dt=0}else if(slow>0){slow-=rdt;dt=rdt*(FM.slowing?CFG.fm.slowK:.3)}
  FM.z+=((FM.zoomOn?1:0)-FM.z)*Math.min(1,rdt*5);
@@ -4791,7 +4791,7 @@ function confirmMode(){const d=S,p=d.turn,m=pmode;
  else if(m.id==='devour'||m.id==='seal'){if(!m.cid)return toast('Bir kristale dokun');send({t:'power',p,id:m.id,cid:m.cid})}
  else if(m.id==='current'){if(!m.cid)return toast('Önce taşıyacağın kristale dokun');if(m.x==null)return toast('Şimdi yeni yerine dokun');send({t:'power',p,id:'current',cid:m.cid,x:m.x,y:m.y})}
  pmode=null;bar()}
-function fire(A){if(disaster||sceneLoading)return;const d=S,p=d.turn;lastShot[d.round+'|'+p]={ang:A.ang,pow:A.pow};let w=sel.w;if(w!=='boulder'&&!(d.P[p].ammo[w]>0))w='boulder';
+function fire(A){if(disaster||sceneLoading||sceneFailed||fileNotice)return;const d=S,p=d.turn;lastShot[d.round+'|'+p]={ang:A.ang,pow:A.pow};let w=sel.w;if(w!=='boulder'&&!(d.P[p].ammo[w]>0))w='boulder';
  flying={p,w,ang:A.ang,pow:A.pow,pre:d,view:d,nEv:0,sim:makeSim(d,p,w,A.ang,A.pow,null)};sfx('launch',false,launchPt(p).x);addPlay();ui();
  if(w!=='boulder'&&d.P[p].ammo[w]<=1)sel.w='boulder'}
 document.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'&&e.target.type!=='range')return;
@@ -4944,7 +4944,7 @@ const standalone0=!!(navigator.standalone||(window.matchMedia&&matchMedia('(disp
 // ana ekrandan açılan uygulama eski bir davet koduna takılmasın: menüye düşer
 if(standalone0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 let INV=standalone0?null:parseInvite(location.hash),OLDINV=!standalone0&&!INV&&oldInvite(location.hash);let menuView=INV?'invite':OLDINV?'oldinv':'main',lastOvKey='';
-addEventListener('hashchange',()=>{const c=parseInvite(location.hash);if(c&&!S&&NET.mode!=='online'){$('#gateIntro')?.remove();$('#skipWelcome')?.remove();$('#skipPortrait')?.remove();INV=c;if(welcome){welcome='profile';pref('kd-welcome',welcome)}menuView=welcome?'profile':'invite';lastOvKey='';screens()}});
+addEventListener('hashchange',()=>{if(fileNotice||sceneFailed)return;const c=parseInvite(location.hash);if(c&&!S&&NET.mode!=='online'){$('#gateIntro')?.remove();$('#skipWelcome')?.remove();$('#skipPortrait')?.remove();INV=c;if(welcome){welcome='profile';pref('kd-welcome',welcome)}menuView=welcome?'profile':'invite';lastOvKey='';screens()}});
 const reactLine=(el,mk)=>{const R=REACT[reactKey(el,MAPS[mk].el)];return`<span style="color:${R.c};font-weight:800">${ico(R.i)} ${esc(R.n)}</span> <span style="opacity:.75">· ${esc(R.d)}</span>`};
 function mapCard(mk,extra=''){const M=MAPS[mk],E=EL[M.el];return`<div class="mapc" style="--s1:${M.s1};--s2:${M.s2};--img:url(img/sahne/${mk}_ufuk.webp)" ${extra}><h3 style="color:${M.rim}">${M.n}</h3><div class="mel" style="color:${E.c}">${ico('el_'+M.el)} ${E.n} kristalleri</div><p>${esc(M.sp)}</p><div class="rxs">${ELS.map(e=>{const R=REACT[reactKey(e,M.el)];return`<span class="rx" style="--rc:${R.c}" data-n="${esc(R.n.startsWith('Aşırı')?R.n:EL[e].n+': '+R.n)}" data-d="${esc(R.d)}">${ico('el_'+e)}<span>${esc(R.n.split(':')[0])}</span></span>`}).join('')}</div></div>`}
 function goMenu(force){closeTriumph(false);stopHighlight();if(NET.mode==='online'){if(!force&&!confirm('Odadan çıkılsın mı? Maç sona erer.'))return;roomClear();location.href=location.href.split('#')[0];return}
@@ -5293,7 +5293,7 @@ function intro(d){const el=$('#intro');if(!d||d.phase!=='play'||!d.el[0]){introK
  const M=MAPS[d.map],me=meSide(),hot=NET.mode==='local'&&!NET.bot,col=s=>{const E=EL[d.el[s]],rk=reactKey(d.el[s],M.el),R=REACT[rk];return`<div class="mcol" style="--c:${E.c}"><i class="crest crest-${d.el[s]}"></i><div class="who">${hot?esc(d.names[s]):s===me?'SEN':'RAKİP'}</div><h4 style="color:${E.c}">${ico('el_'+d.el[s])} ${hot?'':esc(d.names[s])+' · '}${E.n}</h4><div class="rani r-${rk}" style="--rc:${R.c}"><svg viewBox="0 0 120 50"><path class="arc" d="M8 44 Q50 -6 98 30"/></svg><span class="cs" style="width:32px;height:39px;background:url(img/sahne/${d.map}_sur.webp) ${houses.indexOf(d.el[1-s])*100/3}% 0 / 400% 400%"></span><span class="fx">${ico(R.i)}</span></div><div class="mrow" style="color:${R.c}">${ico(R.i)} <span>${esc(R.n)}</span></div><div style="font-size:13.5px;color:#d6d0c6">${esc(R.d)}</div></div>`};
  el.innerHTML=`<div class="card" style="max-width:720px;--vista:url(img/sahne/${d.map}_ufuk.webp)"><h2 style="color:${M.rim}">Raunt ${d.round} · ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} <b style="color:${EL[M.el].c}">${EL[M.el].n} kristalinden</b> geçen mermi tepkime başlatır.</p><div class="ic2">${col(me)}${col(1-me)}</div>${d.fs!=null?`<p class="sub" style="margin:6px 0 0">${ico('fire')} <b>${esc(d.names[d.fs])}</b> ilk atar · <b>${esc(d.names[1-d.fs])}</b> ikinci atar, kalesi <b style="color:#8dffa9">+${CFG.second.hp} can</b> ile başlar.${d.cb!=null?` <b>${esc(d.names[d.cb])}</b> seride geride: kalesi <b style="color:#8dffa9">+${CFG.comeback.hp} can</b> daha.`:''}</p>`:''}<div class="btns"><button class="btn pri" id="ingo">Başla</button></div></div>`;
  el.classList.add('on');discover(d);const close=()=>{$('#skipVista')?.remove();travel.start=0;stage.classList.remove('discover');el.classList.remove('on')};$('#ingo').onclick=close;clearTimeout(intro.t);intro.t=setTimeout(close,12000)}
-function ui(){if(film&&S?.phase!=='over')stopHighlight();const d=D();musicTick();if(d?.phase==='play')loadVista(d.map);else if(!d)leaveScene();
+function ui(){if(fileNotice||sceneFailed)return;if(film&&S?.phase!=='over')stopHighlight();const d=D();musicTick();if(d?.phase==='play')loadVista(d.map);else if(!d)leaveScene();
  document.body.dataset.vista=d?.phase==='play'?d.map:'menu';
  if(inBattle()!==lastBattle){lastBattle=inBattle();resize()}
  hud(d);
@@ -5813,7 +5813,10 @@ function loadSource(i,retry=0){
  script.src=sources[i]+(retry?'?retry='+retry:'');
  document.head.append(script)
 }
-preloadSource(1);loadSource(0);
+if(location.protocol==='file:'){
+ fileNotice=true;
+ ov('<div class="card" role="alert" style="max-width:460px;text-align:center">Oyunu, klasördeki Oyunu Ac dosyasıyla aç.</div>')
+}else{preloadSource(1);loadSource(0)}
 </script>
 </body>
 </html>

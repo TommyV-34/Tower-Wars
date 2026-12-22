@@ -5,7 +5,7 @@ sceneCover.setAttribute('role','status');
 stage.append(sceneCover);
 let sceneKey='',sceneEpoch=0,sceneFallback=false,trimReady=false;
 
-const sceneReady=()=>!!sceneKey&&!sceneLoading&&!sceneFallback&&!tempest.fallback;
+const sceneReady=()=>!!sceneKey&&!sceneFailed&&!sceneLoading&&!sceneFallback&&!tempest.fallback;
 const mapCode={firtina:'felaket',kul:'volkan',buz:'gecit',kanyon:'kanyon'},scripts=new Map();
 function loadSceneScript(k){
  if(!scripts.has(k))scripts.set(k,new Promise((resolve,reject)=>{
@@ -29,7 +29,7 @@ function resetWeather(){
 function releaseScene(){
  if(!sceneKey)return;
  const old=sceneKey;
- tempest.setScene(null);
+ try{tempest.setScene(null)}catch(err){console.warn('Sahne kapatılamadı',err)}
  for(const key of [...mapSamples[old],'sky_'+old,'live_'+old])delete SBUF[key];
  readyMaps.delete(old);
  if(old==='firtina')ridgeAudio.sync.clear();
@@ -44,7 +44,7 @@ function releaseScene(){
  sceneKey=''
 }
 function leaveScene(){
- disaster=null;sceneEpoch++;sceneLoading=false;sceneCover.hidden=true;
+ sceneFailed=false;disaster=null;sceneEpoch++;sceneLoading=false;sceneCover.hidden=true;
  if(sceneKey){releaseScene();resetWeather()}
  $('#world').hidden=true
 }
@@ -61,36 +61,69 @@ async function useFallback(k){
  sceneFallback=true;$('#world').hidden=true;
  tempest.padMissingArt();
  loadFallback(k);loadEffect('live_'+k);
- await Promise.allSettled([MIMG[k],...Object.values(depths.get(k))].map(im=>im.decode()))
+ await Promise.all([MIMG[k],...Object.values(depths.get(k))].map(im=>im.decode()))
 }
-$('#world').addEventListener('webglcontextlost',()=>{
- if(!sceneKey||sceneLoading||sceneFallback)return;
- useFallback(sceneKey)
-});
-async function prepareBattle(k,id){
+function boundedLoad(task){
  let timer;
- try{
-  tempest.setScene(k);
-  const ready=Promise.allSettled([loadSceneScript(k),tempest.active?tempest.warmScene():tempest.init()]).then(results=>{
-   for(const r of results)if(r.status==='rejected')throw r.reason
-  });
-  await Promise.race([ready,new Promise((_,fail)=>timer=setTimeout(()=>fail(Error('Sahne zaman aşımı')),12000))]);
-  if(id!==sceneEpoch)return;
-  if(!trimReady){metalTrim();trimReady=true}
-  if(tempest.fallback)throw Error('WebGL 2');
-  if(k==='kul'){preparePlumes();kingLayers()}
-  if(k==='buz')prepareFjord();
-  if(k==='kanyon')prepareGrove();
-  await Promise.allSettled(battleArt.map(load=>load()));
-  if(id!==sceneEpoch)return;
- }catch(err){
-  if(id!==sceneEpoch)return;
-  console.warn('Yedek sahne',k,err);
-  await useFallback(k)
- }finally{clearTimeout(timer)}
- if(id!==sceneEpoch)return;
+ const timeout=new Promise((_,reject)=>{
+  timer=setTimeout(()=>reject(Error('Sahne zaman aşımı')),12000)
+ });
+ return Promise.race([task,timeout]).finally(()=>clearTimeout(timer))
+}
+function showSceneError(k,err){
+ console.warn('Sahne açılamadı',k,err);
+ sceneFailed=true;
+ $('#world').hidden=true;
+ intro(null);
+ ov('<div class="card" role="alert" style="max-width:460px;text-align:center"><h2>Sahne yüklenemedi</h2><div class="btns" style="justify-content:center"><button class="btn pri" id="retryScene">Yeniden dene</button><button class="btn" id="exitScene">Menüye dön</button></div></div>');
+ $('#retryScene').onclick=()=>{
+  sceneFailed=false;ov(null);releaseScene();loadVista(k)
+ };
+ $('#exitScene').onclick=()=>{
+  sceneFailed=false;
+  if(TUT.on)tutEnd('main');else goMenu(true)
+ }
+}
+function showBattle(){
  sceneLoading=false;QUAL.acc=QUAL.n=QUAL.low=0;T0=clockStart=performance.now();
  const d=D();clockKey=d?d.round+'.'+d.turnNo+'.'+d.shotsLeft:'';
- resize();ui();render(film?.view||D(),T0/1000,0,0);sceneCover.hidden=true
+ resize();ui();render(film?.view||d,T0/1000,0,0)
+}
+$('#world').addEventListener('webglcontextlost',()=>{
+ if(!sceneKey||sceneLoading||sceneFailed||sceneFallback)return;
+ prepareBattle(sceneKey,++sceneEpoch,true)
+});
+async function prepareBattle(k,id,fallbackOnly=false){
+ sceneLoading=true;
+ try{
+  if(!fallbackOnly){
+   try{
+    tempest.setScene(k);
+    const ready=await boundedLoad(Promise.allSettled([
+     loadSceneScript(k),tempest.active?tempest.warmScene():tempest.init()
+    ]));
+    if(id!==sceneEpoch)return;
+    for(const r of ready)if(r.status==='rejected')throw r.reason;
+    if(!trimReady){metalTrim();trimReady=true}
+    if(tempest.fallback)throw Error('WebGL 2');
+    if(k==='kul'){preparePlumes();kingLayers()}
+    if(k==='buz')prepareFjord();
+    if(k==='kanyon')prepareGrove();
+    await boundedLoad(Promise.allSettled(battleArt.map(load=>load())));
+    if(id===sceneEpoch)showBattle();
+    return
+   }catch(err){
+    if(id!==sceneEpoch)return;
+    sceneLoading=true;
+    console.warn('Yedek sahne',k,err)
+   }
+  }
+  await boundedLoad(useFallback(k));
+  if(id===sceneEpoch)showBattle()
+ }catch(err){
+  if(id===sceneEpoch)showSceneError(k,err)
+ }finally{
+  if(id===sceneEpoch){sceneLoading=false;sceneCover.hidden=true}
+ }
 }
 Object.assign(__kd,{sceneStatus:()=>({map:sceneKey,loading:sceneLoading,fallback:!sceneReady(),fps:energyV.fps}),getDisplay:D,busy});
