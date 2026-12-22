@@ -32,11 +32,22 @@ async def main():
             return await pg.evaluate("__kd.S&&({ph:__kd.S.phase,turn:__kd.S.turn,picker:__kd.S.picker,loser:__kd.S.loser,el:__kd.S.el,hp:__kd.S.P&&__kd.S.P.map(x=>x.castle),round:__kd.S.round,played:__kd.S.playedMaps,wins:__kd.S.wins,seq:__kd.NET.log.length,ready:__kd.S.ready})")
         print("A", await st(A)); print("B", await st(B))
         await B.screenshot(path="r1_draft_B.png")
+        async def card_ready(page, selector):
+            # A phase can be in the log while the last projectile, disaster
+            # or card entrance is still playing on the other device.
+            await page.wait_for_function(
+                """sel => !__kd.busy() && document.querySelector(sel) &&
+                   !document.querySelector('#ov > .card')?.getAnimations().some(
+                      a=>a.playState==='running' && a.animationName==='entry')""",
+                arg=selector, timeout=3000)
         turns = 0
         for step in range(3000):
             s = await st(A)
             if not s: await A.wait_for_timeout(300); continue
             ph = s["ph"]
+            if ph != "play" and (await A.evaluate("__kd.busy()") or await B.evaluate("__kd.busy()")):
+                await A.wait_for_timeout(250)
+                continue
             if ph == "over": print("GAME OVER", s); break
             if ph == "draft":
                 pg = pages[s["picker"]]
@@ -55,6 +66,7 @@ async def main():
                 await cards.first.wait_for(timeout=5000)
                 maps = await cards.evaluate_all('els=>els.map(e=>e.dataset.m)')
                 assert len(maps) == 5-s['round'] and not set(maps).intersection(s['played']), maps
+                await card_ready(pg, "[data-m]")
                 await cards.first.click(timeout=3000)
                 await pg.wait_for_timeout(700); continue
             if ph == "shop":
@@ -62,8 +74,10 @@ async def main():
                 for i, pg in pages.items():
                     if not s["ready"][i]:
                         try:
+                            await card_ready(pg, f'[data-r="{i}"]')
                             ups = await pg.query_selector_all("[data-u]:not([disabled])")
                             if ups: await ups[0].click(); await pg.wait_for_timeout(500)
+                            await card_ready(pg, f'[data-r="{i}"]')
                             await pg.click(f'[data-r="{i}"]', timeout=3000)
                         except Exception as e: print("shop fail", i, e)
                         await pg.wait_for_timeout(800)

@@ -8,6 +8,9 @@ Kullanım (repo kökünde):  python tools/tum_testler.py [--hizli]
 Çıkış kodu: hepsi geçerse 0.
 """
 import json, os, subprocess, sys, time, re
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QA = os.path.join(ROOT, '.qa'); OUT = os.path.join(QA, 'testler')
@@ -16,9 +19,12 @@ PY = sys.executable
 
 def run(cmd, cwd=OUT, timeout=1500):
     t = time.time()
+    print('Başladı', os.path.basename(cmd[1]), flush=True)
     try:
         env = dict(os.environ, PYTHONIOENCODING='utf-8')
         r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, env=env)
+        if r.returncode:
+            print((r.stdout + r.stderr)[-1000:], flush=True)
         return r.returncode, r.stdout + r.stderr, round(time.time() - t)
     except subprocess.TimeoutExpired as e:
         return -1, 'ZAMAN AŞIMI ' + str(e), round(time.time() - t)
@@ -29,7 +35,19 @@ def main():
     except Exception: pass
     hizli = '--hizli' in sys.argv
     os.makedirs(OUT, exist_ok=True)
-    procs = [subprocess.Popen([PY, '-m', 'http.server', '8765', '--bind', '127.0.0.1'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)]
+    # Two cold browsers can request dozens of textures and sounds together.
+    class LocalServer(ThreadingHTTPServer):
+        request_queue_size = 128
+
+    class StaticFiles(SimpleHTTPRequestHandler):
+        protocol_version = 'HTTP/1.1'
+
+        def log_message(self, fmt, *args):
+            pass
+
+    httpd = LocalServer(('127.0.0.1', 8765), partial(StaticFiles, directory=ROOT))
+    Thread(target=httpd.serve_forever, daemon=True).start()
+    procs = []
     bdir = os.path.join(ROOT, 'tools', 'broker')
     for port in ('8883', '8884'):
         procs.append(subprocess.Popen(['node', 'broker.js', port], cwd=bdir, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
@@ -75,6 +93,8 @@ def main():
             ok = code == 0 and 'Element' in out
             res.append(('oyun-incelemesi (duman)', ok, sec, out))
     finally:
+        httpd.shutdown()
+        httpd.server_close()
         for p in procs: p.terminate()
     allok = True
     for name, ok, sec, out in res:

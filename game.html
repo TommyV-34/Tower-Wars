@@ -2315,7 +2315,8 @@ function makeMqttTransport(){
   setTimeout(()=>{if(!resolved){resolved=true;links.forEach(l=>l.close());reject(new Error('net'))}},15000);
   setInterval(()=>{sendP(false);if(them&&Date.now()-lastSeen>10000){them=null;fire()}},2000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){links.forEach(l=>l.kick());setTimeout(()=>sendP(true),400)}});
-  addEventListener('pagehide',()=>{try{send({t:'bye'})}catch(e){}});
+  // Publish before the scene's pagehide handler suspends audio and rendering.
+  addEventListener('pagehide',()=>{try{send({t:'bye'})}catch(e){}},{capture:true});
   const api={emit:async(t,d)=>{(subs[t]||[]).forEach(f=>f({topic:t,data:d,peer:me,isMe:true,sameTab:true,kind:'viewer'}));send({t:'ev',topic:t,data:d})},
    on:(t,f)=>{(subs[t]=subs[t]||[]).push(f);return()=>{}},
    presence:async p=>{Object.assign(myPres,p);for(const k in p)if(p[k]===null)delete myPres[k];sendP(false);fire()},

@@ -54,6 +54,10 @@ async def main():
             if await q.locator("#esec").count(): await q.click("#esec")
             else: await q.click(f'[data-e="{e}"]')
             await q.wait_for_timeout(1200)
+        # The departure clock starts in a running match, after both loads.
+        for q in (A, B):
+            await q.wait_for_function("__kd.S?.phase==='play' && !__kd.busy()")
+        assert await A.evaluate(ST) == await B.evaluate(ST)
         print("başladı A", await A.evaluate(ST), "B", await B.evaluate(ST))
         # misafir gider
         await B.close(); await A.evaluate("__kd.NETCFG.wait=6"); await A.wait_for_timeout(14000)

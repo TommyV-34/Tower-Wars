@@ -163,12 +163,17 @@ async def run_device(pw, key, dev, url, out, chrome, report):
                 st = await pg.evaluate("""() => { const S = window.__kd && __kd.S; if (!S) return {};
                     return {ph: S.phase, picker: S.picker, turn: S.turn,
                             intro: !!document.querySelector('#intro.on'),
-                            busy: !!(__kd.flying || (__kd.animQ && __kd.animQ.length))}; }""")
+                            loading: __kd.sceneStatus().loading, busy: __kd.busy()}; }""")
+                if st.get("loading"):
+                    await pg.wait_for_timeout(200)
+                    continue
                 if st.get("ph") == "draft" and st.get("picker") == 0:
                     if not drafted:
                         await snap("3_element_secimi"); drafted = True
                     await pg.locator("[data-e]:not([disabled])").first.click(timeout=3000)
                 elif st.get("intro"):
+                    # Tanıtım geçişinde Başla görünmez. Kartı açıldıktan sonra ölç.
+                    await pg.wait_for_selector("#ingo", state="visible", timeout=3000)
                     await snap("4_raund_tanitim")
                     await pg.locator("#ingo").click(timeout=3000)
                 elif st.get("ph") == "play" and st.get("turn") == 0 and not st.get("busy"):
