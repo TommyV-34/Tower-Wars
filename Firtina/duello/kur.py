@@ -384,8 +384,6 @@ s=s.replace('src="img/ic/\'+id+\'.webp"','src="\'+mediaV[\'img/ic/\'+id+\'.webp\
 s=s.replace('src="img/${icon}.webp"','src="${mediaV[\'img/\'+icon+\'.webp\']}"')
 sub("catch{return bloomTiles[id]=tile}","catch{return null}")
 sub("floats.push({x:XS(s,296),y:zy-51,t:0,txt:'−'+m,c:m>=CFG.feel.big?'#ffcf4d':'#ff5d5d',big:m>=CFG.feel.big,dmg:1});","damageCall(s,m,zy);")
-# Preserve the range's original Gelgit damage, independent of the main game.
-sub('tidal:{dmg:52}', 'tidal:{dmg:58}')
 # One passive target, no opponent queue, clock, inventory cost or victory screen.
 sub("const mapEl=S=>MAPS[S.map].el;", "const mapEl=S=>S.range?S.coreEl:MAPS[S.map].el;")
 sub("function spawnPups(S,n){if(S.train", "function spawnPups(S,n){if(S.range||S.train")

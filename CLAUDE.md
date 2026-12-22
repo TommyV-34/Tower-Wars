@@ -69,7 +69,7 @@ Kül Vadisi (ateş, geniş sıçrama, rüzgâr 0.8) · Donmuş Geçit (su, bir k
 
 ### Mermiler (sınırsız Kaya 22 herkeste)
 - **Ateş:** Lav Topu 14 ×4 (5 parça) · Güneş Patlaması 30 ×4 (kaleye +16 alev) · Magma Bombası 46 ×2 (3 tur yanık). Buz kubbesini 1,5 kat eritir.
-- **Su:** Güç Küresi 28 ×6 (power-up etkisi 2 kat) · Buz Dikenleri 18 ×4 (3 diken) · Gelgit Topu 52 ×2.
+- **Su:** Güç Küresi 28 ×6 (power-up etkisi 2 kat) · Buz Dikenleri 18 ×4 (3 diken) · Gelgit Topu 58 ×2.
 - **Toprak:** Kıvılcım Kaya 15 ×5 (tepede 3'e bölünür) · Taş Mızrak 38 ×3 (siperi deler) · Toprak Yumruğu 44 ×2 (engel parçalar, rüzgâr duvarından geçer).
 - **Hava:** Rüzgâr Bıçağı 22 ×7 (dümdüz, siperi keser) · Hortum Topu 36 ×4 (savunmaları söker) · Yıldırım 48 ×3 (dokununca kırılır).
 
