@@ -3951,7 +3951,7 @@ function diffShow(d){if(!d.P){shown=d;return}
   if(shown.phase==='play'&&d.phase!=='play'&&d.wins&&shown.wins){const w=d.wins[0]>shown.wins[0]?0:d.wins[1]>shown.wins[1]?1:-1;if(w>=0&&(d.phase!=='over'||d.tut)){const mine=NET.mode==='local'&&!NET.bot?true:w===meSide();setTimeout(()=>sfx(d.phase==='over'&&mine?'series':mine?'win':'lose'),900)}}
   if(d.phase==='play'&&(d.turn!==shown.turn||d.turnNo!==shown.turnNo)&&NET.mode==='online'&&canAct(d.turn))toast('Senin sıran!');
   if(d.phase==='play'&&liveNext(d)&&(shown.turnNo!==d.turnNo||shown.shotsLeft!==d.shotsLeft))liveWarnFx(d.map);
-  
+
   if(d.phase==='play'&&(d.turn!==shown.turn||d.turnNo!==shown.turnNo))fmTurn(d);fmGold(shown,d)}
  else if(d.phase==='play'&&(!shown||!shown.P)){fmTurn(d);fmGold(null,d)}
  shown=d}
@@ -4572,7 +4572,7 @@ function render(d,t,dt,realDt){if(document.hidden||energyV.away!==null)return;
 
    if(Ps.heals.length)northRain(c,s,t);
    if(Ps.windWall)northWall(c,s,t);
-   
+
    const st=statuses(Ps);if(st.length){const n=st.length,x0=XS(s,CX(137))-(n-1)*16;st.forEach((q,i)=>{const x=x0+i*32,y=CY(398)+Math.sin(t*2+i)*2;c.save();c.fillStyle='rgba(6,6,10,.75)';c.beginPath();c.arc(x,y,14,0,7);c.fill();c.strokeStyle=SCOL[q.i];c.globalAlpha=.6;c.lineWidth=1.5;c.stroke();c.globalAlpha=1;c.shadowColor=SCOL[q.i];c.shadowBlur=8;drawIcon(c,q.i,x,y,17,SCOL[q.i]);c.restore()})}
   }
   for(const s of[0,1])if(d.P[s].dome)(d.P[s].dome.k==='ice'?northDome:drawDome)(c,s,d.P[s].dome,t);
