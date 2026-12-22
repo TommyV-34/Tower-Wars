@@ -131,6 +131,7 @@ function coreMotion(c,el,t){
  c.restore()
 }
 function drawCore(c,co,mel,t,d,sel){
+ if(!d.range&&!trimReady)return priorCore(c,co,mel,t,d,sel);
  const x=co.x,y=co.y+(gentle?0:2*Math.sin(t*1.2+co.id)),age=magicAge('reborn',co.id);
  const k=co.seal!=null,b=magicAge('seal',co.id),lock=k?softV((b-.17)*4.4):0;
  const size=(.7+.3*softV(age*3.5))*(k?92:86);

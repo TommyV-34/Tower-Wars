@@ -57,6 +57,16 @@ function loadVista(k){
  const id=++sceneEpoch;
  prepareBattle(k,id)
 }
+async function useFallback(k){
+ sceneFallback=true;$('#world').hidden=true;
+ tempest.padMissingArt();
+ loadFallback(k);loadEffect('live_'+k);
+ await Promise.allSettled([MIMG[k],...Object.values(depths.get(k))].map(im=>im.decode()))
+}
+$('#world').addEventListener('webglcontextlost',()=>{
+ if(!sceneKey||sceneLoading||sceneFallback)return;
+ useFallback(sceneKey)
+});
 async function prepareBattle(k,id){
  let timer;
  try{
@@ -71,16 +81,15 @@ async function prepareBattle(k,id){
   if(k==='kul'){preparePlumes();kingLayers()}
   if(k==='buz')prepareFjord();
   if(k==='kanyon')prepareGrove();
-  if(battleArt.length)for(const load of battleArt.splice(0))load();
+  await Promise.allSettled(battleArt.map(load=>load()));
+  if(id!==sceneEpoch)return;
  }catch(err){
   if(id!==sceneEpoch)return;
   console.warn('Yedek sahne',k,err);
-  sceneFallback=true;$('#world').hidden=true;
-  loadFallback(k);
-  await Promise.allSettled([MIMG[k],...Object.values(depths.get(k))].map(im=>im.decode()))
+  await useFallback(k)
  }finally{clearTimeout(timer)}
  if(id!==sceneEpoch)return;
- sceneLoading=false;T0=clockStart=performance.now();
+ sceneLoading=false;QUAL.acc=QUAL.n=QUAL.low=0;T0=clockStart=performance.now();
  const d=D();clockKey=d?d.round+'.'+d.turnNo+'.'+d.shotsLeft:'';
  resize();ui();render(film?.view||D(),T0/1000,0,0);sceneCover.hidden=true
 }

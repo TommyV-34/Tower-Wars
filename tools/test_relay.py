@@ -71,8 +71,8 @@ async def main():
             if ph == "play":
                 assert len(set(s["played"])) == len(s["played"]) == s["round"], s
                 pg = pages[s["turn"]]
-                busy = await pg.evaluate("!!(__kd.flying||__kd.animQ.length||__kd.NET.pend.size)")
-                obusy = await pages[1 - s["turn"]].evaluate("!!(__kd.animQ.length)")
+                busy = await pg.evaluate("__kd.busy()")
+                obusy = await pages[1 - s["turn"]].evaluate("__kd.busy()")
                 if busy or obusy: await pg.wait_for_timeout(250); continue
                 box = await pg.eval_on_selector("#cv", "e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")
                 x0 = box[0] + box[2] * .5; y0 = box[1] + box[3] * .45

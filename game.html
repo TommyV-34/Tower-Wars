@@ -2252,7 +2252,16 @@ function gotAct(seq,a){
  while(NET.buf[NET.log.length+1]){const x=NET.buf[NET.log.length+1];delete NET.buf[NET.log.length+1];NET.log.push(x);if(x.rid)NET.pend.delete(x.rid);
   const hostSeq=(NET.peer&&NET.peer.presence&&NET.peer.presence.seq)|0,behind=hostSeq>NET.log.length+1;
   if(behind&&x.t==='shot'&&x.p!==me)missed++;
-  commit(x,NET.anim.has(x.rid)||behind)}
+  if(behind||NET.log.length<=NET.restoreUntil){
+   if(behind)NET.restoreUntil=Math.max(NET.restoreUntil,hostSeq-1);
+   // Reconstruct a saved prefix without scheduling past flights or old disasters.
+   const visual={},prev=S;
+   S=apply(prev,x,visual);observeSeries(prev,S,x);
+   if(!behind&&NET.log.length>=NET.restoreUntil){
+    if(NET.resumeEvent===NET.log.length)beginDisaster(visual.before,S);
+    ui()
+   }
+  }else commit(x,NET.anim.has(x.rid))}
  if(missed&&S&&S.names){const dd=S.round===r0&&c0!=null&&S.P?c0-S.P[me].castle:0;toast('Sen yokken: '+S.names[1-me]+' '+(missed+1)+' atış yaptı'+(dd>0?', −'+dd:''))}
  pres();roomSaveSoon()}
 let presT=0,presAim=null;
@@ -2316,12 +2325,15 @@ const rndStr=(n,cs)=>Array.from({length:n},()=>cs[Math.floor(Math.random()*cs.le
 const newCode=()=>rndStr(NETCFG.codeLen,NETCFG.codeChars);
 async function goOnline(role,code,key,resume){
  const room=NET.room;if(!room)return hintFront('Çevrim içi bağlantı bu görünümde kullanılamıyor');
+ const saved=resume||roomLoad();
+ NET.restoreUntil=saved?.code===code&&saved.role===role?saved.seq|0:0;
+ NET.resumeEvent=NET.restoreUntil?saved.event:0;
  newLobby(role,resume);NET.restoring=!!resume;key=code;NET.mode='online';NET.role=role;NET.code=code;NET.key=key;lastOvKey='';ui();
  for(let tries=0;;tries++){try{NET.nr=await room.join('kale-'+code.toLowerCase(),role===0,key);break}
   catch(e){if(role===0&&String(e&&e.message)==='taken'&&tries<5){code=newCode();NET.code=code;NET.key=key=code;lastOvKey='';ui();continue}
    NET.mode='local';lastOvKey='';ui();hintFront('Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.');return}}
  NET.log=[];S=null;NET.lostAt=0;
- if(resume&&role===0&&Array.isArray(resume.log)&&resume.log.length){for(const a of resume.log){const n2=apply(S,a);if(n2!==S){observeSeries(S,n2,a);S=n2;NET.log.push(a);if(a.rid)NET.rids.add(a.rid)}}shown=null;feedShown=0;animQ=[];flying=null;toast('Maça geri dönüldü')}
+ if(resume&&role===0&&Array.isArray(resume.log)&&resume.log.length){const visual={};for(const a of resume.log){const n2=apply(S,a,NET.log.length+1===NET.resumeEvent?visual:null);if(n2!==S){observeSeries(S,n2,a);S=n2;NET.log.push(a);if(a.rid)NET.rids.add(a.rid)}}shown=null;feedShown=0;animQ=[];flying=null;if(NET.resumeEvent===NET.log.length)beginDisaster(visual.before,S);toast('Maça geri dönüldü')}
  roomSave();
  NET.nr.on('act',m=>{if(m.isMe&&m.sameTab)return;if(NET.role===1&&m.data&&m.data.a)gotAct(m.data.seq|0,m.data.a)});
  NET.nr.on('req',m=>{if(m.isMe&&m.sameTab)return;if(NET.role===0&&m.data&&m.data.a){const a=m.data.a;if(a.t==='init'||a.t==='rematch'||a.p!==1)return;hostAppend(a)}});
@@ -2336,7 +2348,9 @@ async function goOnline(role,code,key,resume){
 setInterval(()=>{if(NET.mode!=='online'||NET.role!==1||!NET.nr)return;for(const[k,v]of NET.pend){if(!v.t0)v.t0=v.t;if(Date.now()-v.t0>60000){NET.pend.delete(k);pendingView=null;ui();continue}if(Date.now()-v.t>2500){v.t=Date.now();NET.nr.emit('req',{a:v.a}).catch(()=>{})}}},1000);
 // devam eden çevrim içi maç: oda kodu, anahtar, rol ve isim cihazda saklanır; oda sahibi aksiyon günlüğünü de saklar
 const ROOMK='kd-room',ROOM_TTL=3*3600*1000;
-function roomSave(){if(NET.mode!=='online')return;try{const o={code:NET.code,key:NET.key,role:NET.role,choice:duelChoice,me:NET.me,t:Date.now()};if(NET.role===0)o.log=NET.log;localStorage.setItem(ROOMK,JSON.stringify(o))}catch(e){}}
+function roomSave(){if(NET.mode!=='online'||NET.log.length<NET.restoreUntil)return;
+ if(S?.phase==='over'&&!disaster&&!animQ.length){roomClear();return}
+ try{const o={seq:NET.log.length,event:disaster||animQ.some(q=>q.before)?NET.log.length:0,code:NET.code,key:NET.key,role:NET.role,choice:duelChoice,me:NET.me,t:Date.now()};if(NET.role===0)o.log=NET.log;localStorage.setItem(ROOMK,JSON.stringify(o))}catch(e){}}
 function roomLoad(){try{const o=JSON.parse(localStorage.getItem(ROOMK)||'null');if(o&&Date.now()-o.t<ROOM_TTL&&o.code&&o.key)return o}catch(e){}return null}
 function roomClear(){try{localStorage.removeItem(ROOMK)}catch(e){}}
 let roomSaveT=0;function roomSaveSoon(){clearTimeout(roomSaveT);roomSaveT=setTimeout(roomSave,400)}
@@ -2732,7 +2746,7 @@ const battleArt=[];
 function battleImage(src,onload){
  const im=new Image();
  im.decoding='async';im.onerror=()=>{im.bad=1};if(onload)im.onload=onload;
- battleArt.push(()=>{if(sceneFallback||/^img\/(pu\/|patlama)/.test(src))im.src=src});return im
+ battleArt.push(()=>{if(!im.src&&(sceneFallback||/^img\/(pu\/|patlama)/.test(src))){im.src=src;return im.decode()}});return im
 }
 function loadImg(src,onload){const im=new Image();im.onerror=()=>{im.bad=1};if(onload)im.onload=onload;im.src=src;return im}
 const imgOk=im=>!!(im&&!im.bad&&im.complete&&im.naturalWidth);
@@ -2748,7 +2762,7 @@ function sceneLayer(m,k){
 }
 function loadFallback(k){
  if(!k)return;
- if(battleArt.length)for(const load of battleArt.splice(0))load();
+ for(const load of battleArt)load()?.catch(()=>{});
  if(!depths.has(k)){
   // Önceki tur ve güncel tur dışında büyük decoded görüntü tutma.
   if(depths.size>=1){
@@ -2858,14 +2872,14 @@ function qualTick(rdt){
  // Kullanıcı düşük grafiği seçtiğinde de gerçek kare hızını ölç.
  QUAL.acc+=rdt;QUAL.n++;if(QUAL.acc<1)return;
  const fps=QUAL.n/QUAL.acc;QUAL.acc=0;QUAL.n=0;QUAL.fps=Math.round(fps);
- const playing=inBattle()&&!paused&&!film&&!$('#intro.on')&&!$('#bm.on');
+ const playing=inBattle()&&!sceneLoading&&!paused&&!film&&!$('#intro.on')&&!$('#bm.on');
  if(playing)QUAL.battleFps=QUAL.fps;
  if(!QUAL.lv){
   // Düşükte dahi kare süresi uzunsa yalnız sahnenin büyütme filtresini sadeleştir.
   if(playing&&fps<29)stage.classList.add('fastBlit');
   return
  }
- if(QUAL.auto&&fps<42&&!paused&&!document.hidden){
+ if(QUAL.auto&&playing&&fps<42&&!document.hidden){
   if(fps<32||++QUAL.low>=2){
    QUAL.lv=fps<21?0:QUAL.lv-1;QUAL.low=0;bgCache={};resize()
   }
@@ -3070,22 +3084,24 @@ function liveWarnFx(mk){const L=LIVE[mk];if(!L)return;banner(L.w,L.c,null,'Bu at
  else if(mk==='kanyon'){shake=Math.max(shake,8)}
  else if(mk==='buz'){for(const s of[0,1]){const r=structRect(s);smoke(r.x+r.w/2,gy(r.x+r.w/2),6,'#eaf8ff',{size:26,a:.35,vy:-30,sp:120})}}
  else if(mk==='firtina'){flash=Math.max(flash,.06);boltArcs(W/2+(Math.random()-.5)*400,260,.6,.3,true)}}
-function liveFx(mk,dm){const L=LIVE[mk];if(!L)return;sfx('live_'+mk);
+function liveFx(mk,dm){const L=LIVE[mk];if(!L)return;
+ const event=disaster,contact=s=>{if(event&&disaster===event&&!event.contacts[s]){if(!event.contacts.some(Boolean))sfx('live_'+mk);impactSide(s)}};
  const tgt=s=>{const r=structRect(s);return{x:r.x+r.w/2,y:r.y+r.h*.35,r}};
  if(mk==='kul'){light(L.vx,L.vy,420,'#ff6a2b',.9,1);fireFx(L.vx,L.vy,1.3);flames(L.vx,L.vy,26,30,{sp:160,vy:-420,hot:1});shake=Math.max(shake,10);
-  for(const s of[0,1]){const T=tgt(s);for(let i=0;i<4;i++)setTimeout(()=>meteor(L.vx+(Math.random()-.5)*60,L.vy-40,T.x+(Math.random()-.5)*T.r.w*.8,T.y+Math.random()*T.r.h*.5,.9,'#ff6a2b',()=>{fireFx(T.x+(Math.random()-.5)*40,T.y,.6);shake=Math.max(shake,6)}),300+i*140)}
+  for(const s of[0,1]){const T=tgt(s);for(let i=0;i<4;i++)setTimeout(()=>meteor(L.vx+(Math.random()-.5)*60,L.vy-40,T.x+(Math.random()-.5)*T.r.w*.8,T.y+Math.random()*T.r.h*.5,.9,'#ff6a2b',()=>{contact(s);fireFx(T.x+(Math.random()-.5)*40,T.y,.6);shake=Math.max(shake,6)}),300+i*140)}
   embers(W/2,200,40,'#ff8a3a',{spread:1400,grav:120,life:2.4})}
  else if(mk==='kanyon'){shake=Math.max(shake,30);camHit(W/2,700,.5);
-  for(const s of[0,1]){const T=tgt(s);for(let i=0;i<5;i++)setTimeout(()=>meteor(T.x+(Math.random()-.5)*160,-30,T.x+(Math.random()-.5)*T.r.w*.8,T.y+Math.random()*T.r.h*.4,.6,'#8a6a48',()=>{earthFx(T.x+(Math.random()-.5)*40,T.y,.8);debrisBurst(s,'castle',6,S&&S.el[s]||'earth')}),i*160)}
+  for(const s of[0,1]){const T=tgt(s);for(let i=0;i<5;i++)setTimeout(()=>meteor(T.x+(Math.random()-.5)*160,-30,T.x+(Math.random()-.5)*T.r.w*.8,T.y+Math.random()*T.r.h*.4,.6,'#8a6a48',()=>{contact(s);earthFx(T.x+(Math.random()-.5)*40,T.y,.8);debrisBurst(s,'castle',6,S&&S.el[s]||'earth')}),i*160)}
   for(let i=0;i<16;i++){const x=Math.random()*W;smoke(x,gy(x),1,'#5e4e3c',{size:34,a:.5,vy:-50,sp:40,l0:1.2,l1:2.2})}}
  else if(mk==='buz'){for(const s of[0,1]){const T=tgt(s),x0=W/2,x1=T.r.x+T.r.w/2,dir=x1>x0?1:-1;
    cos.push({t:0,dur:1.2,draw(c,k){const e=k*k*(3-2*k),x=lerp(x0,x1,e),h=40+110*Math.sin(Math.min(1,k*1.2)*Math.PI*.9),g0=gy(x);c.save();c.globalAlpha=k<.85?.85:(1-k)/.15*.85;
      const g=c.createLinearGradient(0,g0-h,0,g0);g.addColorStop(0,'rgba(235,250,255,.95)');g.addColorStop(.35,'rgba(120,200,240,.8)');g.addColorStop(1,'rgba(20,60,110,.7)');c.fillStyle=g;
      c.beginPath();c.moveTo(x-dir*260,g0);c.quadraticCurveTo(x-dir*120,g0-h*.55,x,g0-h);c.quadraticCurveTo(x+dir*40,g0-h*.9,x+dir*70,g0);c.closePath();c.fill();c.restore();
      if(Math.random()<.6)Q({kind:'glow',x:x+(Math.random()-.5)*40,y:g0-h+Math.random()*20,vx:dir*rnd2(40,160),vy:-rnd2(40,160),life:.6,size:rnd2(2,4),col:'#ffffff',a:.9,grav:400})},
-    end(){waterFx(x1,T.r.y+T.r.h*.85,1.2);iceFx(x1,T.r.y+T.r.h*.7,1);shake=Math.max(shake,10)}})}}
- else if(mk==='firtina'){for(const s of[0,1]){const T=tgt(s);setTimeout(()=>{boltArcs(T.x,T.r.y+10,1.3,.5,true);boltFx(T.x,T.r.y+30,1);shake=Math.max(shake,12)},s*220)}}
- if(NET.mode!=='online'&&!TUT.on)fm('live','<b>'+esc(MAPS[mk].n)+'</b> uyandı. İki kale de her '+CFG.live.every+' atışta bir hasar alır. Hasar her felakette artar. Haritanın elementiyle oynayan daha az etkilenir.',null,{slow:0})}
+    end(){contact(s);waterFx(x1,T.r.y+T.r.h*.85,1.2);iceFx(x1,T.r.y+T.r.h*.7,1);shake=Math.max(shake,10)}})}}
+ else if(mk==='firtina'){for(const s of[0,1]){const T=tgt(s);setTimeout(()=>{contact(s);boltArcs(T.x,T.r.y+10,1.3,.5,true);boltFx(T.x,T.r.y+30,1);shake=Math.max(shake,12)},s*220)}}
+}
+function firstDisaster(mk){if(NET.mode!=='online'&&!TUT.on)fm('live','<b>'+esc(MAPS[mk].n)+'</b> uyandı. İki kale de her '+CFG.live.every+' atışta bir hasar alır. Hasar her felakette artar. Haritanın elementiyle oynayan daha az etkilenir.',null,{slow:0})}
 // olay sürerken hafif hava: kül, toz, köpük, şimşek
 function liveAmb(d,dt){if(!liveOn(d)||QUAL.lv===0)return;const mk=d.map,r=Math.random();
  if(mk==='kul'&&r<.5)Q({kind:'glow',x:Math.random()*W,y:-10,vx:rnd2(-20,20),vy:rnd2(60,120),life:6,size:rnd2(1.5,3),col:r<.15?'#ff8a3a':'#8a7a70',a:.7});
@@ -3879,6 +3895,7 @@ function frame(now){if(!paused&&S?.phase==='play')energyV.spent+=Math.min(.05,Ma
  if(bq.length){const b=bq[0];b.t+=rdt*(bq.length>1?1.35:1);if(b.t>=b.dur)bq.shift()}
  for(const f of floats){f.t+=rdt;f.y-=(f.t<.2?90:22)*rdt}floats=floats.filter(f=>f.t<1.7);
  const d=D();
+ if(NET.mode==='online'&&NET.log.length<NET.restoreUntil){queueV();return}
  if(d&&d.phase&&!animQ.length&&!flying&&!sceneLoading&&!disaster){diffShow(d);showFeed(d)}
  if(film)render(film.view,t,dt,rdt);
  else if(d?.P||flying||animQ.length){
@@ -4511,7 +4528,7 @@ function priorFort(c,s,el,P,t,mk){
 }
 function render(d,t,dt,realDt){if(document.hidden||energyV.away!==null)return;
  const c=ctx;c.setTransform(DPR*K,0,0,DPR*K,0,0);
- const mk=(d&&d.map)||'firtina';if(sceneLoading||!d?.P||!d.el.every(Boolean))return;
+ const mk=(d&&d.map)||'firtina';if(sceneLoading||!d?.P||!d.el.every(Boolean)||(!d.range&&sceneKey!==mk))return;
  tickDisaster(realDt);mythTick(d,realDt);if(disaster){d=disaster.view;finishDisaster()}let sx=0,sy=0;if(shake>0){sx=(Math.random()-.5)*shake;sy=(Math.random()-.5)*shake;shake=Math.max(0,shake-realDt*56)}
  if(gentle||drag||aimSet&&!flying){sx=sy=punch=0;cam.t=99}
  c.save();c.translate(sx,sy);if(punch>0){const z=1+punch*.045;c.translate(punchAt.x,punchAt.y);c.scale(z,z);c.translate(-punchAt.x,-punchAt.y)}{const F=CFG.feel,T=F.camIn+F.camHold+F.camOut;if(cam.t<T){cam.t+=realDt;const k=cam.t<F.camIn?cam.t/F.camIn:cam.t<F.camIn+F.camHold?1:Math.max(0,1-(cam.t-F.camIn-F.camHold)/F.camOut),e=k*k*(3-2*k),z=1+cam.amt*e;c.translate(cam.at.x,cam.at.y);c.scale(z,z);c.translate(-cam.at.x,-cam.at.y)}}if(!gentle&&FM.z>.01&&FM.at){const z=1+FM.z*CFG.fm.zoom;c.translate(FM.at.x,FM.at.y);c.scale(z,z);c.translate(-FM.at.x,-FM.at.y)}
@@ -4739,7 +4756,7 @@ cv.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive
 cv.addEventListener('pointerdown',e=>{audio();closePop();tap={x:e.clientX,y:e.clientY};
  if(flying&&flying.sim.ps.some(q=>q.live&&q.redirect)&&!flying.sim.redir){const w=toWorld(e);flying.sim.redir=[flying.sim.step+1,w.x,w.y];bar();return}
  const d=S;if(!d||d.phase!=='play'||flying||!canAct(d.turn))return;
- if(busy()&&pmode)return;
+ if(busy())return;
  if(pmode&&pmode.id==='skystone'){const w=toWorld(e),q=clampSky(d.turn,w.x,w.y);pmode.x=q.x;pmode.y=q.y;drag={place:1};cv.setPointerCapture(e.pointerId);bar();return}
  if(pmode&&(pmode.id==='devour'||pmode.id==='seal'||pmode.id==='current')){const w=toWorld(e);let best=null,bd=95;for(const co of d.cores)if(co.on){const dd=Math.hypot(co.x-w.x,co.y-w.y);if(dd<bd){bd=dd;best=co}}
   if(best&&(pmode.id!=='current'||!pmode.cid||best.id!==pmode.cid&&pmode.x==null&&bd<34)){pmode.cid=best.id;if(pmode.id==='current'){pmode.x=null;pmode.y=null}}

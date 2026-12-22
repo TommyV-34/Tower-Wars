@@ -1,5 +1,7 @@
 # Element Wars · Güncel yol haritası
 
+**22 Aralık 2026 · Çevrim içi devam ve karşılaştırmalar** — test_aktarim_online.py iki ayrı kayıt alanında 14 gerçek atış, felakette misafir yenilemesi ve sonraki atışta durum eşitliğini doğruladı. Savaş dokunma kontrolleri artık yükleme ve olay kuyruğunun da bitmesini bekliyor. Dört harita için 12 yan yana kare ve 4 sesli MP4 yerel Firtina/kontrol/aktarim içinde. Kalan kontroller yedek sahneler, test paketi, hareket ve son ölçümler.
+
 **22 Aralık 2026 · Ana oyun ve ortak sahne** — Faik’in onayıyla dört harita, ses, savaş paneli, nişan ve efektler ortak kaynağa geçti. Atış başına ilk temas tek çekirdek alıyor. Hasar kayıtta aynı, ekranda çarpma anında. KD_VER 13. Yerel test_aktarim.py 32 raunt geçişi, 12 takvim olayı ve 4 yıkılmada geçti. Üç öğretici ve ilk_oyuncu.py hatasız. Çevrim içi geri dönüş, boyutlar, telefon ve karşılaştırmalar doğrulanıyor. Yayın yok.
 
 **22 Aralık 2026 · Gelgit Topu** — Hasar ve mermi bilgisi 58. `kur.py` çalıştı, iki HTML’de de 58 doğrulandı. Sırada görsel ve ses aktarımı var. Yayın yok.

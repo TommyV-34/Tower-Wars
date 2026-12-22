@@ -1137,6 +1137,7 @@ function commitScene(){
 }
 function setScene(map){
  if(map!==scene){
+  paint.signals=null;paint.detailedUntil=0;
   generation++;pendingArt=null;loadedScene=null;freeAshBatch();
   releaseFjord();
   for(const k of sceneArt[scene]||[]){
@@ -1176,25 +1177,25 @@ async function init(){
  if(fallback)setScene(groveMap?'kanyon':iceMap?'buz':ashMap?'kul':'firtina');
  active=true
 }
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback=true;icePass=null;ashBatch=null;setScene(groveMap?'kanyon':iceMap?'buz':ashMap?'kul':'firtina')});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback=true;icePass=null;ashBatch=null;if(scene)setScene(groveMap?'kanyon':iceMap?'buz':ashMap?'kul':'firtina')});
 canvas.addEventListener('webglcontextrestored',async()=>{
  try{
   for(const key of Object.keys(textures))delete textures[key];
   iceFailed=false;await setup();canvas.style.opacity='';canvas.parentElement.style.backgroundImage='';canvas.width=16;canvasWidth=0;skyFrame=0;fallback=false
  }catch(e){console.warn('Sahne düşük kaliteyle devam ediyor',e)}
 });
-function tick(dt,dir,lv,calm,aim,thunder,mode){
+function tick(dt,dir,lv,calm,aim,thunder,mode,signals){
  if(!active||document.hidden||loadedScene!==scene)return;
  clock+=dt;wind=dir;travel+=wind*dt;storm+=Math.min(1,dt*.71)*(target-storm);
  if(iceMap){storm=mode?.winter.storm||0;if(mode?.lab)wind=.27+storm*.53}
  else if(groveMap){storm=mode?.grove.storm||0;if(mode?.lab)wind=.24+storm*.63}
  else if(ashMap)storm=mode?.heat||0;
  // Run only on the live map, never on the selection screen or a paused frame.
- if(paint.signals?.twin){
+ if(signals?.twin){
   wait=clock+6;impact=null
  }else if(thunder&&dt>0){
   if(!wait)wait=clock+5+Math.random()*5;
-  if(clock>=wait&&!paint.signals?.charge){
+  if(clock>=wait&&!signals?.charge){
    wait=clock+12-4*storm+Math.random()*10;
    if(!calm&&!aim&&!fallback){
     const xy=[[.675,.467],[.535,.405],[.36,.53],[.576,.445]][serial%4];
@@ -1212,7 +1213,7 @@ function tick(dt,dir,lv,calm,aim,thunder,mode){
  const cap=iceMap||groveMap?1672:mobile?(idleLong?1024:1256):1808;
  const width=Math.round(Math.min(cap,(iceMap||groveMap?[960,1392,1680]:[736,1104,1808])[lv],Math.max(640,canvas.clientWidth*devicePixelRatio))/8)*8;
  if(width!==canvasWidth){canvasWidth=width;resize(width);skyFrame=0}
- if(calm||paint.signals?.charge)impact=null;
+ if(calm||signals?.charge)impact=null;
  if(iceMap||groveMap){
   if((groveMap?groveKeys:winterKeys).some(k=>!imgs[k]))return;
   const ice=groveMap?mode?.grove:mode?.winter,live=ice&&ice.age>-.55&&ice.age<4.6;
@@ -1242,7 +1243,7 @@ function paint(d,dt,c){
  paint.shearL=!v.calm&&d.P[0].windWall?streamL:0;paint.shearR=!v.calm&&d.P[1].windWall?streamR:0;
 
  paint.fireL=d.P[0].curtain>0?1:0;paint.fireR=d.P[1].curtain>0?1:0;
- tick(dt,d.wind,v.lv,v.calm,v.aim,d.map==='firtina'?v.thunder:null,v);
+ tick(dt,d.wind,v.lv,v.calm,v.aim,d.map==='firtina'?v.thunder:null,v,signals);
  v.rainSound(fallback||d.map!=='firtina'?0:drawnRain);
  if(groveMap&&(fallback||iceFailed)){
    c.drawImage(imgs.fay,0,0,1600,900);
@@ -1272,6 +1273,9 @@ function paint(d,dt,c){
    if(tx!==paint.last){canvas.style.transformOrigin='0 0';canvas.style.transform=tx;paint.last=tx}
  }
 }
-return{init,setScene,get active(){return active},commitScene,warmScene,imgs,tick,paint,standard,get state(){return weather(clock)},get fallback(){return fallback||((iceMap||groveMap)&&iceFailed)}}
+function padMissingArt(){
+  for(const key of Object.keys(artLab))if(!privateKeys.has(key)&&!imgs[key])imgs[key]=emptyTile
+ }
+return{init,setScene,padMissingArt,get active(){return active},commitScene,warmScene,imgs,tick,paint,standard,get state(){return weather(clock)},get fallback(){return fallback||((iceMap||groveMap)&&iceFailed)}}
 
 })();

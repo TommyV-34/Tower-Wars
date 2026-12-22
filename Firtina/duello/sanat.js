@@ -39,7 +39,8 @@ function cachedStandard(c,side,dir,state){
  }
  c.drawImage(tile.surface,-212,-25,424,255)
 }
-function drawFort(c,s,el,P,t){
+function drawFort(c,s,el,P,t,mk){
+ if(typeof trimReady!=='undefined'&&!trimReady)return priorFort(c,s,el,P,t,mk);
  const R=hitR[s].castle,frac=P.castle/P.cmax,bad=frac<=.7,dead=P.castle<=0;
  const x=XS(s,107.5),floorY=775,col=elShade(el),weather=tempest.state;
  const cold=polar(el),im=cold?tempest.imgs.kutup:tempest.imgs.burc,fire=el==='fire';

@@ -43,7 +43,7 @@ function tickDisaster(dt){
    }
   }else{
    e.simple=true;liveFx(e.view.map,e.post.liveHit.d);
-   impactSide(0);impactSide(1)
+
   }
  }
  if(e.simple)e.elapsed+=dt
@@ -51,9 +51,11 @@ function tickDisaster(dt){
 function finishDisaster(){
  const e=disaster;
  if(!e.started)return;
- if(e.simple){if(e.elapsed<2.3)return}
+ if(e.simple){if(e.elapsed<2.3||!e.contacts.every(Boolean))return}
  else if(trialV||eruptionV||surgeV||riftEvent)return;
  disaster=null;clockKey='';
+ if(NET.mode==='online')roomSave();
+ if(e.post.phase==='play')firstDisaster(e.view.map);
  if(e.post.phase!=='play'&&!animQ.length){
   if(e.post.phase==='over')startTriumph(e.post);
   else delayOverlay()
