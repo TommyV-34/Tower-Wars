@@ -77,7 +77,7 @@ import re
 for font in Path('fonts').glob('*.woff2'):
     s=s.replace('url('+font.as_posix()+')','url('+data(font,'font/woff2')+')')
 s=s.replace('url(img/armalar.webp)','url('+data('img/armalar.webp','image/webp')+')')
-s=re.sub(r'<link rel="(?:preload|apple-touch-icon)"[^>]*>','',s)
+s=re.sub(r'<link rel="(?:preload|apple-touch-icon|icon)"[^>]*>','',s)
 s=s.replace('url(img/sahne/duello.webp)','linear-gradient(#06091b70,#010611b3)')
 sub('<base href="../">','')
 used=['img/patlama.webp']+[p.as_posix() for p in Path('img/pu').glob('*.webp')]
@@ -129,6 +129,5 @@ sub('<script>\nconst localStorage=',hdr+'\n<script>\n{\nconst localStorage=')
 code='\n'.join(read(p) for p in scripts[1:] if not p.endswith(('/yukle.js','/olay.js')))
 code+='\n'+'\n'.join(read(here/(name+'.js')) for name in ['felaket','volkan','gecit','kanyon'])
 code+='\nfunction tickDisaster(){} function finishDisaster(){} function impactSide(){} function beginDisaster(){return false}const sceneReady=()=>true;\n'+read(here/'saha.js')+'\n'+read(here/'raunt.js')
-s=section(s,'</script>\n<script src="Firtina/duello/', 'ui();queueV();beginWelcome();',code)
-sub('ui();queueV();beginWelcome();','bootValley();\n}')
+s=section(s,'</script>\n<template id="battleSources">', '</script>\n</body>',code+'\nbootValley();\n}')
 (here.parent/'Duello.html').write_text(s,'utf8')

@@ -22,6 +22,20 @@ WATER = """()=>{
 if __name__=='__main__':
     with server() as url, sync_playwright() as pw:
         browser=pw.chromium.launch(channel='chromium')
+        # A broken first response must never leave the bot running behind
+        # the element selection screen with a missing effect module.
+        pg=browser.new_page(**PHONE)
+        failed=[]
+        pg.on('pageerror',lambda e:failed.append(e.stack))
+        pg.add_init_script(CLOCK)
+        pg.route('**/duello/buyu.js', lambda route:route.abort())
+        pg.goto(url)
+        pg.evaluate(START,'firtina')
+        pg.wait_for_function("sceneReady() && typeof myth==='object' && typeof invoke==='function'")
+        assert pg.evaluate("performance.getEntriesByType('resource').some(e=>e.name.endsWith('buyu.js?retry=1'))")
+        assert not failed,failed
+        pg.close()
+        print('shared retry OK')
         for mode in ['gpu','missing','context']:
             errors=[]
             pg=browser.new_page(**PHONE)

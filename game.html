@@ -7,6 +7,7 @@
 <link rel="preload" as="image" href="img/sahne/duello.webp" fetchpriority="high">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kale Düellosu"><meta name="theme-color" content="#07070a">
 <link rel="apple-touch-icon" sizes="180x180" href="img/icon-180.png">
+<link rel="icon" href="img/icon-180.png">
 <style>/* Cinzel ve Nunito Sans: SIL Open Font License 1.1, fonts/OFL-*.txt */
 @font-face{font-family:'Cinzel';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/cinzel-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Cinzel';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/cinzel-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -2667,8 +2668,7 @@ function tensionPulse(){
  tone(t+.23,183,91,gain*.68,.34,'triangle',GM)
 }
 setInterval(tensionPulse,150);
-async function musicTick(){if(energyV.away!==null||document.hidden)return;
- if(!AC||!SLIST)return;
+async function musicTick(){if(!AC||!SLIST||energyV.away!==null||document.hidden)return;
  const scene=musWant();updateSky(scene||'menu');
  if(triumph)return;
  if(!VOL.m){fadeTrack(.06);return}
@@ -5767,6 +5767,7 @@ function tezGlow(){try{return!localStorage.getItem('kd-tez-used')}catch(e){retur
 window.__kd={KD_VER,QUAL,SBUF,MUS,SND,sfx,get soundState(){return AC?.state},get parts(){return parts},fxTest(){const x=W/2,y=520;boomFx(x,y,'#ff6a2b',true);reactFx('firestorm',x,y);impactFx('fire',x+80,y,true);impactFx('earth',x-80,y,true);banner('Test','#ff6a2b','rage')},NETCFG,AIMCFG,get lastShot(){return lastShot},DEBUG,get S(){return S},set S(v){S=v},apply,makeSim,simStep,send,commit,NET,EL,WP,PW,MAPS,UPG,RARE,TEZ,PU,CFG,hasR,costOf,newSeries,structRect,applyEvents,valid,botShot,botPower,botScore,BOTL,TUT,ui,get flying(){return flying},get animQ(){return animQ},get aimSet(){return aimSet},get pmode(){return pmode},get oppAim(){return oppAim},BOT};
 Object.assign(window.__kd,{fire,setW(w){sel.w=w},get cam(){return cam},FM,fm,fmClose,fmReset,tutStart,tutAllDone,fmTest(){fmReset();FM.q.push({key:'test',html:'<b>Deneme kartı.</b> İki cümleye kadar açıklama burada durur; sahayı ve kaleleri kapatmaz.',pt:{x:800,y:400},slow:false});fmNext()},toastTest(){tq.length=0;bq.length=0;toast('Deneme bildirimi: rakip bir güç kullandı')}});
 </script>
+<template id="battleSources">
 <script src="Firtina/duello/gok.js"></script>
 <script src="Firtina/duello/telefon.js"></script>
 <script src="Firtina/duello/ses.js"></script>
@@ -5788,8 +5789,30 @@ Object.assign(window.__kd,{fire,setW(w){sel.w=w},get cam(){return cam},FM,fm,fmC
 <script src="Firtina/duello/silah.js"></script>
 <script src="Firtina/duello/olay.js"></script>
 <script src="Firtina/duello/yukle.js"></script>
+</template>
 <script>
-ui();queueV();beginWelcome();
+// Classic scripts share one lexical scope. Fetch a small window ahead, but
+// never execute a dependent script or start a match before its predecessor.
+const sources=Array.from($('#battleSources').content.querySelectorAll('script'),s=>s.getAttribute('src'));
+function preloadSource(i){
+ if(!sources[i])return;
+ const link=document.createElement('link');
+ link.rel='preload';link.as='script';link.href=sources[i];document.head.append(link)
+}
+function loadSource(i,retry=0){
+ if(i===sources.length){ui();queueV();beginWelcome();return}
+ if(!retry)preloadSource(i+2);
+ const script=document.createElement('script');
+ script.onload=()=>loadSource(i+1);
+ script.onerror=()=>{
+  if(retry<2){loadSource(i,retry+1);return}
+  ov('<div class="card"><p>Oyun dosyası yüklenemedi.</p><button class="btn pri" id="retryGame">Yeniden dene</button></div>');
+  $('#retryGame').onclick=()=>location.reload()
+ };
+ script.src=sources[i]+(retry?'?retry='+retry:'');
+ document.head.append(script)
+}
+preloadSource(1);loadSource(0);
 </script>
 </body>
 </html>
