@@ -1107,10 +1107,10 @@ const loadArt=async src=>{
  }
  return im
 };
-function warmScene(){
+function warmScene(assets){
  if(pendingArt)return pendingArt;
  const map=scene,token=generation,keys=sceneArt[map];
- return pendingArt=Promise.all(keys.map(k=>loadArt(ART[k]||artLab[k]))).then(images=>{
+ return pendingArt=Promise.all(keys.map(k=>assets?assets[k]:loadArt(ART[k]||artLab[k]))).then(images=>{
   if(generation!==token)return;
   for(let i=0;i<keys.length;i++){
    const name=keys[i];
@@ -1165,9 +1165,15 @@ function setScene(map){
  }
 }
 const imgs={};
-async function init(){
- const shared=Object.keys(artLab).filter(k=>!privateKeys.has(k));
- const results=await Promise.allSettled([warmScene(),...shared.map(async k=>imgs[k]=await loadArt(artLab[k]))]);
+const shared=Object.keys(artLab).filter(k=>!privateKeys.has(k));
+function clearShared(){for(const k of shared)delete imgs[k]}
+async function init(assets){
+ // The offline range supplies embedded URLs. The game already decoded its selection.
+ if(assets){
+  clearShared();
+  for(const k of shared)if(assets[k])imgs[k]=assets[k]
+ }
+ const results=await Promise.allSettled([warmScene(assets),...(assets?[]:shared.map(async k=>imgs[k]=await loadArt(artLab[k])))]);
  if(!scene)return;
  const failed=results.find(r=>r.status==='rejected');
  if(failed)throw failed.reason;
@@ -1276,6 +1282,6 @@ function paint(d,dt,c){
 function padMissingArt(){
   for(const key of Object.keys(artLab))if(!privateKeys.has(key)&&!imgs[key])imgs[key]=emptyTile
  }
-return{init,setScene,padMissingArt,get active(){return active},commitScene,warmScene,imgs,tick,paint,standard,get state(){return weather(clock)},get fallback(){return fallback||((iceMap||groveMap)&&iceFailed)}}
+return{init,sceneArt,clearShared,setScene,padMissingArt,get active(){return active},commitScene,warmScene,imgs,tick,paint,standard,get state(){return weather(clock)},get fallback(){return fallback||((iceMap||groveMap)&&iceFailed)}}
 
 })();

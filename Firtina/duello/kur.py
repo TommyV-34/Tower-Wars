@@ -113,7 +113,7 @@ s=section(s,'<div class="grp tz" data-l="Tezgâh">','</div>'+chr(96)+'}', '''<di
 s=section(s," if(row.querySelector('[data-tez]'))"," pop()}"," row.querySelector('[data-swap]').onclick=changeSchool;")
 sub("const repeat=aimSet||lastShot", "$('#fire').classList.remove('fullOre');const repeat=aimSet||lastShot")
 # Inline exactly the same scripts, CSS, encoded textures and sounds for offline use.
-s=section(s,'function loadFallback(k){','const travel=', '''function loadVista(k){for(const load of battleArt.splice(0))load()}''')
+s=section(s,'function loadFallback(k){','const travel=', '''function anticipate(){} function loadVista(k){for(const load of battleArt.splice(0))load()}''')
 s=section(s,'battleArt.push(()=>',';return im\n}', 'if(mediaV[src])battleArt.push(()=>{im.src=mediaV[src]})')
 def css(m):
     source=read(m[1])

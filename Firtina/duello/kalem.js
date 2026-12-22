@@ -174,11 +174,12 @@ function wetStone(c,s,el,t,frac,weather){
  if(weather.flash>.025)rayV(c,s?-61:61,-147,138,'#a6caff',weather.flash*.47,1.6);
  c.restore()
 }
-function metalTrim(){
+function metalTrim(schools=coreOrder){
  const portraits={devour:['vadi',2],curtain:['vadi',4],crimson:['cast',2],seal:['vadi',1],skystone:['blast',4],quake:['cast',3]};
  for(const [name,idx] of Object.entries(shotArt))if(name!=='chunk')portraits[name]=['cephane',idx];
  northNames.forEach((name,i)=>portraits[name]=['pusula',i]);
  for(const [name,slot] of Object.entries(portraits)){
+  if(name!=='boulder'&&!schools.some(el=>EL[el].wp.includes(name)||EL[el].pw.includes(name)))continue;
   const im=stampV(...slot),tile=document.createElement('canvas'),g=tile.getContext('2d');
   tile.width=tile.height=112;g.imageSmoothingQuality='high';g.translate(56,56);
 
@@ -193,9 +194,7 @@ function metalTrim(){
  for(let i=0;i<4;i++)st.setProperty('--rim'+i,'url('+stampV('brass',i).toDataURL()+')');
  // Prewarm texture caches, including the dark portions of the premultiplied atlas.
  for(let i=0;i<6;i++)stampV('blast',i);
- for(let i=2;i<4;i++)stampV('cast',i);
- for(let i=0;i<9;i++)stampV('vadi',i);
- warmFireV();
+ if(!heatV.length)warmFireV();
  stampV('relics',8)
 }
 // Two surfaces per keep: cold bevel highlights and a warm emissive window mask.

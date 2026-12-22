@@ -13,6 +13,8 @@ WATER = """()=>{
   const n=cos.length;
   const removed=waterContact({S:d,p:0,ev:[]},{index:0,s:1,x:1360,y:588});
   if((removed?.type||'none')!==kind||((cos.length>n)!==(kind!=='none')))throw Error(kind);
+  const ctx=document.createElement('canvas').getContext('2d');
+  for(const effect of cos.slice(n))effect.draw(ctx,.33);
   outcomes.push(kind);
  }
  if(JSON.stringify(S)!==before)throw Error('visual mutated the match');
@@ -49,6 +51,10 @@ if __name__=='__main__':
             if mode=='missing':
                 pg.route('**/doku/daylight.webp*',lambda r:r.abort())
             pg.goto(url)
+            if mode=='context':
+                # WATER puts all four defences in the same Fire/Earth test match.
+                # Include the two extra schools fixture-only, via the real loader.
+                pg.evaluate("()=>{warmDraft('firtina',['air','water'])}")
             pg.evaluate(START,'firtina')
             pg.wait_for_function('!sceneLoading')
             if mode=='context':

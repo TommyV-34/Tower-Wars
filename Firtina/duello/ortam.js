@@ -87,9 +87,7 @@ const ridgeAudio=(()=>{
   if(buffers.has(key)||pending.has(key)||performance.now()<(retry.get(key)||0))return;
   pending.add(key);
   try{
-   const file=await fetch('Firtina/duello/ortam/'+key+'.mp3');
-   if(!file.ok)throw Error(key);
-   const raw=await file.arrayBuffer();
+   const raw=await soundFile('Firtina/duello/ortam/'+key+'.mp3');
    const decoded=await new Promise((ok,no)=>AC.decodeAudioData(raw,ok,no));
    if(!enabled()&&!(iosSound&&musWant()==='firtina'))return;
    const blend=ridgeLevels[key].overlap;

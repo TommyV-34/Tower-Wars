@@ -1232,7 +1232,7 @@ body.port .journal{padding:max(6px,var(--safeT)) 12px max(8px,var(--safeB));font
 #jback{border:0;min-width:56px;background:none;padding:0 4px;text-align:left}
 .journal .pages{min-height:0;flex:auto;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:10px 2px;scrollbar-width:thin;scrollbar-color:#be9961 transparent}
 .jgrid{display:grid;grid-template-columns:35fr 65fr;gap:3%;align-items:center}
-.journal .sigil{text-align:center;display:grid;justify-items:center;padding:1em .5em .6em;color:var(--tone);background:radial-gradient(ellipse at 50% 32%,#0001,#020711df),linear-gradient(#07152644,#050d18cb),url(img/sahne/kanyon_ufuk.webp) center/cover;border:1px solid var(--tone);box-shadow:inset 0 0 22px #020817}
+.journal .sigil{text-align:center;display:grid;justify-items:center;padding:1em .5em .6em;color:var(--tone);background:radial-gradient(ellipse at 50% 32%,#0001,#020711df),linear-gradient(#07152644,#050d18cb),url(Firtina/duello/doku/parca/kanyon-kart.webp) center/cover;border:1px solid var(--tone);box-shadow:inset 0 0 22px #020817}
 .medal{width:clamp(76px,min(21vh,29vw),164px);border:1px solid;border-radius:50%;background:radial-gradient(#070a12,#0e141cdb);box-shadow:0 0 0 4px #040d16,0 0 0 5px var(--tone),0 4px 22px #000;position:relative;margin:.35em 0 .8em}
 .medal:after,.medal:before{position:absolute;content:'';height:13%;width:13%;top:43%;background:currentColor;transform:rotate(45deg);left:-12%;box-shadow:0 0 6px #000}
 .medal:after{left:auto;right:-12%}
@@ -1538,7 +1538,7 @@ body.port #stage #ov .chapter #format{top:max(14px,var(--safeT));right:5%;paddin
 
 
 #skipPortrait{inset:auto auto max(12vh,var(--safeB)) auto;font-size:16px}
-#gateIntro{position:absolute;inset:0;z-index:49;display:grid;place-items:center;color:#ffedc5;font:900 clamp(27px,5vw,76px) Cinzel,serif;text-shadow:0 4px 10px #000;border:none;background:linear-gradient(#03091244,#070912e6),url(img/sahne/kul_ufuk.webp) center/cover;animation:intro36 1.6s ease both}
+#gateIntro{position:absolute;inset:0;z-index:49;display:grid;place-items:center;color:#ffedc5;font:900 clamp(27px,5vw,76px) Cinzel,serif;text-shadow:0 4px 10px #000;border:none;background:linear-gradient(#03091244,#070912e6),url(Firtina/duello/doku/parca/kul-kart.webp) center/cover;animation:intro36 1.6s ease both}
 #gateIntro .crest{width:min(22vh,24vw);margin:0 auto .25em;filter:drop-shadow(0 0 25px #ff65136e)}
 #gateIntro small{display:block;letter-spacing:.18em;font-size:.45em}
 @keyframes intro36{from{opacity:0}22%,81%{opacity:1}to{opacity:0}}
@@ -2266,7 +2266,7 @@ function gotAct(seq,a){
  if(missed&&S&&S.names){const dd=S.round===r0&&c0!=null&&S.P?c0-S.P[me].castle:0;toast('Sen yokken: '+S.names[1-me]+' '+(missed+1)+' atış yaptı'+(dd>0?', −'+dd:''))}
  pres();roomSaveSoon()}
 let presT=0,presAim=null;
-function pres(){if(!NET.nr)return;NET.nr.presence({seq:NET.log.length,name:NET.me,role:NET.role,aim:presAim,ver:KD_VER,emblem:playerEmblem(),lobby:lobbyPacket()}).catch(()=>{})}
+function pres(){if(!NET.nr)return;NET.nr.presence({seq:NET.log.length,name:NET.me,role:NET.role,loaded:typeof readyRound==='string'?readyRound:null,aim:presAim,ver:KD_VER,emblem:playerEmblem(),lobby:lobbyPacket()}).catch(()=>{})}
 // ---- ÇEVRİM İÇİ BAĞLANTI: sunucu ve oda ayarları tek yerde. Sunucuyu değiştirmek için yalnız NETCFG'yi değiştir. ----
 const NETCFG={wait:120,urls:window.KD_MQTT_URLS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],topic:'kaleduellosu/v3/',codeLen:6,
  // karışan karakter yok: 0/O, 1/I/L kullanılmaz
@@ -2339,7 +2339,7 @@ async function goOnline(role,code,key,resume){
  roomSave();
  NET.nr.on('act',m=>{if(m.isMe&&m.sameTab)return;if(NET.role===1&&m.data&&m.data.a)gotAct(m.data.seq|0,m.data.a)});
  NET.nr.on('req',m=>{if(m.isMe&&m.sameTab)return;if(NET.role===0&&m.data&&m.data.a){const a=m.data.a;if(a.t==='init'||a.t==='rematch'||a.p!==1)return;hostAppend(a)}});
- NET.nr.onPeers(ch=>{const o=ch.peers.find(x=>!x.isMe&&x.kind==='viewer');NET.peer=o||null;netBadge();
+ NET.nr.onPeers(ch=>{const o=ch.peers.find(x=>!x.isMe&&x.kind==='viewer');NET.peer=o||null;syncWaiting();netBadge();
   if(!o){if(!S)syncLobby(null);return};const ps=o.presence||{};
   const bad=ps.role!=null&&ps.ver!==KD_VER;if(bad!==!!NET.verBad){NET.verBad=bad;lastOvKey='';ui()}if(bad)return;
   if(!S)syncLobby(o);
@@ -2356,10 +2356,12 @@ function roomSave(){if(NET.mode!=='online'||NET.log.length<NET.restoreUntil)retu
 function roomLoad(){try{const o=JSON.parse(localStorage.getItem(ROOMK)||'null');if(o&&Date.now()-o.t<ROOM_TTL&&o.code&&o.key)return o}catch(e){}return null}
 function roomClear(){try{localStorage.removeItem(ROOMK)}catch(e){}}
 let roomSaveT=0;function roomSaveSoon(){clearTimeout(roomSaveT);roomSaveT=setTimeout(roomSave,400)}
-function netBadge(){const b=$('#net');if(NET.mode!=='online'||!S||S.phase==='over'){b.style.display='none';return}
- if(NET.peer){NET.lostAt=0;b.style.display='none';b._k='';return}if(!NET.lostAt)NET.lostAt=Date.now();
+function netBadge(){const b=$('#net');b.style.zIndex=typeof waitingPeer!=='undefined'&&waitingPeer?'202':'';if(NET.mode!=='online'||!S||S.phase==='over'){b.style.display='none';return}
+ if(NET.peer&&!waitingPeer){NET.lostAt=0;b.style.display='none';b._k='';return}
+ if(!NET.lostAt)NET.lostAt=Date.now();
+ if(NET.peer&&Date.now()-NET.lostAt<NETCFG.wait*1000){b.style.display='none';b._k='';return}
  const sec=Math.floor((Date.now()-NET.lostAt)/1000),mm=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'),long=sec>=NETCFG.wait;
- const msg=NET.role===0?'Rakip bağlantıyı kaybetti':'Oda sahibinin dönmesi bekleniyor';b.style.display='block';b.classList.toggle('long',long);
+ const msg=waitingPeer&&NET.peer?'Rakip hazırlanıyor':NET.role===0?'Rakip bağlantıyı kaybetti':'Oda sahibinin dönmesi bekleniyor';b.style.display='block';b.classList.toggle('long',long);
  const k=long?'L':'S';if(b._k!==k){b._k=k;b.innerHTML=`<span id="nmsg"></span>${long?'<div class="nb"><button class="btn" id="nwait">Beklemeye devam et</button><button class="btn" id="nend">Maçı bitir</button></div>':''}`;
   if(long){$('#nwait').onclick=()=>{NET.lostAt=Date.now();netBadge()};$('#nend').onclick=()=>{roomClear();goMenu(true)}}}
  $('#nmsg').textContent=msg+' · '+mm+(NET.role===0?' · onun turları süre dolunca geçer':'')}
@@ -2537,18 +2539,43 @@ const FIELD={pull:3,launch:3,whoosh:1,ground:3,hit:3,big:3,fall:1,over:1,pup:1,f
  pw_fire:1,pw_water:1,pw_earth:1,pw_air:1,shield:2,zap:2,
  react_steam:1,react_mud:1,react_sand:1,react_firestorm:1,react_freeze:1,react_magma:1,
  sky_kul:1,sky_buz:1,sky_kanyon:1,sky_firtina:1};
-function loadSounds(){if(SLIST)return;SLIST={};fetch('snd/liste.json').then(r=>r.ok?r.json():Promise.reject(r.status)).catch(e=>{soundError('liste.json '+e);return {}}).then(L=>{SLIST=L||{};
+async function soundFile(url,signal,format='arrayBuffer',priority='auto'){
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const r=await fetch(url,{signal,priority,cache:attempt?'reload':'default'});
+   if(!r.ok)throw Error(url+' '+r.status);
+   return await r[format]()
+  }catch(e){if(signal?.aborted||attempt)throw e}
+ }
+}
+function schoolSounds(k,schools,signal){
+ if(!AC||!SLIST||!k)return;
+ for(const el of schools){
+  if(!el)continue;
+  loadEffect('pw_'+el,signal);
+  const key=reactKey(el,MAPS[k].el);
+  if(!key.startsWith('over_'))loadEffect('react_'+key,signal)
+ }
+}
+function loadSounds(){if(SLIST)return;SLIST={};soundFile('snd/liste.json',null,'json').catch(e=>{soundError('liste.json '+e);return {}}).then(L=>{SLIST=L||{};
  for(const key of new Set(Object.values(mapSamples).flat()))SLIST[key]=[key+'.mp3'];
  for(const [k,count] of Object.entries(FIELD))SLIST[k]=Array.from({length:count},(_,i)=>`field/${k}${i+1}.mp3${k==='ui'?'?soft=2':''}`);
  musicTick();
- for(const k of Object.keys(SND))if(!crafted.has(k)&&!k.startsWith('sky_')&&!k.startsWith('live_'))loadEffect(k);
+ for(const k of Object.keys(SND)){
+  if(!crafted.has(k)&&!/^(sky|live)_/.test(k)&&(typeof soundBank!=='undefined'||!/^(pw|react)_/.test(k)))loadEffect(k)
+ }
+ if(S?.phase==='draft'||S?.phase==='play')schoolSounds(S.map,S.el,typeof draftPack==='undefined'?null:draftPack?.controller.signal);
  musicTick()})}
-function loadEffect(k){
+function loadEffect(k,signal){
  const files=SLIST?.[k];if(!files?.length||SBUF[k])return;
  SBUF[k]=[];
  const target=SBUF[k],base=k.startsWith('amb_')?'Firtina/duello/ortam/sahne/':Object.values(mapSamples).some(keys=>keys.includes(k))?'Firtina/duello/ortam/':'snd/';
- for(const url of files)fetch(base+url.replace(/^amb_/,'')).then(r=>r.ok?r.arrayBuffer():Promise.reject())
-  .then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>target.push(buf)).catch(e=>soundError(k+' '+e))
+ const cancel=()=>{if(SBUF[k]===target)delete SBUF[k]};
+ signal?.addEventListener('abort',cancel,{once:true});
+ const jobs=files.map(url=>soundFile(base+url.replace(/^amb_/,''),signal)
+  .then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>target.push(buf))
+  .catch(e=>{if(!signal?.aborted)soundError(k+' '+e)}));
+ if(signal)Promise.all(jobs).then(()=>signal.removeEventListener('abort',cancel))
 }
 const SLAST={};
 // Özgün Web Audio katmanları. Tınılar, örnek dosyası kullanmadan burada üretilir.
@@ -2747,17 +2774,19 @@ function tensionPulse(){
 }
 setInterval(tensionPulse,150);
 async function musicTick(){if(soundDirty||!AC||!SLIST||energyV.away!==null||document.hidden)return;
- const scene=musWant();updateSky(scene||'menu');
+ const scene=musWant();
+ if(MUS.loading&&MUS.loading!==scene)MUS.request?.abort();
+ if(scene!=='menu'&&scene&&(sceneLoading||typeof foreground!=='undefined'&&foreground))return;
+ updateSky(scene||'menu');
  if(triumph)return;
  if(!VOL.m){fadeTrack(.06);return}
  const k=scene,file=SLIST['muzik_'+k]?.[0];
  if(!file||MUS.cur===k||MUS.loading||document.hidden||performance.now()<MUS.retry)return;
- MUS.loading=k;
+ MUS.loading=k;MUS.request=new AbortController();
  try{
   let track=MUS.cache;
   if(track?.k!==k){
-   const res=await fetch('snd/'+file);if(!res.ok)throw Error(file);
-   const raw=await res.arrayBuffer();
+   const raw=await soundFile('snd/'+file,MUS.request.signal,'arrayBuffer','low');
    const buf=await new Promise((ok,no)=>AC.decodeAudioData(raw,ok,no));
    if(musWant()!==k)return;
    track={k,buf,edges:loopEdges(buf)};
@@ -2771,8 +2800,8 @@ async function musicTick(){if(soundDirty||!AC||!SLIST||energyV.away!==null||docu
   const fade=MUS.active?MUS.fade:.65;
   g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(CFG.snd.music*(k==='menu'?1:.9),start+fade);
   startVoice('muzik_'+k,n,start,offset);fadeTrack(fade);MUS.active={k,n,g,start,offset};MUS.cur=k
- }catch(e){soundError(e);MUS.retry=performance.now()+5000}
- finally{MUS.loading=null;if(k!==musWant())musicTick()}
+ }catch(e){if(e.name!=='AbortError'){soundError(e);MUS.retry=performance.now()+5000}}
+ finally{MUS.loading=MUS.request=null;if(k!==musWant())musicTick()}
 }
 // Bazı kesintilerde state değişmez, yalnız ses saati durur.
 let lastAudioClock;
@@ -2839,7 +2868,15 @@ const battleArt=[];
 function battleImage(src,onload){
  const im=new Image();
  im.decoding='async';im.onerror=()=>{im.bad=1};if(onload)im.onload=onload;
- battleArt.push(()=>{if(!im.src&&(sceneFallback||/^img\/(pu\/|patlama)/.test(src))){im.src=src;return im.decode()}});return im
+ battleArt.push(()=>{
+  if(!imgOk(im)&&(sceneFallback||/^img\/(pu\/|patlama)/.test(src)))
+   return addFile(foreground,src,src,b=>rasterV(b,im))
+ });return im
+}
+function fallbackImage(src,onload){
+ const im=new Image();
+ im.ready=addFile(foreground,src,src,b=>rasterV(b,im)).then(()=>{onload();return im},err=>{im.bad=1;throw err});
+ return im
 }
 function loadImg(src,onload){const im=new Image();im.onerror=()=>{im.bad=1};if(onload)im.onload=onload;im.src=src;return im}
 const imgOk=im=>!!(im&&!im.bad&&im.complete&&im.naturalWidth);
@@ -2850,7 +2887,7 @@ const depths=new Map();
 function sceneLayer(m,k){
  const pack=depths.get(m);
  if(!pack)return null;
- if(!pack[k])pack[k]=loadImg('img/sahne/'+m+'_'+k+'.webp',()=>{climate.last=-1;climate.rebuild=true});
+ if(!pack[k])pack[k]=fallbackImage('img/sahne/'+m+'_'+k+'.webp',()=>{climate.last=-1;climate.rebuild=true});
  return pack[k]
 }
 function loadFallback(k){
@@ -2863,7 +2900,7 @@ function loadFallback(k){
    depths.delete(prev);delete MIMG[prev];delete bgCache[prev]
   }
   depths.set(k,{});
-  MIMG[k]=loadImg(ASSETS.scene(k),()=>{delete bgCache[k];climate.last=-1;climate.rebuild=true});
+  MIMG[k]=fallbackImage(ASSETS.scene(k),()=>{delete bgCache[k];climate.last=-1;climate.rebuild=true});
   for(const layer of ['zemin','vadi','on','sur','kent'])sceneLayer(k,layer)
  }
 }
@@ -5065,7 +5102,7 @@ if(standalone0&&location.hash){try{history.replaceState(null,'',location.pathnam
 let INV=standalone0?null:parseInvite(location.hash),OLDINV=!standalone0&&!INV&&oldInvite(location.hash);let menuView=INV?'invite':OLDINV?'oldinv':'main',lastOvKey='';
 addEventListener('hashchange',()=>{if(fileNotice||sceneFailed)return;const c=parseInvite(location.hash);if(c&&!S&&NET.mode!=='online'){$('#gateIntro')?.remove();$('#skipWelcome')?.remove();$('#skipPortrait')?.remove();INV=c;if(welcome){welcome='profile';pref('kd-welcome',welcome)}menuView=welcome?'profile':'invite';lastOvKey='';screens()}});
 const reactLine=(el,mk)=>{const R=REACT[reactKey(el,MAPS[mk].el)];return`<span style="color:${R.c};font-weight:800">${ico(R.i)} ${esc(R.n)}</span> <span style="opacity:.75">· ${esc(R.d)}</span>`};
-function mapCard(mk,extra=''){const M=MAPS[mk],E=EL[M.el];return`<div class="mapc" style="--s1:${M.s1};--s2:${M.s2};--img:url(img/sahne/${mk}_ufuk.webp)" ${extra}><h3 style="color:${M.rim}">${M.n}</h3><div class="mel" style="color:${E.c}">${ico('el_'+M.el)} ${E.n} kristalleri</div><p>${esc(M.sp)}</p><div class="rxs">${ELS.map(e=>{const R=REACT[reactKey(e,M.el)];return`<span class="rx" style="--rc:${R.c}" data-n="${esc(R.n.startsWith('Aşırı')?R.n:EL[e].n+': '+R.n)}" data-d="${esc(R.d)}">${ico('el_'+e)}<span>${esc(R.n.split(':')[0])}</span></span>`}).join('')}</div></div>`}
+function mapCard(mk,extra=''){const M=MAPS[mk],E=EL[M.el];return`<div class="mapc" style="--s1:${M.s1};--s2:${M.s2};--img:url(Firtina/duello/doku/parca/${mk}-kart.webp)" ${extra}><h3 style="color:${M.rim}">${M.n}</h3><div class="mel" style="color:${E.c}">${ico('el_'+M.el)} ${E.n} kristalleri</div><p>${esc(M.sp)}</p><div class="rxs">${ELS.map(e=>{const R=REACT[reactKey(e,M.el)];return`<span class="rx" style="--rc:${R.c}" data-n="${esc(R.n.startsWith('Aşırı')?R.n:EL[e].n+': '+R.n)}" data-d="${esc(R.d)}">${ico('el_'+e)}<span>${esc(R.n.split(':')[0])}</span></span>`}).join('')}</div></div>`}
 function goMenu(force){closeTriumph(false);stopHighlight();if(NET.mode==='online'){if(!force&&!confirm('Odadan çıkılsın mı? Maç sona erer.'))return;roomClear();location.href=location.href.split('#')[0];return}
  if(!force&&S&&S.phase!=='over'&&(S.round>1||S.wins.some(w=>w>0))&&!confirm('Seriden çıkılsın mı? İlerleme kaybolur.'))return;
  clearAim();disaster=null;S=null;NET.log=[];NET.bot=0;BOT.busy=false;BOT.aiming=false;NET.mode='local';animQ.length=0;flying=null;menuView='main';lastOvKey='';ui()}
@@ -5342,7 +5379,7 @@ function screens(){
   const style={fire:'Yüksek hasar ve yanma',water:'İyileşme ve buz kalkanı',earth:'Siper ve alan kontrolü',air:'Hız ve rüzgâr kontrolü'};
   if(!TUT.on&&mine&&d.round===1&&!fmSeen('draft')){fmMark('draft');FMI.draft=1}const draftFirst=FMI.draft&&d.round===1;
   ov(`<div class="card draft"><button class="back" id="dback">‹ ${NET.mode==='online'?'Odadan çık':'Geri'}</button><h2>${mine?(NET.mode==='local'&&!NET.bot?who+', elementini seç':'Elementini seç'):who+' element seçiyor…'}</h2><p class="sub">Raunt ${d.round} · <b style="color:${M.rim}">${M.n}</b> · <b style="color:${EL[M.el].c}">${EL[M.el].n}</b> kristalleri</p>${draftFirst?'<p class="fmi"><b>İki raunt kazanan seriyi alır.</b> Her rauntta yeni bir harita.</p>':''}
-  <div class="grid4">${ELS.map(e=>{const E=EL[e],taken=d.el.indexOf(e),R=REACT[reactKey(e,M.el)];return`<button class="ec" data-e="${e}" style="--c:${E.c};--scene:url(img/sahne/${({fire:"kul",water:"buz",earth:"kanyon",air:"firtina"})[e]}_ufuk.webp)" ${!mine||taken>=0?'disabled':''}>${taken>=0?`<span class="tag">${esc(d.names[taken])}</span>`:''}<i class="crest crest-${e}"></i><h3>${E.n}</h3><div class="ds">${style[e]}</div><div class="rx" style="--rc:${R.c}" data-n="${esc(R.n)}" data-d="${esc(R.d)}">${ico(R.i)}<span>${esc(R.n.split(':')[0])}</span></div></button>`}).join('')}</div>${mine?'<div class="edet" id="edet"><p class="sub" style="margin:0">Bir elemente dokun. Güçlerini ve mermilerini incele.</p></div>':''}</div>`);
+  <div class="grid4">${ELS.map(e=>{const E=EL[e],taken=d.el.indexOf(e),R=REACT[reactKey(e,M.el)];return`<button class="ec" data-e="${e}" style="--c:${E.c};--scene:url(Firtina/duello/doku/parca/${({fire:"kul",water:"buz",earth:"kanyon",air:"firtina"})[e]}-kart.webp)" ${!mine||taken>=0?'disabled':''}>${taken>=0?`<span class="tag">${esc(d.names[taken])}</span>`:''}<i class="crest crest-${e}"></i><h3>${E.n}</h3><div class="ds">${style[e]}</div><div class="rx" style="--rc:${R.c}" data-n="${esc(R.n)}" data-d="${esc(R.d)}">${ico(R.i)}<span>${esc(R.n.split(':')[0])}</span></div></button>`}).join('')}</div>${mine?'<div class="edet" id="edet"><p class="sub" style="margin:0">Bir elemente dokun. Güçlerini ve mermilerini incele.</p></div>':''}</div>`);
   $('#dback').onclick=()=>{audio();goMenu()};
   if(mine){const pick=e=>{draftSel=e;document.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('sel',x.dataset.e===e));const E=EL[e],box=$('#edet');
     const draft=$('#ov .draft'),R=REACT[reactKey(e,M.el)];
@@ -5409,10 +5446,10 @@ let draftSel=null;
 let introKey='';
 function intro(d){const el=$('#intro');if(!d||d.phase!=='play'||!d.el[0]){introKey='';travel.start=0;stage.classList.remove('discover');el.classList.remove('on');clearTimeout(intro.t);return}
  const key=d.round+'|'+d.map+'|'+d.el.join();if(introKey===key)return;introKey=key;if(d.tut||d.turnNo>1){el.classList.remove('on');return}
- const M=MAPS[d.map],me=meSide(),hot=NET.mode==='local'&&!NET.bot,col=s=>{const E=EL[d.el[s]],rk=reactKey(d.el[s],M.el),R=REACT[rk];return`<div class="mcol" style="--c:${E.c}"><i class="crest crest-${d.el[s]}"></i><div class="who">${hot?esc(d.names[s]):s===me?'SEN':'RAKİP'}</div><h4 style="color:${E.c}">${ico('el_'+d.el[s])} ${hot?'':esc(d.names[s])+' · '}${E.n}</h4><div class="rani r-${rk}" style="--rc:${R.c}"><svg viewBox="0 0 120 50"><path class="arc" d="M8 44 Q50 -6 98 30"/></svg><span class="cs" style="width:32px;height:39px;background:url(img/sahne/${d.map}_sur.webp) ${houses.indexOf(d.el[1-s])*100/3}% 0 / 400% 400%"></span><span class="fx">${ico(R.i)}</span></div><div class="mrow" style="color:${R.c}">${ico(R.i)} <span>${esc(R.n)}</span></div><div style="font-size:13.5px;color:#d6d0c6">${esc(R.d)}</div></div>`};
- el.innerHTML=`<div class="card" style="max-width:720px;--vista:url(img/sahne/${d.map}_ufuk.webp)"><h2 style="color:${M.rim}">Raunt ${d.round} · ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} <b style="color:${EL[M.el].c}">${EL[M.el].n} kristalinden</b> geçen mermi tepkime başlatır.</p><div class="ic2">${col(me)}${col(1-me)}</div>${d.fs!=null?`<p class="sub" style="margin:6px 0 0">${ico('fire')} <b>${esc(d.names[d.fs])}</b> ilk atar · <b>${esc(d.names[1-d.fs])}</b> ikinci atar, kalesi <b style="color:#8dffa9">+${CFG.second.hp} can</b> ile başlar.${d.cb!=null?` <b>${esc(d.names[d.cb])}</b> seride geride: kalesi <b style="color:#8dffa9">+${CFG.comeback.hp} can</b> daha.`:''}</p>`:''}<div class="btns"><button class="btn pri" id="ingo">Başla</button></div></div>`;
+ const M=MAPS[d.map],me=meSide(),hot=NET.mode==='local'&&!NET.bot,col=s=>{const E=EL[d.el[s]],rk=reactKey(d.el[s],M.el),R=REACT[rk];return`<div class="mcol" style="--c:${E.c}"><i class="crest crest-${d.el[s]}"></i><div class="who">${hot?esc(d.names[s]):s===me?'SEN':'RAKİP'}</div><h4 style="color:${E.c}">${ico('el_'+d.el[s])} ${hot?'':esc(d.names[s])+' · '}${E.n}</h4><div class="rani r-${rk}" style="--rc:${R.c}"><svg viewBox="0 0 120 50"><path class="arc" d="M8 44 Q50 -6 98 30"/></svg><span class="cs" style="width:32px;height:39px;background:url(Firtina/duello/doku/parca/${d.map}-arma.webp) ${houses.indexOf(d.el[1-s])*100/3}% 0 / 400% 400%"></span><span class="fx">${ico(R.i)}</span></div><div class="mrow" style="color:${R.c}">${ico(R.i)} <span>${esc(R.n)}</span></div><div style="font-size:13.5px;color:#d6d0c6">${esc(R.d)}</div></div>`};
+ el.innerHTML=`<div class="card" style="max-width:720px;--vista:url(Firtina/duello/doku/parca/${d.map}-kart.webp)"><h2 style="color:${M.rim}">Raunt ${d.round} · ${esc(M.n)}</h2><p class="sub" style="margin:0">${esc(M.sp)} <b style="color:${EL[M.el].c}">${EL[M.el].n} kristalinden</b> geçen mermi tepkime başlatır.</p><div class="ic2">${col(me)}${col(1-me)}</div>${d.fs!=null?`<p class="sub" style="margin:6px 0 0">${ico('fire')} <b>${esc(d.names[d.fs])}</b> ilk atar · <b>${esc(d.names[1-d.fs])}</b> ikinci atar, kalesi <b style="color:#8dffa9">+${CFG.second.hp} can</b> ile başlar.${d.cb!=null?` <b>${esc(d.names[d.cb])}</b> seride geride: kalesi <b style="color:#8dffa9">+${CFG.comeback.hp} can</b> daha.`:''}</p>`:''}<div class="btns"><button class="btn pri" id="ingo">Başla</button></div></div>`;
  el.classList.add('on');discover(d);const close=()=>{$('#skipVista')?.remove();travel.start=0;stage.classList.remove('discover');el.classList.remove('on')};$('#ingo').onclick=close;clearTimeout(intro.t);intro.t=setTimeout(close,12000)}
-function ui(){if(fileNotice||sceneFailed)return;if(film&&S?.phase!=='over')stopHighlight();const d=D();musicTick();if(d?.phase==='play')loadVista(d.map);else if(!d)leaveScene();
+function ui(){if(fileNotice||sceneFailed)return;if(film&&S?.phase!=='over')stopHighlight();const d=D();anticipate(d);if(d?.phase==='play')loadVista(d.map);else if(!d)leaveScene();musicTick();
  document.body.dataset.vista=d?.phase==='play'?d.map:'menu';
  if(inBattle()!==lastBattle){lastBattle=inBattle();resize()}
  hud(d);
