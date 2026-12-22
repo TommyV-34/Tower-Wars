@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kale Düellosu · Telefonda aç</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a1020;color:#f7f1df;font:18px/1.45 system-ui;text-align:center}
+main{padding:26px 16px}h1{font-size:clamp(28px,4vw,48px);margin:4px 0}strong{color:#f2c577;text-transform:uppercase;letter-spacing:.18em;font-size:14px}
+p{margin:8px 0;color:#c5cfe1}svg{display:block;width:min(48vh,84vw,430px);margin:24px auto;border-radius:12px}
+a{display:block;font-size:clamp(18px,3vw,38px);font-weight:650;color:#ffdb93;text-decoration:none;overflow-wrap:anywhere;margin:0 auto 22px}
+footer{font-size:16px;line-height:1.8;color:#c5cfe1}b{color:#fff}
+</style>
+<main>
+<strong>Kale Düellosu</strong>
+<h1>iPhone kamerasıyla okut</h1>
+<p>Telefon ve bilgisayar aynı ev ağına bağlı olsun.</p>
+@@QR@@
+<a href="@@URL@@" target="_blank" rel="noopener">@@URL@@</a>
+<footer>Windows izin sorarsa yalnız <b>Özel ağlar</b> seçeneğini işaretle.<br>
+Ölçüm bitene kadar bu sekmeyi ve sunucu penceresini açık tut.<br>
+Sonuçlar <b>.qa/telefon_olcum</b> klasörüne kaydedilir.</footer>
+</main>
+<script>
+let watch;
+addEventListener('pageshow',()=>{watch=new EventSource('/@@KEY@@/watch')});
+addEventListener('pagehide',()=>watch?.close());
+</script>
+</html>
