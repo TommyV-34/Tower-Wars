@@ -143,6 +143,10 @@ const ridgeAudio=(()=>{
   if(immediate)old.bus.disconnect()
  }
  function sync(map){
+  if(warningVoices.size&&(!mapSamples[map]||map!==warningMap||muted||paused||document.hidden||energyV.away!==null)){
+   for(const n of warningVoices){n.stop();n.disconnect()}
+   warningVoices.clear()
+  }
   const keys=mapSamples[map];
   if(keys&&AC&&SLIST&&!muted&&!readyMaps.has(map)&&keys.every(k=>SLIST[k])){
    for(const k of keys)loadEffect(k);
@@ -210,5 +214,6 @@ const ridgeAudio=(()=>{
   }
  }
  sync.clear=()=>{stop();buffers.clear();bag=[]};
+ strike.distant=()=>buffers.get('strike4');
  return {sync,strike,rainSound,thunderclap}
 })();

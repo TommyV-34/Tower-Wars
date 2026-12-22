@@ -34,7 +34,16 @@
  background:linear-gradient(180deg,#fffbdeb0,transparent 24%,#17091844 55%,#0b0510b5 90%,#ffffff66),linear-gradient(96deg,color-mix(in srgb,var(--tint),#480210 48%),var(--tint));
  box-shadow:inset -3px 0 2px -1px #ffebb9
 }
-#stage #hud .plateV .meterV i:after{inset:0;position:absolute;opacity:.69;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),#0a081599 calc(20% - 1px) 20%)}
+/* The four cuts stay on the track. A faint backing shows through empty cells. */
+.meterV::before,.meterV::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ --cut:#0a08156a;
+ background:linear-gradient(90deg,
+  transparent calc(20% - .5px),var(--cut) 0 calc(20% + .5px),transparent 0 calc(40% - .5px),
+  var(--cut) 0 calc(40% + .5px),transparent 0 calc(60% - .5px),var(--cut) 0 calc(60% + .5px),
+  transparent 0 calc(80% - .5px),var(--cut) 0 calc(80% + .5px),transparent 0)
+}
+.meterV::before{z-index:-2;--cut:#ffe1ac33}
 #stage #hud .plateV.hitV .meterV i{animation:lossOre .52s ease-out}
 @keyframes lossOre{from{width:var(--old);filter:brightness(1.8)}to{filter:none}}
 #stage #hud .windV{height:3.52em;grid-template-columns:1fr 3.15em 1fr;gap:0;padding:0 10%;padding-bottom:.5em}

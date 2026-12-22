@@ -23,7 +23,7 @@ function hud(d){
    const icons=statuses(p).slice(0,3).map(f=>'<i style="color:'+SCOL[f.i]+'">'+ico(f.i)+'</i>').join('');
    return '<div class="pl plateV '+(i?'rightV ':'')+(on?'upV':'')+'" data-s="'+i+'" style="--tint:'+col+'"><i class="crest crest-'+el+'"></i><div class="readV">'+
    '<div class="lineV"><b>'+esc(d.names[i])+'</b><span>'+icons+'</span><strong>'+p.castle+'<small> / '+p.cmax+'</small></strong></div>'+
-   '<div class="meterV"><i style="width:'+p.castle/p.cmax*100+'%"></i></div>'+
+   '<div class="meterV"><i style="width:'+(p.castle>0?'max(3px,'+p.castle/p.cmax*100+'%)':'0')+'"></i></div>'+
    (d.range?'':'<div class="stockV">'+(d.tut?'':'<b>◆ '+d.gold[i]+'</b>')+(d.tut===1?'':'<b>ϟ '+p.energy+'</b>')+'<span>'+('●'.repeat(d.wins[i]))+'</span></div>')+'</div></div>'
  };
  const el=mapEl(d),name=EL[el].n;

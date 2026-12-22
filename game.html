@@ -2450,7 +2450,6 @@ const SND={
  lose:{n:'Raunt kaybettin',v:.7,syn:'shield'},
  series:{n:'Seri sonu',v:.8,syn:'fuse'},
  ui:{n:'Menü dokunuşu',v:.4,pr:.03,syn:'ui'},
- live_warn:{n:'Harita uyarısı',v:.7,syn:'react'},
  sky_kul:{n:'Kül Vadisi · uzaktaki lav',v:.145},sky_buz:{n:'Donmuş Geçit · buz çatlağı',v:.107},
  sky_kanyon:{n:'Kırık Kanyon · döküntü',v:.098},sky_firtina:{n:'Fırtına Zirvesi · gök gürültüsü',v:.15},
  live_kul:{n:'Volkan (Kül Vadisi)',v:.85,syn:'boom'},live_kanyon:{n:'Deprem (Kırık Kanyon)',v:.85,syn:'crunch'},
@@ -2553,7 +2552,6 @@ function accent(k,t){
    tone(at,hz*.49,hz*.39,.058/(1+i*.4),.115,'triangle')
   }
  }
- if(k==='live_warn'){tone(t,293,278,.12,.72,'triangle');tone(t+.28,220,210,.13,.99,'triangle')}
  const note={pw_water:587,pw_earth:196,pw_fire:294,pw_air:880}[k];
  if(note){tone(t,note*.65,note,.09,.38);tone(t+.08,note*1.5,note*1.5,.04,.55)}
  const r=reactions[k.slice(6)];
@@ -2616,7 +2614,7 @@ function sfx(k,big,x){
  if(since<(k==='ui'?.105:.055))return;SLAST[k]=now;
  const react=k.startsWith('react_')||k==='over';
  const finale=['win','lose','series'].includes(k);
- if(react||finale||['hit','big','live_warn','turn','fall'].includes(k)){
+ if(react||finale||['hit','big','turn','fall'].includes(k)){
   const a=duck.gain,hold=finale ? .86 : (k==='big'||react) ? .48 : .28;
   a.cancelScheduledValues(now);a.setTargetAtTime(k==='turn'?.72:.52,now,.024);a.setTargetAtTime(1,now+hold,.32)
  }
@@ -2625,7 +2623,7 @@ function sfx(k,big,x){
  if(D&&L?.length){
   const n=AC.createBufferSource(),g=AC.createGain();n.buffer=sampleFor(k);
   n.playbackRate.value=1+(Math.random()*2-1)*(D.pr||0);
-  const mix={react_freeze:.44,react_firestorm:.55,react_steam:.42,react_sand:.51,react_magma:.54,react_mud:.56,pw_fire:.70,pw_air:.64,pw_water:.61,pw_earth:.73,shield:.62,zap:.69,live_warn:.81,big:.94,ground:.76,launch:.81,hit:.94,fall:.78,over:.57,pup:.43,fuse:.52,buy:.62,ui:since<.32?.16:.25};
+  const mix={react_freeze:.44,react_firestorm:.55,react_steam:.42,react_sand:.51,react_magma:.54,react_mud:.56,pw_fire:.70,pw_air:.64,pw_water:.61,pw_earth:.73,shield:.62,zap:.69,big:.94,ground:.76,launch:.81,hit:.94,fall:.78,over:.57,pup:.43,fuse:.52,buy:.62,ui:since<.32?.16:.25};
   g.gain.value=D.v*(mix[k]??(react?.67:.85))*(big&&!D.big?1.1:1);
   n.connect(g);
   if(Number.isFinite(x)&&AC.createStereoPanner){
@@ -2658,12 +2656,11 @@ function loopEdges(b){
 }
 function tensionPulse(){
  if(!VOL.m||!MUS.active||!S||MUS.cur!==S.map||S.phase!=='play'||S.tut||S.train||film||paused||document.hidden||AC.state!=='running'||$('#intro.on'))return;
- const late=liveNext(S);
  const danger=S.P.some(p=>p.castle<=p.cmax*.25);
- if(!late&&!danger)return;
+ if(!danger)return;
  const t=AC.currentTime;if(t<MUS.nextBeat)return;
- MUS.nextBeat=t+(late?1.3:1.7);
- const gain=(late?.086:.057)*CFG.snd.music;
+ MUS.nextBeat=t+1.7;
+ const gain=.057*CFG.snd.music;
  tone(t,156,68,gain,.65,'triangle',GM);
  grain(t,485,140,gain*2,.43,1,.009,GM);
  tone(t+.23,183,91,gain*.68,.34,'triangle',GM)
@@ -3080,7 +3077,7 @@ function consumeSimFx(sim){if(sim.fxi==null)sim.fxi=0;while(sim.fxi<sim.fx.lengt
 // ---- yaşayan harita: uyarı son atıştan önce, olay ve atmosfer efekti felaket turunda.
 const LIVE={kul:{w:'Volkan kaynıyor…',c:'#ff6a2b',vx:1301,vy:265},kanyon:{w:'Yer titriyor…',c:'#e0a440'},buz:{w:'Buzlu dalgalar kabarıyor…',c:'#9fe8ff'},firtina:{w:'Fırtına yaklaşıyor…',c:'#fff27a'}};
 const liveOn=d=>d?.phase==='play'&&liveIndex(d)>=0;
-function liveWarnFx(mk){const L=LIVE[mk];if(!L)return;banner(L.w,L.c,null,'Bu atıştan sonra iki kale de hasar alır');sfx('live_warn');if(sceneReady())return;
+function liveWarnFx(mk){const L=LIVE[mk];if(!L)return;banner(L.w,L.c,null,'Bu atıştan sonra iki kale de hasar alır');warningSound(mk);if(sceneReady())return;
  if(mk==='kul'){light(L.vx,L.vy,260,'#ff5a1f',.6,1.6);smoke(L.vx,L.vy-30,10,'#2a1a14',{size:40,a:.5,vy:-70,sp:40,l0:2,l1:3})}
  else if(mk==='kanyon'){shake=Math.max(shake,8)}
  else if(mk==='buz'){for(const s of[0,1]){const r=structRect(s);smoke(r.x+r.w/2,gy(r.x+r.w/2),6,'#eaf8ff',{size:26,a:.35,vy:-30,sp:120})}}

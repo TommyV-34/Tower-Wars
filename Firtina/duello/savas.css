@@ -58,7 +58,6 @@ body:has(#valleyGate):not(.valleyOpen) #cv,body:has(#valleyGate):not(.valleyOpen
 .lineV .ic{width:1em;height:1em;display:block}
 .meterV{position:relative;background:linear-gradient(#0c0c16,#242130);height:1.16em;box-shadow:0 0 0 1px #b9996e;border:1px solid #1b1420;margin:.18em 0 .14em;overflow:visible;isolation:isolate}
 .meterV i{position:absolute;left:0;top:0;bottom:0;transition:width .28s ease-out;background:linear-gradient(#ffffff81,transparent 31%,#0004 74%,#fff3),linear-gradient(90deg,color-mix(in srgb,var(--tint),#230b1c 49%),var(--tint));z-index:-1}
-.meterV i:after{position:absolute;inset:0;content:"";background:repeating-linear-gradient(90deg,transparent 0 calc(2.5em - 1px),#070b1940 calc(2.5em - 1px) 2.5em)}
 .meterV strong{display:flex;align-items:center;gap:.2em;height:100%;padding:0 .4em;font:1000 1.03em "Nunito Sans";text-shadow:0 1px 3px black,0 0 3px black;color:white}
 .meterV small{color:#fff5df;font-size:max(.84em,11px)}
 .energyV{color:#ebe0ff;gap:.34em;padding-inline-end:1.2em;line-height:1.1;font-size:max(.88em,11px)}
